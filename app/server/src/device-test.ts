@@ -8,6 +8,7 @@ import {
   type RegistrationResponseJSON,
   type WebAuthnCredential,
 } from '@simplewebauthn/server';
+import { decodeAttestationObject } from '@simplewebauthn/server/helpers';
 import type { FastifyInstance } from 'fastify';
 import { generateVAPIDKeys, sendNotification, type PushSubscription } from 'web-push';
 import type { PreviewOptions } from './config.js';
@@ -112,6 +113,7 @@ export function registerDeviceTest(
       rpID: expectedRPID,
       userName: 'kaleido-device-preview',
       userDisplayName: 'Kaleido device preview',
+      attestationType: 'none',
       timeout: challengeLifetime,
       authenticatorSelection: {
         authenticatorAttachment: 'platform',
@@ -131,6 +133,17 @@ export function registerDeviceTest(
     const expectedChallenge = takeChallenge('register');
     if (!expectedChallenge) {
       return reply.code(409).send({ error: 'Start a new passkey enrollment.' });
+    }
+    let format;
+    try {
+      format = decodeAttestationObject(
+        Buffer.from(request.body.response.attestationObject, 'base64url'),
+      ).get('fmt');
+    } catch {
+      return reply.code(400).send({ error: 'Could not verify passkey enrollment.' });
+    }
+    if (format !== 'none') {
+      return reply.code(400).send({ error: 'Preview passkeys only accept anonymous attestation.' });
     }
     const result = await verifyRegistrationResponse({
       response: request.body,

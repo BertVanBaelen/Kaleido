@@ -89,6 +89,16 @@ describe('temporary device test', () => {
     expect((await post('register', { payload: {} })).statusCode).toBe(409);
   });
 
+  it('accepts only the preview attestation format', async () => {
+    const attestationObject = Buffer.from('a163666d74667061636b6564', 'hex').toString('base64url');
+    expect((await post('register-options')).statusCode).toBe(200);
+    const response = await post('register', { payload: { response: { attestationObject } } });
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({
+      error: 'Preview passkeys only accept anonymous attestation.',
+    });
+  });
+
   it('rejects an expired challenge', async () => {
     const now = Date.now();
     try {
