@@ -1,0 +1,126 @@
+:root {
+  --kaleido-status-1: #2e9d4e;
+  --kaleido-status-2: #7e9a16;
+  --kaleido-status-3: #ba8a00;
+  --kaleido-status-4: #e06a1f;
+  --kaleido-status-5: #e5484d;
+}
+
+/* Primary colours per palette; shade is 12% darker and tint 10% lighter. */
+:root[data-palette='lavender'] {
+  --ion-color-primary: #4f46b5;
+  --ion-color-primary-rgb: 79, 70, 181;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #463e9f;
+  --ion-color-primary-tint: #6159bc;
+}
+
+:root[data-palette='forest'] {
+  --ion-color-primary: #2f7d4f;
+  --ion-color-primary-rgb: 47, 125, 79;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #296e46;
+  --ion-color-primary-tint: #448a61;
+}
+
+:root[data-palette='sunset'] {
+  --ion-color-primary: #b9471f;
+  --ion-color-primary-rgb: 185, 71, 31;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #a33e1b;
+  --ion-color-primary-tint: #c05935;
+}
+
+:root[data-palette='rose'] {
+  --ion-color-primary: #b4396c;
+  --ion-color-primary-rgb: 180, 57, 108;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #9e325f;
+  --ion-color-primary-tint: #bc4d7b;
+}
+
+/* Lighter primaries keep contrast on the dark backgrounds. */
+:root.ion-palette-dark[data-palette='lavender'] {
+  --ion-color-primary: #a7a2f2;
+  --ion-color-primary-rgb: 167, 162, 242;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #938fd5;
+  --ion-color-primary-tint: #b0abf3;
+}
+
+:root.ion-palette-dark[data-palette='forest'] {
+  --ion-color-primary: #73cf96;
+  --ion-color-primary-rgb: 115, 207, 150;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #65b684;
+  --ion-color-primary-tint: #81d4a1;
+}
+
+:root.ion-palette-dark[data-palette='sunset'] {
+  --ion-color-primary: #ff9b6e;
+  --ion-color-primary-rgb: 255, 155, 110;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #e08861;
+  --ion-color-primary-tint: #ffa57d;
+}
+
+:root.ion-palette-dark[data-palette='rose'] {
+  --ion-color-primary: #f28db6;
+  --ion-color-primary-rgb: 242, 141, 182;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #d57ca0;
+  --ion-color-primary-tint: #f398bd;
+}
+
+/* Lavender light surfaces from the mockup. */
+:root[data-palette='lavender']:not(.ion-palette-dark) {
+  --ion-background-color: #f8f7fc;
+  --ion-background-color-rgb: 248, 247, 252;
+  --ion-text-color: #25223a;
+  --ion-text-color-rgb: 37, 34, 58;
+  --ion-toolbar-background: #f3f1fa;
+  --ion-tab-bar-background: #f3f1fa;
+  --ion-item-background: #ffffff;
+}
+
+.palette-swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+}
+
+.palette-swatch[data-palette='lavender'] {
+  background: #4f46b5;
+}
+
+.palette-swatch[data-palette='forest'] {
+  background: #2f7d4f;
+}
+
+.palette-swatch[data-palette='sunset'] {
+  background: #b9471f;
+}
+
+.palette-swatch[data-palette='rose'] {
+  background: #b4396c;
+}
+
+/* Tappable chrome behaves like native controls; content and inputs stay selectable. */
+ion-tab-bar,
+ion-toolbar,
+ion-button,
+ion-segment-button,
+button {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}

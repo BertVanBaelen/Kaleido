@@ -1,0 +1,50 @@
+{
+  "actions": {
+    "ok": "OK",
+    "cancel": "Annuleren",
+    "back": "Terug"
+  },
+  "tabs": {
+    "calendar": "Kalender",
+    "log": "Logboek",
+    "categories": "Categorieën"
+  },
+  "empty": {
+    "calendar": "Je kalender verschijnt hier zodra je categorieën hebt.",
+    "log": "Je dag bijhouden komt in een latere versie.",
+    "categories": "Je hebt nog geen categorieën."
+  },
+  "settings": {
+    "title": "Instellingen",
+    "open": "Instellingen openen",
+    "appearance": "Weergave",
+    "theme": "Thema",
+    "palette": "Kleuren",
+    "language": "Taal",
+    "account": "Account",
+    "saveFailed": "Je instellingen konden niet worden bewaard. Controleer je verbinding en probeer opnieuw.",
+    "signOutFailed": "Afmelden is mislukt. Controleer je verbinding en probeer opnieuw."
+  },
+  "theme": {
+    "system": "Systeem",
+    "light": "Licht",
+    "dark": "Donker"
+  },
+  "palette": {
+    "lavender": "Lavendel",
+    "forest": "Bos",
+    "sunset": "Zonsondergang",
+    "rose": "Roze"
+  },
+  "language": {
+    "nl": "Nederlands",
+    "en": "English"
+  },
+  "signOut": {
+    "action": "Afmelden",
+    "confirm": "Afmelden op dit toestel?",
+    "everywhere": "Overal afmelden",
+    "everywhereConfirm": "Afmelden op al je toestellen?",
+    "done": "Je bent afgemeld."
+  }
+}

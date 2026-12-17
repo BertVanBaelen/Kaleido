@@ -1,0 +1,50 @@
+{
+  "actions": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "back": "Back"
+  },
+  "tabs": {
+    "calendar": "Calendar",
+    "log": "Log",
+    "categories": "Categories"
+  },
+  "empty": {
+    "calendar": "Your calendar will appear here once you have categories.",
+    "log": "Logging your day arrives in a later version.",
+    "categories": "You have no categories yet."
+  },
+  "settings": {
+    "title": "Settings",
+    "open": "Open settings",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "palette": "Colours",
+    "language": "Language",
+    "account": "Account",
+    "saveFailed": "Your settings could not be saved. Check your connection and try again.",
+    "signOutFailed": "Signing out failed. Check your connection and try again."
+  },
+  "theme": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "palette": {
+    "lavender": "Lavender",
+    "forest": "Forest",
+    "sunset": "Sunset",
+    "rose": "Rose"
+  },
+  "language": {
+    "nl": "Nederlands",
+    "en": "English"
+  },
+  "signOut": {
+    "action": "Sign out",
+    "confirm": "Sign out on this device?",
+    "everywhere": "Sign out everywhere",
+    "everywhereConfirm": "Sign out on all your devices?",
+    "done": "You are signed out."
+  }
+}
