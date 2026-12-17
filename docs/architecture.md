@@ -10,7 +10,7 @@
 | React + Material UI | Good accessible component and theme coverage, including stronger desktop conventions. More app-shell and mobile route-transition work to match the mockup. |
 | Capacitor from day one | Native integrations are possible, but the PWA does not need an installer binary, store releases or a native wrapper for V1. Revisit only if measured PWA limitations or later health integrations justify the cost. |
 
-Deploy the React build and a JSON API together from one **Node.js LTS + TypeScript + Fastify** process in one add-on. Use **SQLite** with migrations, foreign keys, transactions, and a supported SQLite driver verified on the target image and CPU; no external database or cache service. Use **Dexie/IndexedDB** for the device projection and outbox, **vite-plugin-pwa/Workbox** for a precached shell and explicit push/deep-link handlers, and standard **Web Push with VAPID**. Use a maintained WebAuthn library (e.g. SimpleWebAuthn), not a custom passkey verifier. SMTP submits email codes to an operator-configured provider. Vitest covers domain rules and backend integration; Playwright covers browser flows, with physical phones for installation, push and passkeys.
+Deploy the React build and a JSON API together from one **Node.js LTS + TypeScript + Fastify** process in one add-on. Use **SQLite** with migrations, foreign keys, transactions, and a supported SQLite driver verified on the target image and CPU; no external database or cache service. Use **Dexie/IndexedDB** for the device projection and outbox, **vite-plugin-pwa/Workbox** for a precached shell and explicit push/deep-link handlers, and standard **Web Push with VAPID**. Use a maintained WebAuthn library (e.g. SimpleWebAuthn), not a custom passkey verifier. SMTP submits email codes to the owner's transactional email provider (confirmed choice; the specific provider stays configurable). Vitest covers domain rules and backend integration; Playwright covers browser flows, with physical phones for installation, push and passkeys.
 
 ### Proposed stack at a glance
 
@@ -24,23 +24,29 @@ Deploy the React build and a JSON API together from one **Node.js LTS + TypeScri
 | Database | SQLite with migrations | Single file in `/data`, included in HAOS backups; no extra service |
 | Auth | Email code via SMTP, SimpleWebAuthn for passkeys | No passwords; maintained WebAuthn verification |
 | Notifications | Web Push with VAPID (`web-push`) | Works on Android and installed iOS 16.4+ PWAs |
+| Internationalization | i18next + react-i18next | Dutch and English in V1; all UI strings in translation files, no hard-coded text |
+| Theming | Ionic CSS variables and its dark palette | Light/dark (system or manual) and a small set of colour palettes with Lavender as default, without custom components |
+| Email | Nodemailer over SMTP to a transactional provider (e.g. Brevo, Resend, Mailgun) | Provider stays configurable; requires a verified sender domain (SPF/DKIM) |
 | Tests | Vitest, Playwright, physical phones | Domain rules, API and UI flows; install, push and passkeys on real devices |
-| Packaging | Home Assistant add-on (Docker, multi-stage build) | Lifecycle, logs, backups and updates managed by HAOS |
+| Packaging | Home Assistant add-on, prebuilt `amd64` image | Built by GitHub Actions and published to GHCR; HAOS pulls it, so installs and updates are fast |
 
 ### Add-on packaging (proposed repository layout)
 
 ```text
 repository.yaml          # makes this Git repo installable as an HA add-on repository
 kaleido/
-  config.yaml            # name, version, arch list, ports, options schema
+  config.yaml            # name, version, arch: [amd64], image, ports, options schema
   Dockerfile             # multi-stage: build client and server, run on Node LTS
   DOCS.md                # install, port, Cloudflare Tunnel and backup instructions
   CHANGELOG.md
 app/                     # client and server sources (later phases)
+.github/workflows/       # test, build and publish the add-on image to GHCR on release
 docs/                    # this analysis
 ```
 
-`config.yaml` declares the container port under `ports` (for example `8099/tcp: 8099`) with a `ports_description`. The owner changes the published host port in the add-on's Network tab, then points the Cloudflare Tunnel public hostname at `http://<haos-host>:<port>`. Add-on options hold the owner email, public base URL, SMTP settings and time zone default; secrets are never committed. Generated VAPID keys and the database live in `/data`.
+`config.yaml` declares the container port `8099/tcp` with default host port `8099` and a `ports_description`. The owner can change the host port in the add-on's Network tab, then points the Cloudflare Tunnel public hostname at `http://<haos-host>:<port>`. Add-on options hold the owner email, public base URL, SMTP settings, default time zone and backup retention; secrets are never committed. Generated VAPID keys, the database and Kaleido's own backups live in `/data`.
+
+**Distribution:** `config.yaml` references a prebuilt image (`ghcr.io/bertvanbaelen/kaleido-amd64`), so HAOS pulls instead of building. A GitHub Actions workflow runs tests, builds the image and publishes it when the add-on version is bumped; the image is public so HAOS needs no registry credentials. Only `amd64` is built and supported, matching the owner's hardware; another architecture requires its own build and smoke test.
 
 Keep modules small: journal rules, storage/sync, authentication, reminders, mobile UI. Do not depend on Home Assistant APIs or a cloud backend for journaling. No message broker, Kubernetes, or custom frontend component system.
 
@@ -60,6 +66,7 @@ Home Assistant Ingress is **not** the install URL or a second V1 app surface. It
 - Provision one owner by add-on configuration; no public signup. Normalize and compare the email against the configured owner. Use generic challenge requests/responses for known and unknown addresses, rate-limit both request and verification, and enforce short expiry, single use, bounded attempts and cryptographic generation. Store only a protected verifier; never log a code, session token, note or Web Push secret.
 - Use same-origin, secure, HTTP-only cookies, explicit CSRF defenses for writes, server-side session expiry and revocation, and a recent-authentication requirement for deletion. Bind passkey operations to the canonical relying party/origin and single-use challenges; prove registration, login and recovery from an installed PWA before exposing the feature. Email-code recovery remains available.
 - Offline access is available to a previously authenticated installation until sign-out or confirmed revocation; it is not fresh server authentication and relies on the phone's lock. First sign-in, account changes and export require a connection. On ordinary session expiry, pause synchronization and preserve pending work for reauthentication. On explicit sign-out, require the owner to sync or affirmatively discard unsynced changes before purging, and disable push for that device server-side when online. To avoid leaving a remotely active session or push subscription, propose requiring connectivity for global revocation and remote sign-out, and plainly distinguish any local-only removal. Credentials and API responses never go in the application shell cache.
+- **Backups (confirmed):** in addition to HAOS backups, Kaleido writes a daily consistent SQLite backup (online backup API or `VACUUM INTO`) to `/data/backups`, keeps a configurable number of days (proposed default 14), and logs failures visibly. These files are included in HA backups; offsite copies are the owner's responsibility through HA's backup locations.
 - Keep the database, VAPID keys and recovery-critical state persistent, with credentials supplied outside Git. Protect and document HA backups and their retention. Take a consistent SQLite backup rather than copying a live database file without its journal; verify restart, an add-on upgrade, and restoration on a separate installation. Keep a minimal deletion receipt outside the restorable state, with no journal content. Restore with the public route and reminders disabled, invalidate restored sessions and change the sync epoch. If the receipt indicates deletion after the backup, discard the restored journal; if deletion status cannot be established, keep the restore private and do not resume service with that data.
 - Treat the installation as holding sensitive health-related data, even without medical claims. Use generic notifications, avoid telemetry by default, and collect only operational diagnostics without journal content. External services are limited to the chosen transport/proxy, email and browser push infrastructure. No model receives data in V1.
 

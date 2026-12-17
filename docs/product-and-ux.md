@@ -4,7 +4,7 @@
 
 The owner should be able to record a day quickly and distinguish difficult days from unrecorded days at a glance. Kaleido is a personal reflection tool, not a fitness scorecard or medical adviser.
 
-**Version 1:** a single owner; an installable standalone PWA for both iPhone and Android; multiple devices; offline reading and logging after setup; editable categories, statuses and reminders; day and category notes; a category calendar; email-code sign-in, with passkeys behind a device verification gate; export, backup and account deletion. The add-on runs on HAOS and is reachable remotely over public HTTPS. Sharing, public registration, numerical categories, multiple entries per category/day, health integrations, aggregate scoring and AI are out of scope.
+**Version 1:** a single owner; an installable standalone PWA for both iPhone and Android; multiple devices; offline reading and logging after setup; editable categories, statuses and reminders; day and category notes; a category calendar; email-code sign-in plus passkeys (confirmed for V1, enabled per platform once verified on the owner's phones; email code always remains the fallback); Dutch and English UI; light/dark mode and colour palettes; export, backup and account deletion. The add-on runs on HAOS and is reachable remotely over public HTTPS. Sharing, public registration, numerical categories, multiple entries per category/day, health integrations, aggregate scoring and AI are out of scope.
 
 Offline editing covers journal entries and notes. Changes to categories, statuses, reminders and account settings require a connection. The owner chose to rely on the device lock for offline access rather than adding a Kaleido PIN.
 
@@ -19,13 +19,20 @@ Offline editing covers journal entries and notes. Changes to categories, statuse
 | 5. Categories | List categories and their scales. Create or manage a category; retain access to archived history. |
 | 6. Category editor | Edit name, prompt, ordered statuses, date attribution and reminder shortcut. |
 | 7. Status editor | Set label and position on a green-to-red scale; show the resulting order with accessible alternatives to dragging. |
-| 8. Settings | Manage account, appearance, reminders, export, sign-out and destructive account deletion. |
+| 8. Settings | Manage account, appearance, language, reminders, export, sign-out and destructive account deletion. |
 | 9. Reminders | Show enabled state, schedule and smart-reminder behavior for each category. If permission is denied, explain how to enable it without blocking logging. |
 | 10. Schedule | Edit local time and weekdays; identify the time zone used. |
 | 11. Notification | A tap opens a specific category and date, not an automatic edit or a notification action that writes data. |
 | 12. Home Screen | Install and launch Kaleido as a standalone app. Show platform-specific installation guidance when appropriate. |
 
 **Calendar layout:** consistent top header with account/settings access → month grid → bottom category and selected-day controls and month navigation → persistent Calendar / Log / Categories tabs. Preserve the lavender palette and one-handed layout. On small screens and with large text, allow scrolling; never clip the active control. Show the day note and category note distinctly when both exist. When the written analysis and HTML disagree, omit in-grid note bubbles and use the written behavior; mockup fixtures do not establish defaults or edge-case rules.
+
+## First run, appearance and language
+
+- **First run:** after the first sign-in, offer the mockup's example categories as editable templates (Sleep attributed to yesterday, Food, Sport, Water) with their mockup statuses and proposed scores. The owner can accept, edit or skip each one before saving; nothing is created silently.
+- **Appearance (Settings → Appearance, "colours and font" in the mockup):** theme mode System / Light / Dark, and a palette choice with Lavender as default plus the other palettes explored in the mockup round (exact set fixed during Phase 1 design). The status scale (green → red) stays the same in every palette and must keep sufficient contrast in dark mode. Text size follows the phone's system setting; there is no separate in-app font-size control in V1.
+- **Language:** Dutch and English. The default follows the phone's language (Dutch when neither matches) and the owner can override it in Settings. Dates, weekdays and times are formatted for the selected language. Category and status names are owner content and are not translated; templates are created in the active language.
+- Appearance and language are owner preferences stored on the server so every device matches; each device applies its cached value immediately at start-up to avoid a flash of the wrong theme or language.
 
 ## Native-feeling interaction without a native wrapper
 
