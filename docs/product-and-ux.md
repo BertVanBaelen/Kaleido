@@ -29,7 +29,7 @@ Offline editing covers journal entries and notes. Changes to categories, statuse
 
 ## First run, appearance and language
 
-- **First run:** after the first sign-in, offer the mockup's example categories as editable templates (Sleep attributed to yesterday, Food, Sport, Water) with their mockup statuses and proposed scores. The owner can accept, edit or skip each one before saving; nothing is created silently.
+- **First run:** after the first sign-in, offer the mockup's example categories as editable templates (Sleep attributed to yesterday, Food and Exercise; no Water template) with their mockup statuses and proposed scores. The owner can accept, edit or skip each one before saving; nothing is created silently.
 - **Appearance (Settings → Appearance, "colours and font" in the mockup):** theme mode System / Light / Dark, and a choice of Lavender (default), Forest (green), Sunset (orange/coral) or Rose (pink). The status scale (green → red) stays the same in every palette and must keep sufficient contrast in light and dark mode. Text size follows the phone's system setting; there is no separate in-app font-size control in V1.
 - **Language:** Dutch and English. The default follows the phone's language (Dutch when neither matches) and the owner can override it in Settings. Dates, weekdays and times are formatted for the selected language. Category and status names are owner content and are not translated; templates are created in the active language.
 - Appearance and language are owner preferences stored on the server so every device matches; each device applies its cached value immediately at start-up to avoid a flash of the wrong theme or language.

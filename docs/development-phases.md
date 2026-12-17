@@ -17,32 +17,32 @@ Passkeys are in V1 scope but enabled per platform only after validation; the ema
 
 ## Confirmed decisions
 
-| Topic              | Decision                                                                                                                                                                             |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Remote access      | Public HTTPS subdomain via the owner's existing Cloudflare Tunnel; no VPN                                                                                                            |
-| Public URL         | Configurable add-on option, not hard-coded. Its HTTPS origin is used for origin/CSRF checks and email links; its hostname is the WebAuthn relying party ID.                          |
-| Port               | Configurable host port in the add-on Network tab, default `8099`                                                                                                                     |
-| Hardware           | `amd64` HAOS only                                                                                                                                                                    |
-| Distribution       | Prebuilt image built by GitHub Actions and published to GHCR                                                                                                                         |
-| Offline protection | Phone lock only; no in-app PIN                                                                                                                                                       |
-| Email              | Provider-neutral SMTP via add-on options: host, port, secure/STARTTLS, username, password and from address. Verify the sender domain (SPF/DKIM) with the chosen provider.            |
-| Passkeys           | In V1, gated per platform on validation; email code as fallback                                                                                                                      |
-| Test phones        | Test on the latest iOS and Android versions. Record exact device models and OS versions with test results.                                                                           |
-| Language           | Dutch and English in V1                                                                                                                                                              |
-| Appearance         | System/light/dark mode; Lavender (default), Forest (green), Sunset (orange/coral) and Rose (pink). Verify status-scale contrast in light and dark mode. Text size follows the phone. |
-| First run          | Mockup categories offered as editable templates                                                                                                                                      |
-| Backfill           | Unlimited into the past, never into the future                                                                                                                                       |
-| Backups            | HA backups plus Kaleido's own daily SQLite backup in `/data/backups`                                                                                                                 |
-| Email code         | 6 digits, valid for 10 minutes, at most 5 verification attempts per code and at most 3 code requests per 15 minutes                                                                  |
-| Sessions           | Last 30 days and slide on use; Settings offers "sign out everywhere"                                                                                                                 |
-| Device test        | The Phase 0 device test page is removed in Phase 1                                                                                                                                   |
-| SQLite driver      | Built-in `node:sqlite`; no native dependency                                                                                                                                         |
+| Topic              | Decision                                                                                                                                                                                                               |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Remote access      | Public HTTPS subdomain via the owner's existing Cloudflare Tunnel; no VPN                                                                                                                                              |
+| Public URL         | Configurable add-on option, not hard-coded. Its HTTPS origin is used for origin/CSRF checks and email links; its hostname is the WebAuthn relying party ID.                                                            |
+| Port               | Configurable host port in the add-on Network tab, default `8099`                                                                                                                                                       |
+| Hardware           | `amd64` HAOS only                                                                                                                                                                                                      |
+| Distribution       | Prebuilt image built by GitHub Actions and published to GHCR                                                                                                                                                           |
+| Offline protection | Phone lock only; no in-app PIN                                                                                                                                                                                         |
+| Email              | Provider-neutral SMTP via add-on options: host, port, secure/STARTTLS, username, password and from address. Verify the sender domain (SPF/DKIM) with the chosen provider.                                              |
+| Passkeys           | In V1, gated per platform on validation; email code as fallback                                                                                                                                                        |
+| Test phones        | Test on the latest iOS and Android versions. Record exact device models and OS versions with test results.                                                                                                             |
+| Language           | Dutch and English in V1                                                                                                                                                                                                |
+| Appearance         | System/light/dark mode; Lavender (default), Forest (green), Sunset (orange/coral) and Rose (pink). Verify status-scale contrast in light and dark mode. Text size follows the phone.                                   |
+| First run          | Mockup categories offered as editable templates                                                                                                                                                                        |
+| Backfill           | Unlimited into the past, never into the future                                                                                                                                                                         |
+| Backups            | HA backups plus Kaleido's own daily SQLite backup in `/data/backups`                                                                                                                                                   |
+| Email code         | 6 digits, valid for 10 minutes, at most 5 verification attempts per code and at most 3 code requests per 15 minutes                                                                                                    |
+| Sessions           | Last 30 days and slide on use; Settings offers "sign out everywhere"                                                                                                                                                   |
+| Device test        | The Phase 0 device test page is removed in Phase 1                                                                                                                                                                     |
+| SQLite driver      | Built-in `node:sqlite`; no native dependency                                                                                                                                                                           |
+| Template scores    | Sleep (yesterday), Food and Exercise with the mockup statuses; proposed scores in [the Phase 2 design](superpowers/specs/2026-12-17-phase-2-journal-design.md), reviewed by the owner on first run. No Water template. |
 
 ## Decisions to close before the dependent phase
 
 | Timing  | Decision                                                     | Current proposal or constraint                                                                                  |
 | ------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Phase 2 | Template scores                                              | Propose scores for the mockup statuses; the owner reviews them in the first-run screen.                         |
 | Phase 5 | Backup retention and naming                                  | Propose 14 days of local daily backups; check name and host availability before publishing beyond personal use. |
 | Phase 7 | External AI provider or local model; when can notes be used? | No decision or external transmission in V1.                                                                     |
 
