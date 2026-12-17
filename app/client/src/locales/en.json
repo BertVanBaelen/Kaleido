@@ -117,6 +117,16 @@
     "bad": "Bad",
     "veryBad": "Very bad"
   },
+  "firstRun": {
+    "title": "Welcome to Kaleido",
+    "intro": "Start with these categories. Skip or adjust them first; nothing is saved until you create them.",
+    "include": "Include {{name}}",
+    "edit": "Edit",
+    "editTitle": "Edit template",
+    "create_one": "Create {{count}} category",
+    "create_other": "Create {{count}} categories",
+    "startEmpty": "Start empty"
+  },
   "templates": {
     "sleep": {
       "name": "Sleep",

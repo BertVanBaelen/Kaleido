@@ -21,6 +21,7 @@ import { errorKey } from '../api';
 import AppHeader from '../components/AppHeader';
 import ScoreTrack from '../components/ScoreTrack';
 import { loadJournal, moveItem, saveOrder, type JournalCategory } from '../journal';
+import FirstRun from './FirstRun';
 
 function CategoryCard({ category }: { category: JournalCategory }) {
   const { t } = useTranslation();
@@ -87,93 +88,99 @@ export default function Categories() {
       <AppHeader />
       <IonContent className="app-content tab-content">
         <main className="page-shell">
-          <div className="page-heading">
-            <div>
-              <h1 className="page-title">{t('tabs.categories')}</h1>
-              <p className="page-subtitle">{t('categories.intro')}</p>
-            </div>
-            {active.length > 1 && (
-              <IonButton
-                fill={ordering ? 'solid' : 'outline'}
-                shape="round"
-                size="small"
-                onClick={() => {
-                  setOrdering(!ordering);
-                }}
-              >
-                {t(ordering ? 'actions.done' : 'categories.order')}
-              </IonButton>
-            )}
-          </div>
-          {categories === undefined && error === undefined && (
-            <IonSpinner className="page-spinner" />
-          )}
-          {error && (
-            <div className="form-error" role="alert">
-              <p>{t('categories.loadFailed')}</p>
-              <IonButton fill="clear" onClick={load}>
-                {t('actions.retry')}
-              </IonButton>
-            </div>
-          )}
-          {ordering ? (
-            <IonList className="order-list" lines="full">
-              <IonReorderGroup
-                disabled={false}
-                onIonReorderEnd={(event) => {
-                  reorder(moveItem(active, event.detail.from, event.detail.to));
-                  event.detail.complete(false);
-                }}
-              >
-                {active.map((category, index) => (
-                  <IonItem key={category.id}>
-                    <IonLabel>{category.name}</IonLabel>
-                    <IonButtons slot="end">
-                      <IonButton
-                        aria-label={t('categories.moveUp', { name: category.name })}
-                        disabled={index === 0}
-                        onClick={() => {
-                          reorder(moveItem(active, index, index - 1));
-                        }}
-                      >
-                        <IonIcon slot="icon-only" icon={chevronUpOutline} />
-                      </IonButton>
-                      <IonButton
-                        aria-label={t('categories.moveDown', { name: category.name })}
-                        disabled={index === active.length - 1}
-                        onClick={() => {
-                          reorder(moveItem(active, index, index + 1));
-                        }}
-                      >
-                        <IonIcon slot="icon-only" icon={chevronDownOutline} />
-                      </IonButton>
-                    </IonButtons>
-                    <IonReorder slot="end" />
-                  </IonItem>
-                ))}
-              </IonReorderGroup>
-            </IonList>
+          {categories?.length === 0 ? (
+            <FirstRun onCreated={load} />
           ) : (
-            <div className="category-cards">
-              {active.map((category) => (
-                <CategoryCard key={category.id} category={category} />
-              ))}
-            </div>
-          )}
-          {categories && !ordering && (
-            <IonButton className="new-category" expand="block" routerLink="/categories/new">
-              {t('categories.new')}
-            </IonButton>
-          )}
-          {archived.length > 0 && !ordering && (
-            <section className="archived-section">
-              <h2 className="section-title">{t('categories.archived')}</h2>
-              <div className="category-cards">
-                {archived.map((category) => (
-                  <CategoryCard key={category.id} category={category} />
-                ))}
+            <>
+              <div className="page-heading">
+                <div>
+                  <h1 className="page-title">{t('tabs.categories')}</h1>
+                  <p className="page-subtitle">{t('categories.intro')}</p>
+                </div>
+                {active.length > 1 && (
+                  <IonButton
+                    fill={ordering ? 'solid' : 'outline'}
+                    shape="round"
+                    size="small"
+                    onClick={() => {
+                      setOrdering(!ordering);
+                    }}
+                  >
+                    {t(ordering ? 'actions.done' : 'categories.order')}
+                  </IonButton>
+                )}
               </div>
-            </section>
+              {categories === undefined && error === undefined && (
+                <IonSpinner className="page-spinner" />
+              )}
+              {error && (
+                <div className="form-error" role="alert">
+                  <p>{t('categories.loadFailed')}</p>
+                  <IonButton fill="clear" onClick={load}>
+                    {t('actions.retry')}
+                  </IonButton>
+                </div>
+              )}
+              {ordering ? (
+                <IonList className="order-list" lines="full">
+                  <IonReorderGroup
+                    disabled={false}
+                    onIonReorderEnd={(event) => {
+                      reorder(moveItem(active, event.detail.from, event.detail.to));
+                      event.detail.complete(false);
+                    }}
+                  >
+                    {active.map((category, index) => (
+                      <IonItem key={category.id}>
+                        <IonLabel>{category.name}</IonLabel>
+                        <IonButtons slot="end">
+                          <IonButton
+                            aria-label={t('categories.moveUp', { name: category.name })}
+                            disabled={index === 0}
+                            onClick={() => {
+                              reorder(moveItem(active, index, index - 1));
+                            }}
+                          >
+                            <IonIcon slot="icon-only" icon={chevronUpOutline} />
+                          </IonButton>
+                          <IonButton
+                            aria-label={t('categories.moveDown', { name: category.name })}
+                            disabled={index === active.length - 1}
+                            onClick={() => {
+                              reorder(moveItem(active, index, index + 1));
+                            }}
+                          >
+                            <IonIcon slot="icon-only" icon={chevronDownOutline} />
+                          </IonButton>
+                        </IonButtons>
+                        <IonReorder slot="end" />
+                      </IonItem>
+                    ))}
+                  </IonReorderGroup>
+                </IonList>
+              ) : (
+                <div className="category-cards">
+                  {active.map((category) => (
+                    <CategoryCard key={category.id} category={category} />
+                  ))}
+                </div>
+              )}
+              {categories && !ordering && (
+                <IonButton className="new-category" expand="block" routerLink="/categories/new">
+                  {t('categories.new')}
+                </IonButton>
+              )}
+              {archived.length > 0 && !ordering && (
+                <section className="archived-section">
+                  <h2 className="section-title">{t('categories.archived')}</h2>
+                  <div className="category-cards">
+                    {archived.map((category) => (
+                      <CategoryCard key={category.id} category={category} />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </>
           )}
         </main>
       </IonContent>

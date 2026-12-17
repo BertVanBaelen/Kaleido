@@ -117,6 +117,16 @@
     "bad": "Slecht",
     "veryBad": "Heel slecht"
   },
+  "firstRun": {
+    "title": "Welkom bij Kaleido",
+    "intro": "Begin met deze categorieën. Sla ze over of pas ze eerst aan; er wordt pas iets bewaard als je ze aanmaakt.",
+    "include": "{{name}} opnemen",
+    "edit": "Aanpassen",
+    "editTitle": "Sjabloon aanpassen",
+    "create_one": "{{count}} categorie aanmaken",
+    "create_other": "{{count}} categorieën aanmaken",
+    "startEmpty": "Leeg beginnen"
+  },
   "templates": {
     "sleep": {
       "name": "Slaap",

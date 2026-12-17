@@ -371,11 +371,13 @@ ion-input.verify-code-input {
   text-transform: none;
 }
 
-.app-page ion-header {
+.app-page ion-header,
+.template-editor ion-header {
   box-shadow: none;
 }
 
-.app-page ion-toolbar {
+.app-page ion-toolbar,
+.template-editor ion-toolbar {
   --background: var(--kaleido-page-background);
   --border-style: none;
   --padding-start: 1rem;
@@ -751,8 +753,8 @@ ion-segment.pill-segment {
   text-transform: none;
 }
 
-.editor-footer,
-.sheet-footer {
+ion-footer.editor-footer,
+ion-footer.sheet-footer {
   background: var(--kaleido-page-background);
   box-shadow: none;
 }
@@ -810,6 +812,38 @@ ion-card.category-card {
 .category-card.is-archived {
   box-shadow: none;
   opacity: 0.65;
+}
+
+/* First run: template cards that can be skipped or adjusted before saving. */
+.category-card.is-skipped {
+  box-shadow: none;
+}
+
+.category-card.is-skipped > :not(.category-card-heading),
+.category-card.is-skipped h2 {
+  opacity: 0.5;
+}
+
+.category-card-heading ion-toggle {
+  flex: 0 0 auto;
+}
+
+.category-card p.template-statuses {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.template-edit {
+  margin: 0.4rem 0 0 -0.6rem;
+  font-weight: 800;
+  text-transform: none;
+}
+
+.start-empty {
+  margin-top: 0.5rem;
+  font-weight: 800;
+  text-transform: none;
 }
 
 .new-category {

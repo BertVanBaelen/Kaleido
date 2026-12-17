@@ -81,8 +81,6 @@ export const saveTemplates = (categories: Category[]) =>
 
 export const saveOrder = (ids: string[]) => put('/api/categories/order', { ids });
 
-export const saveTimeZone = (timeZone: string) => put('/api/time-zone', { timeZone });
-
 export const loadDays = (from: string, to: string) => api<Days>(`/api/days?from=${from}&to=${to}`);
 
 export const saveDay = (date: string, change: DayChange) => put(`/api/days/${date}`, change);

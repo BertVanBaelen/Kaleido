@@ -38,6 +38,7 @@ describe('loadSession', () => {
             language: 'nl',
             theme: 'light',
             palette: 'lavender',
+            timeZone: 'Europe/Brussels',
           }),
           { status: 200 },
         ),
@@ -51,6 +52,7 @@ describe('loadSession', () => {
       language: 'nl',
       theme: 'light',
       palette: 'lavender',
+      timeZone: 'Europe/Brussels',
     });
     expect(cachedOwnerEmail()).toBe('owner@example.com');
     expect(applyPreferences).toHaveBeenCalledWith({
@@ -80,5 +82,44 @@ describe('loadSession', () => {
     clearOwnerEmail();
 
     expect(cachedOwnerEmail()).toBeUndefined();
+  });
+
+  const sessionWithZone = (timeZone: string | null) =>
+    new Response(
+      JSON.stringify({
+        email: 'owner@example.com',
+        language: 'nl',
+        theme: 'light',
+        palette: 'lavender',
+        timeZone,
+      }),
+      { status: 200 },
+    );
+
+  it('stores the device time zone once when the server has none', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(sessionWithZone(null))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetch);
+
+    const session = await loadSession();
+
+    const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    expect(session.timeZone).toBe(deviceZone);
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/time-zone',
+      expect.objectContaining({ method: 'PUT', body: JSON.stringify({ timeZone: deviceZone }) }),
+    );
+  });
+
+  it('keeps a stored time zone without saving it again', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(sessionWithZone('Asia/Tokyo'));
+    vi.stubGlobal('fetch', fetch);
+
+    const session = await loadSession();
+
+    expect(session.timeZone).toBe('Asia/Tokyo');
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

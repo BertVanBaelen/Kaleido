@@ -12,6 +12,7 @@ export class ApiError extends Error {
 
 export interface Session extends Preferences {
   email: string;
+  timeZone: string | null;
 }
 
 let ownerEmail: string | undefined;
@@ -42,12 +43,26 @@ export function clearOwnerEmail(): void {
 
 export async function loadSession(): Promise<Session> {
   // A new owner has no language yet (null): follow the phone.
-  const { email, language, theme, palette } = await api<
+  const { email, language, theme, palette, timeZone } = await api<
     Omit<Session, 'language'> & { language: Preferences['language'] | null }
   >('/api/session');
-  const session = { email, language: language ?? phoneLanguage(), theme, palette };
+  const session = {
+    email,
+    language: language ?? phoneLanguage(),
+    theme,
+    palette,
+    timeZone: timeZone ?? null,
+  };
   ownerEmail = email;
   applyPreferences({ language: session.language, theme, palette });
+  if (session.timeZone === null) {
+    // The first device to load the session decides what "today" means.
+    session.timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    await api('/api/time-zone', {
+      method: 'PUT',
+      body: JSON.stringify({ timeZone: session.timeZone }),
+    }).catch(() => undefined);
+  }
   return session;
 }
 
