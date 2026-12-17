@@ -3,15 +3,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createApp } from './app.js';
+import { openDatabase } from './db.js';
 
 describe('add-on server', () => {
   const clientRoot = mkdtempSync(join(tmpdir(), 'kaleido-client-'));
   writeFileSync(join(clientRoot, 'index.html'), '<!doctype html><title>Kaleido</title>');
   writeFileSync(join(clientRoot, 'manifest.webmanifest'), '{"display":"standalone"}');
-  const server = createApp({ clientRoot });
+  const db = openDatabase(':memory:');
+  const server = createApp({ db, options: {}, clientRoot });
 
   afterAll(async () => {
     await server.close();
+    db.close();
     rmSync(clientRoot, { recursive: true });
   });
 
@@ -20,6 +23,17 @@ describe('add-on server', () => {
     expect(response.statusCode).toBe(200);
     expect(response.headers['cache-control']).toBe('no-store');
     expect(response.json()).toEqual({ status: 'ok' });
+  });
+
+  it('reports unhealthy when the database fails', async () => {
+    const closedDb = openDatabase(':memory:');
+    closedDb.close();
+    const unhealthy = createApp({ db: closedDb, options: {}, clientRoot });
+    const response = await unhealthy.inject('/health');
+    expect(response.statusCode).toBe(503);
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.json()).toEqual({ status: 'unavailable' });
+    await unhealthy.close();
   });
 
   it('returns 404 for unknown routes', async () => {

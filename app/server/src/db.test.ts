@@ -1,0 +1,74 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { openDatabase, provisionOwner } from './db.js';
+
+function addSession(db: ReturnType<typeof openDatabase>, tokenHash: string): void {
+  db.prepare('INSERT INTO session (token_hash, created_at, expires_at) VALUES (?, ?, ?)').run(
+    tokenHash,
+    1,
+    2,
+  );
+}
+
+function revokedSessions(db: ReturnType<typeof openDatabase>): number {
+  const row = db
+    .prepare('SELECT count(*) AS count FROM session WHERE revoked_at IS NOT NULL')
+    .get() as { count: number };
+  return row.count;
+}
+
+describe('database', () => {
+  it('migrates an empty database to the latest version', () => {
+    const db = openDatabase(':memory:');
+    expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 1 });
+    expect(db.prepare('PRAGMA foreign_keys').get()).toEqual({ foreign_keys: 1 });
+    const tables = db
+      .prepare("SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name")
+      .all()
+      .map((row) => row.name);
+    expect(tables).toEqual(['email_challenge', 'owner', 'session']);
+    db.close();
+  });
+
+  it('keeps data across reopen', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kaleido-db-'));
+    try {
+      const path = join(dir, 'kaleido.db');
+      const first = openDatabase(path);
+      expect(first.prepare('PRAGMA journal_mode').get()).toEqual({ journal_mode: 'wal' });
+      provisionOwner(first, 'owner@example.com');
+      first.close();
+
+      const second = openDatabase(path);
+      expect(second.prepare('PRAGMA user_version').get()).toEqual({ user_version: 1 });
+      expect(second.prepare('SELECT id, email, theme, palette FROM owner').all()).toEqual([
+        { id: 1, email: 'owner@example.com', theme: 'system', palette: 'lavender' },
+      ]);
+      second.close();
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  it('revokes sessions when the owner email changes', () => {
+    const db = openDatabase(':memory:');
+    provisionOwner(db, 'owner@example.com');
+    addSession(db, 'a');
+    addSession(db, 'b');
+    provisionOwner(db, 'new@example.com');
+    expect(db.prepare('SELECT email FROM owner').get()).toEqual({ email: 'new@example.com' });
+    expect(revokedSessions(db)).toBe(2);
+    db.close();
+  });
+
+  it('keeps sessions when the owner email is unchanged', () => {
+    const db = openDatabase(':memory:');
+    provisionOwner(db, 'owner@example.com');
+    addSession(db, 'a');
+    provisionOwner(db, 'owner@example.com');
+    expect(revokedSessions(db)).toBe(0);
+    db.close();
+  });
+});
