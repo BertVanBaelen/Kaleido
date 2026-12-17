@@ -9,6 +9,7 @@ import {
   dayChange,
   dayLabel,
   logDate,
+  logEntry,
   monthGrid,
   monthLabel,
   monthSelection,
@@ -158,6 +159,26 @@ describe('logDate', () => {
     expect(logDate('2026-02-30', '2026-12-16')).toBe('2026-12-16');
     expect(logDate('16-12-2026', '2026-12-16')).toBe('2026-12-16');
     expect(logDate('2026-12-17', '2026-12-16')).toBe('2026-12-16');
+  });
+});
+
+describe('logEntry', () => {
+  const open = { categoryId: 'sleep', date: '2026-12-14' };
+  const calendar = '?category=sleep&date=2026-12-15';
+
+  it('opens a new URL and refreshes the same one when nothing is unsaved', () => {
+    expect(logEntry(undefined, calendar, { ...open, dirty: false })).toBe('open');
+    expect(logEntry(calendar, calendar, { ...open, dirty: false })).toBe('refresh');
+  });
+
+  it('keeps unsaved input on the same URL and on a new URL for the same day', () => {
+    expect(logEntry(calendar, calendar, { ...open, dirty: true })).toBe('keep');
+    expect(logEntry('', '?category=sleep&date=2026-12-14', { ...open, dirty: true })).toBe('keep');
+  });
+
+  it('asks before a new URL replaces unsaved input', () => {
+    expect(logEntry('', calendar, { ...open, dirty: true })).toBe('ask');
+    expect(logEntry(calendar, '', { ...open, dirty: true })).toBe('ask');
   });
 });
 

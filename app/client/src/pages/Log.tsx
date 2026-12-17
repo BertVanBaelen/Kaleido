@@ -26,6 +26,7 @@ import {
   loadDays,
   loadJournal,
   logDate,
+  logEntry,
   saveDay,
   scoreColor,
   scoreWord,
@@ -76,8 +77,17 @@ export default function Log() {
   const dirty = Object.keys(change).length > 0;
   const needsStatus = draft.statusId === undefined && draft.note.trim() !== '';
   // Read by the view-enter handler, which keeps its first closure.
-  const view = useRef({ search: undefined as string | undefined, categoryId: '', dirty: false });
+  const view = useRef({
+    search: undefined as string | undefined,
+    categoryId: '',
+    date: '',
+    dirty: false,
+    confirmUnsaved: (go: () => void) => {
+      go();
+    },
+  });
   view.current.categoryId = day?.categoryId ?? '';
+  view.current.date = day?.date ?? '';
   view.current.dirty = dirty || needsStatus;
 
   const open = async (categoryId: string, date: string) => {
@@ -112,13 +122,21 @@ export default function Log() {
       });
   };
 
-  // A new URL (from the calendar) wins; coming back to the same URL keeps unsaved input.
   useIonViewWillEnter(() => {
     const { search } = window.location;
-    const sameUrl = search === view.current.search;
+    const { categoryId, date, dirty } = view.current;
+    const entry = logEntry(view.current.search, search, { categoryId, date, dirty });
+    if (entry === 'ask') {
+      // Until the new day opens, the same link asks again.
+      view.current.confirmUnsaved(() => {
+        view.current.search = search;
+        load(false);
+      });
+      return;
+    }
     view.current.search = search;
-    if (sameUrl && view.current.dirty) return;
-    load(sameUrl);
+    if (entry === 'refresh') load(true);
+    if (entry === 'open') load(false);
   });
 
   const toast = (message: string) =>
@@ -176,6 +194,28 @@ export default function Log() {
       ],
     });
 
+  // Asks before unsaved input is dropped: Save stores it first, Cancel keeps it.
+  const confirmUnsaved = (go: () => void, onCancel?: () => void) =>
+    void presentAlert({
+      header: t('log.unsaved', { name: category?.name ?? '' }),
+      buttons: [
+        { text: t('actions.cancel'), role: 'cancel' },
+        { text: t('log.discard'), role: 'destructive', handler: go },
+        {
+          text: t('actions.save'),
+          handler: () => {
+            void save().then((saved) => {
+              if (saved) go();
+            });
+          },
+        },
+      ],
+      onDidDismiss: (event: CustomEvent<{ role?: string }>) => {
+        if (event.detail.role === 'cancel' || event.detail.role === 'backdrop') onCancel?.();
+      },
+    });
+  view.current.confirmUnsaved = confirmUnsaved;
+
   const select = (categoryId: string) => {
     const next = journal?.categories.find((candidate) => candidate.id === categoryId);
     if (!next || !day || !category || categoryId === day.categoryId) return;
@@ -191,25 +231,8 @@ export default function Log() {
       go();
       return;
     }
-    void presentAlert({
-      header: t('log.unsaved', { name: category.name }),
-      buttons: [
-        { text: t('actions.cancel'), role: 'cancel' },
-        { text: t('log.discard'), role: 'destructive', handler: go },
-        {
-          text: t('actions.save'),
-          handler: () => {
-            void save().then((saved) => {
-              if (saved) go();
-            });
-          },
-        },
-      ],
-      onDidDismiss: (event: CustomEvent<{ role?: string }>) => {
-        if (event.detail.role === 'cancel' || event.detail.role === 'backdrop') {
-          setSegment(day.categoryId);
-        }
-      },
+    confirmUnsaved(go, () => {
+      setSegment(day.categoryId);
     });
   };
 

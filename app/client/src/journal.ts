@@ -257,6 +257,20 @@ export function dayChange(
   return change;
 }
 
+// What the Log page does when its view is entered: a new URL (from the calendar) opens its
+// day, but unsaved input is kept on the same URL or day, and otherwise asked about first.
+export function logEntry(
+  previous: string | undefined,
+  search: string,
+  draft: { categoryId: string; date: string; dirty: boolean },
+): 'open' | 'refresh' | 'keep' | 'ask' {
+  if (!draft.dirty) return search === previous ? 'refresh' : 'open';
+  if (search === previous) return 'keep';
+  const params = new URLSearchParams(search);
+  const sameDay = params.get('category') === draft.categoryId && params.get('date') === draft.date;
+  return sameDay ? 'keep' : 'ask';
+}
+
 const templateScores = {
   sleep: {
     attribution: 'yesterday',
