@@ -16,7 +16,7 @@ import {
 } from '@ionic/react';
 import { calendarOutline, createOutline, listOutline, settingsOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Route } from 'react-router-dom';
+import { Route } from 'react-router-dom';
 
 type Tab = 'calendar' | 'log' | 'categories';
 
@@ -57,7 +57,6 @@ export default function Tabs() {
         {tabs.map(({ tab }) => (
           <Route key={tab} path={tab} element={<EmptyTab tab={tab} />} />
         ))}
-        <Route path="*" element={<Navigate to="/calendar" replace />} />
       </IonRouterOutlet>
       <IonTabBar slot="bottom">
         {tabs.map(({ tab, icon }) => (

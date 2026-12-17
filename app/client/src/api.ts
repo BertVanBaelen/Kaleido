@@ -1,3 +1,4 @@
+import { phoneLanguage } from './i18n';
 import { applyPreferences, type Preferences } from './preferences';
 
 export class ApiError extends Error {
@@ -26,8 +27,11 @@ export const post = <T>(path: string, body: unknown) =>
   api<T>(path, { method: 'POST', body: JSON.stringify(body) });
 
 export async function loadSession(): Promise<void> {
-  const { language, theme, palette } = await api<Preferences>('/api/session');
-  applyPreferences({ language, theme, palette });
+  // A new owner has no language yet (null): follow the phone.
+  const { language, theme, palette } = await api<
+    Omit<Preferences, 'language'> & { language: Preferences['language'] | null }
+  >('/api/session');
+  applyPreferences({ language: language ?? phoneLanguage(), theme, palette });
 }
 
 // Translation key for a failed request; screens show it inline.
