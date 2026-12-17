@@ -17,6 +17,7 @@ import AppHeader from '../components/AppHeader';
 import { loadJournal } from '../journal';
 import Categories from './Categories';
 import FirstRun from './FirstRun';
+import Log from './Log';
 
 type Tab = 'calendar' | 'log' | 'categories';
 
@@ -71,7 +72,7 @@ export default function Tabs() {
     <IonTabs className="app-tabs">
       <IonRouterOutlet>
         <Route path="calendar" element={<EmptyTab tab="calendar" icon={calendarOutline} />} />
-        <Route path="log" element={<EmptyTab tab="log" icon={addOutline} />} />
+        <Route path="log" element={<Log />} />
         <Route path="categories" element={<Categories />} />
       </IonRouterOutlet>
       <IonTabBar slot="bottom">

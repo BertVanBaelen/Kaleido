@@ -73,6 +73,7 @@ const journalErrors = new Map([
   ['not_found', 'errors.notFound'],
   ['future', 'errors.future'],
   ['archived', 'errors.archived'],
+  ['status_invalid', 'errors.statusInvalid'],
 ]);
 
 // Translation key for a failed request; screens show it inline.

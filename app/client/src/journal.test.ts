@@ -3,14 +3,20 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('./preferences', () => ({ applyPreferences: vi.fn() }));
 
 import {
+  addDays,
   categoryProblem,
+  dayChange,
+  dayLabel,
+  logDate,
   monthGrid,
   moveItem,
   scoreColor,
   scoreWord,
   sortStatuses,
+  statusOptions,
   templates,
   type Category,
+  type Log,
 } from './journal';
 
 describe('categoryProblem', () => {
@@ -133,5 +139,125 @@ describe('templates', () => {
     ]);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.every((id) => /^[0-9a-f-]{36}$/.test(id))).toBe(true);
+  });
+});
+
+describe('logDate', () => {
+  it('uses a real requested date up to the default date', () => {
+    expect(logDate('2026-12-01', '2026-12-16')).toBe('2026-12-01');
+    expect(logDate('2026-12-16', '2026-12-16')).toBe('2026-12-16');
+  });
+
+  it('falls back to the default date for missing, invalid and later dates', () => {
+    expect(logDate(null, '2026-12-16')).toBe('2026-12-16');
+    expect(logDate('2026-02-30', '2026-12-16')).toBe('2026-12-16');
+    expect(logDate('16-12-2026', '2026-12-16')).toBe('2026-12-16');
+    expect(logDate('2026-12-17', '2026-12-16')).toBe('2026-12-16');
+  });
+});
+
+describe('dayLabel', () => {
+  it('names the weekday of the calendar date, whatever the device zone', () => {
+    expect(dayLabel('2026-12-16', '2026-12-17', 'nl')).toBe('woensdag 16 december');
+  });
+
+  it('adds the year only for another year than today', () => {
+    expect(dayLabel('2025-12-16', '2026-01-02', 'nl')).toBe('dinsdag 16 december 2025');
+  });
+});
+
+describe('dayChange', () => {
+  const log: Log = {
+    id: 'l',
+    categoryId: 'c',
+    date: '2026-12-16',
+    statusId: 's1',
+    statusName: 'Good',
+    score: 10,
+    note: 'Old',
+  };
+
+  it('sends a new log with a fresh id and a blank note as null', () => {
+    const change = dayChange(
+      'c',
+      { log: undefined, dayNote: '' },
+      { statusId: 's1', note: '  ', dayNote: '' },
+    );
+    expect(change).toEqual({
+      log: { id: expect.any(String) as string, categoryId: 'c', statusId: 's1', note: null },
+    });
+  });
+
+  it('keeps the stored log id and status for a note-only edit', () => {
+    expect(
+      dayChange('c', { log, dayNote: '' }, { statusId: 's1', note: 'New', dayNote: '' }),
+    ).toEqual({ log: { id: 'l', categoryId: 'c', statusId: 's1', note: 'New' } });
+  });
+
+  it('sends only a changed day note, and null to clear it', () => {
+    const same = { statusId: 's1', note: 'Old' };
+    expect(dayChange('c', { log, dayNote: '' }, { ...same, dayNote: 'Rainy' })).toEqual({
+      dayNote: 'Rainy',
+    });
+    expect(dayChange('c', { log, dayNote: 'Rainy' }, { ...same, dayNote: ' ' })).toEqual({
+      dayNote: null,
+    });
+    expect(dayChange('c', { log, dayNote: 'Rainy' }, { ...same, dayNote: 'Rainy' })).toEqual({});
+  });
+
+  it('sends no log without a status', () => {
+    expect(
+      dayChange(
+        'c',
+        { log: undefined, dayNote: '' },
+        { statusId: undefined, note: 'x', dayNote: '' },
+      ),
+    ).toEqual({});
+  });
+});
+
+describe('addDays', () => {
+  it('crosses month, leap-day and year boundaries', () => {
+    expect(addDays('2026-01-01', -1)).toBe('2025-12-31');
+    expect(addDays('2028-02-28', 1)).toBe('2028-02-29');
+    expect(addDays('2026-02-28', 1)).toBe('2026-03-01');
+  });
+});
+
+describe('statusOptions', () => {
+  const statuses = [
+    { id: 'bad', name: 'Bad', score: 85, retired: false },
+    { id: 'okay', name: 'Okay', score: 45, retired: true },
+    { id: 'great', name: 'Rested', score: 30, retired: false },
+  ];
+  const log = (statusId: string, statusName: string, score: number) => ({
+    id: 'log',
+    categoryId: 'sleep',
+    date: '2026-12-16',
+    statusId,
+    statusName,
+    score,
+    note: null,
+  });
+
+  it('offers the active statuses by score', () => {
+    expect(statusOptions(statuses, undefined).map((status) => status.id)).toEqual(['great', 'bad']);
+  });
+
+  it('shows the logged status as it was stored', () => {
+    expect(statusOptions(statuses, log('great', 'Great', 5))).toEqual([
+      { id: 'great', name: 'Great', score: 5, retired: false },
+      { id: 'bad', name: 'Bad', score: 85, retired: false },
+    ]);
+  });
+
+  it('keeps a retired logged status', () => {
+    expect(statusOptions(statuses, log('okay', 'Okay', 45))).toEqual(
+      [
+        { id: 'okay', name: 'Okay', score: 45, retired: true },
+        { id: 'great', name: 'Rested', score: 30, retired: false },
+        { id: 'bad', name: 'Bad', score: 85, retired: false },
+      ].sort((a, b) => a.score - b.score),
+    );
   });
 });

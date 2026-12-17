@@ -884,7 +884,8 @@ ion-list.order-list {
   padding: 0.5rem 1rem 1.5rem;
 }
 
-ion-input.form-field {
+ion-input.form-field,
+ion-textarea.form-field {
   --background: var(--kaleido-card-background);
   --border-color: rgba(var(--ion-color-primary-rgb), 0.16);
   --border-radius: 0.9rem;
@@ -892,7 +893,9 @@ ion-input.form-field {
 }
 
 /* iOS has no outline fill, so the rounded field needs its own inset. */
-ion-input.form-field.ios {
+ion-input.form-field.ios,
+ion-textarea.form-field.ios {
+  --border-width: 0;
   --padding-start: 1rem;
   --padding-end: 1rem;
   --padding-top: 0.6rem;
@@ -1073,6 +1076,165 @@ ion-range.score-range {
 .status-word {
   color: var(--kaleido-muted-color);
   font-size: 0.85rem;
+}
+
+/* Log: status cards above a dock with the category switch and Save. */
+.log-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.log-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+
+.log-form .form-notice {
+  margin-bottom: 0.25rem;
+}
+
+.log-form .form-notice ion-button {
+  margin: 0.25rem 0 0 -0.75rem;
+  font-weight: 800;
+  text-transform: none;
+}
+
+.log-prompt {
+  margin: 0 0 0.25rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+ion-radio-group.status-options {
+  display: grid;
+  gap: 0.6rem;
+}
+
+ion-radio.status-option {
+  display: block;
+  width: 100%;
+  min-height: 3.75rem;
+  box-sizing: border-box;
+  padding: 0 1rem;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.06);
+  border-radius: 0.875rem;
+  background: var(--kaleido-card-background);
+  box-shadow: var(--kaleido-card-shadow);
+  color: var(--ion-text-color);
+  transition: background-color 160ms ease;
+}
+
+ion-radio.status-option.radio-checked {
+  background: var(--swatch);
+  color: var(--score-ink);
+}
+
+ion-radio.status-option.radio-disabled {
+  opacity: 1;
+}
+
+ion-radio.status-option::part(container) {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+ion-radio.status-option.radio-checked::part(container) {
+  background: var(--score-ink);
+}
+
+ion-radio.status-option::part(mark) {
+  width: 0.45rem;
+  height: 0.8rem;
+  margin-top: -0.15rem;
+  border: solid #fff;
+  border-width: 0 0.15rem 0.15rem 0;
+  border-radius: 0;
+  background: transparent;
+  transform: rotate(45deg) scale(0);
+}
+
+ion-radio.status-option.radio-checked::part(mark) {
+  transform: rotate(45deg);
+}
+
+ion-radio.status-option::part(label) {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-inline-start: 0.9rem;
+  opacity: 1;
+}
+
+.status-option-name {
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+}
+
+.status-option-word {
+  flex: 0 0 auto;
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.remove-log {
+  margin: 0;
+  font-weight: 800;
+  text-transform: none;
+}
+
+/* The floating tab bar is absolute, so the dock keeps clear of it. */
+ion-footer.log-footer {
+  box-sizing: border-box;
+  padding: 0.25rem 1rem calc(5.75rem + env(safe-area-inset-bottom));
+  background: var(--kaleido-page-background);
+  box-shadow: none;
+}
+
+.log-dock {
+  display: grid;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: min(100%, 36rem);
+  margin-inline: auto;
+  padding: 0.5rem;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.06);
+  border-radius: 1.5rem;
+  background: var(--kaleido-card-background);
+  box-shadow: var(--kaleido-card-shadow);
+}
+
+.log-dock .form-error {
+  padding: 0 0.5rem;
+}
+
+.log-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.log-actions ion-button {
+  --border-radius: 999px;
+  min-height: 3rem;
+  margin: 0;
+  font-weight: 800;
+  text-transform: none;
+}
+
+.log-actions .save-log {
+  min-width: 7.5rem;
 }
 
 @media (max-height: 700px) {

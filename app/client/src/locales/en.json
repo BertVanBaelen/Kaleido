@@ -127,6 +127,29 @@
     "create_other": "Create {{count}} categories",
     "startEmpty": "Start empty"
   },
+  "log": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "note": "Note for {{name}} (optional)",
+    "notePlaceholder": "What played a part?",
+    "dayNote": "Note for the whole day",
+    "addDayNote": "+ Note for the whole day",
+    "remove": "Remove log",
+    "removeConfirm": "Remove this log?",
+    "removeDetail": "The note for the whole day stays.",
+    "removeAction": "Remove",
+    "removed": "Log removed.",
+    "saved": "Saved.",
+    "pickStatus": "Pick a status to save this note.",
+    "unsaved": "Save your changes to {{name}}?",
+    "discard": "Don't save",
+    "archived": "{{name}} is archived. Restore it to log it again.",
+    "openCategory": "Open category",
+    "noActive": "All your categories are archived. Restore one or create a new one.",
+    "toCategories": "Go to categories",
+    "loadFailed": "This day could not be loaded.",
+    "retiredStatus": "No longer in use"
+  },
   "templates": {
     "sleep": {
       "name": "Sleep",
@@ -168,6 +191,7 @@
     "noActiveStatus": "Keep at least one status in use.",
     "notFound": "This category no longer exists.",
     "future": "You can't log a day that hasn't come yet.",
-    "archived": "This category is archived. Restore it first."
+    "archived": "This category is archived. Restore it first.",
+    "statusInvalid": "This status is no longer in use. Pick another one."
   }
 }

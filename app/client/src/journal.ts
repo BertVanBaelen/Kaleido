@@ -109,6 +109,16 @@ export function sortStatuses<T extends { score: number }>(statuses: T[]): T[] {
   return [...statuses].sort((a, b) => a.score - b.score);
 }
 
+// The active statuses to pick from; a logged status shows as it was stored, even when retired.
+export function statusOptions(statuses: Status[], log: Log | undefined): Status[] {
+  const options = statuses.filter((status) => !status.retired && status.id !== log?.statusId);
+  if (log) {
+    const retired = !statuses.some((status) => status.id === log.statusId && !status.retired);
+    options.push({ id: log.statusId, name: log.statusName, score: log.score, retired });
+  }
+  return sortStatuses(options);
+}
+
 export function moveItem<T>(items: T[], from: number, to: number): T[] {
   const next = [...items];
   next.splice(to, 0, ...next.splice(from, 1));
@@ -137,6 +147,59 @@ export function monthGrid(month: string): (string | null)[] {
     ...Array.from({ length: leading }, () => null),
     ...Array.from({ length }, (_, index) => `${month}-${String(index + 1).padStart(2, '0')}`),
   ];
+}
+
+const utcDate = (date: string) => {
+  const [year, month, day] = date.split('-').map(Number) as [number, number, number];
+  return new Date(Date.UTC(year, month - 1, day));
+};
+
+export function addDays(date: string, days: number): string {
+  const result = utcDate(date);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
+
+// A real date from the URL, never later than the category allows; otherwise its default.
+export function logDate(requested: string | null, defaultDate: string): string {
+  if (requested === null || !/^\d{4}-\d{2}-\d{2}$/.test(requested)) return defaultDate;
+  if (utcDate(requested).toISOString().slice(0, 10) !== requested) return defaultDate;
+  return requested > defaultDate ? defaultDate : requested;
+}
+
+export function dayLabel(date: string, today: string, language: string): string {
+  return new Intl.DateTimeFormat(language, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    ...(date.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' }),
+    timeZone: 'UTC',
+  }).format(utcDate(date));
+}
+
+export interface LogDraft {
+  statusId: string | undefined;
+  note: string;
+  dayNote: string;
+}
+
+const text = (value: string) => (value.trim() === '' ? null : value);
+
+// Only what changed, so a note-only edit keeps the stored status snapshot.
+export function dayChange(
+  categoryId: string,
+  stored: { log: Log | undefined; dayNote: string },
+  draft: LogDraft,
+): DayChange {
+  const change: DayChange = {};
+  const { log } = stored;
+  const note = text(draft.note);
+  if (draft.statusId !== undefined && (draft.statusId !== log?.statusId || note !== log.note)) {
+    change.log = { id: log?.id ?? crypto.randomUUID(), categoryId, statusId: draft.statusId, note };
+  }
+  const dayNote = text(draft.dayNote);
+  if (dayNote !== text(stored.dayNote)) change.dayNote = dayNote;
+  return change;
 }
 
 const templateScores = {

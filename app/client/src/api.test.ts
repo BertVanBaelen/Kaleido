@@ -13,6 +13,7 @@ describe('errorKey', () => {
     expect(errorKey(new ApiError(404, 'not_found'))).toBe('errors.notFound');
     expect(errorKey(new ApiError(400, 'future'))).toBe('errors.future');
     expect(errorKey(new ApiError(409, 'archived'))).toBe('errors.archived');
+    expect(errorKey(new ApiError(400, 'status_invalid'))).toBe('errors.statusInvalid');
   });
 
   it('falls back to a generic message for unknown codes', () => {

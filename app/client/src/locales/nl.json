@@ -127,6 +127,29 @@
     "create_other": "{{count}} categorieën aanmaken",
     "startEmpty": "Leeg beginnen"
   },
+  "log": {
+    "today": "Vandaag",
+    "yesterday": "Gisteren",
+    "note": "Notitie bij {{name}} (optioneel)",
+    "notePlaceholder": "Wat speelde er mee?",
+    "dayNote": "Notitie voor de hele dag",
+    "addDayNote": "+ Notitie voor de hele dag",
+    "remove": "Log verwijderen",
+    "removeConfirm": "Deze log verwijderen?",
+    "removeDetail": "De notitie voor de hele dag blijft bewaard.",
+    "removeAction": "Verwijderen",
+    "removed": "Log verwijderd.",
+    "saved": "Opgeslagen.",
+    "pickStatus": "Kies een status om deze notitie te bewaren.",
+    "unsaved": "Je wijzigingen aan {{name}} bewaren?",
+    "discard": "Niet bewaren",
+    "archived": "{{name}} is gearchiveerd. Zet de categorie terug om weer te loggen.",
+    "openCategory": "Categorie openen",
+    "noActive": "Al je categorieën zijn gearchiveerd. Zet er een terug of maak een nieuwe.",
+    "toCategories": "Naar categorieën",
+    "loadFailed": "Deze dag kon niet geladen worden.",
+    "retiredStatus": "Niet meer in gebruik"
+  },
   "templates": {
     "sleep": {
       "name": "Slaap",
@@ -168,6 +191,7 @@
     "noActiveStatus": "Houd minstens één status in gebruik.",
     "notFound": "Deze categorie bestaat niet meer.",
     "future": "Je kunt geen dag loggen die nog moet komen.",
-    "archived": "Deze categorie is gearchiveerd. Zet hem eerst terug."
+    "archived": "Deze categorie is gearchiveerd. Zet hem eerst terug.",
+    "statusInvalid": "Deze status is niet meer in gebruik. Kies een andere."
   }
 }
