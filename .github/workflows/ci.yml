@@ -62,7 +62,7 @@ jobs:
           docker run -d --name kaleido -p 8099:8099 kaleido:ci
           for i in $(seq 1 20); do
             if curl -fsS http://127.0.0.1:8099/health; then
-              for path in / /device-test /manifest.webmanifest /sw.js /icon-192.png /icon-512.png /apple-touch-icon.png; do
+              for path in / /manifest.webmanifest /sw.js /icon-192.png /icon-512.png /apple-touch-icon.png; do
                 curl -fsS -o /dev/null "http://127.0.0.1:8099$path"
               done
               exit 0

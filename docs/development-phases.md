@@ -33,6 +33,10 @@ Passkeys are in V1 scope but enabled per platform only after validation; the ema
 | First run          | Mockup categories offered as editable templates                                                                                                                                      |
 | Backfill           | Unlimited into the past, never into the future                                                                                                                                       |
 | Backups            | HA backups plus Kaleido's own daily SQLite backup in `/data/backups`                                                                                                                 |
+| Email code         | 6 digits, valid for 10 minutes, at most 5 verification attempts per code and at most 3 code requests per 15 minutes                                                                  |
+| Sessions           | Last 30 days and slide on use; Settings offers "sign out everywhere"                                                                                                                 |
+| Device test        | The Phase 0 device test page is removed in Phase 1                                                                                                                                   |
+| SQLite driver      | Built-in `node:sqlite`; no native dependency                                                                                                                                         |
 
 ## Decisions to close before the dependent phase
 

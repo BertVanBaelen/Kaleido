@@ -9,12 +9,37 @@ Kaleido is a single-owner, installable daily journal for iPhone and Android. The
 | [Architecture and technology](docs/architecture.md) | Stack comparison, HAOS deployment, account security, offline synchronization and operations |
 | [Development phases](docs/development-phases.md)    | Dependencies, release boundaries, exit criteria and outstanding decisions                   |
 
-**Status:** the add-on includes an installable device preview for checking push and passkeys before building the journal. See the [device checklist](kaleido/DOCS.md#phase-0-device-checklist). Application features follow the [development phases](docs/development-phases.md). The analysis documents distinguish supplied requirements and confirmed choices from proposed rules.
+**Status:** the add-on provides the installable app shell with email-code sign-in, themes and Dutch and English; the journal itself is not built yet. Application features follow the [development phases](docs/development-phases.md). The analysis documents distinguish supplied requirements and confirmed choices from proposed rules.
 
 | Repository file                    | Purpose                                                       |
 | ---------------------------------- | ------------------------------------------------------------- |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Local setup, pull request workflow, checks and release flow   |
 | [kaleido/DOCS.md](kaleido/DOCS.md) | Add-on installation, port and Cloudflare Tunnel configuration |
 | [SECURITY.md](SECURITY.md)         | Reporting vulnerabilities privately                           |
+
+## Local development
+
+Build, then start the server with a local options file and data directory:
+
+```powershell
+npx -y pnpm@12.29.0 install
+npx -y pnpm@12.29.0 build
+New-Item -ItemType Directory -Force data | Out-Null
+'{"owner_email":"owner@example.com"}' | Set-Content data\options.json
+$env:KALEIDO_OPTIONS_FILE = "$PWD\data\options.json"
+$env:KALEIDO_DATA_DIR = "$PWD\data"
+$env:PORT = "8099"
+$env:KALEIDO_DEV_MAILER = "log"
+node app\server\dist\main.js
+```
+
+| Variable               | Meaning                                                                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `KALEIDO_OPTIONS_FILE` | JSON file with the add-on options (default `/data/options.json`)                                                                                |
+| `KALEIDO_DATA_DIR`     | Directory for the SQLite database `kaleido.db`, created if missing (default `/data`)                                                            |
+| `PORT`                 | HTTP port (default `8099`)                                                                                                                      |
+| `KALEIDO_DEV_MAILER`   | `log` prints sign-in codes to the console instead of emailing them and defaults `public_url` to `http://localhost:PORT`. Ignored in production. |
+
+Open `http://localhost:8099` and sign in with the owner address; the code appears in the server output.
 
 **Reference material:** the supplied analysis and final HTML mockup. The mockup is a visual reference, not an executable specification. It sometimes exposes exploratory controls or example behavior that the written analysis explicitly rejects. The source artifacts and their example journal notes are not included in this public documentation.
