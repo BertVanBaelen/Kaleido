@@ -1,11 +1,21 @@
 import { readFileSync } from 'node:fs';
 
-export interface PreviewOptions {
-  publicUrl?: URL;
-  deviceTestToken?: string;
+export interface SmtpOptions {
+  host: string;
+  port: number;
+  security: 'tls' | 'starttls' | 'none';
+  username?: string;
+  password?: string;
+  from: string;
 }
 
-export function loadPreviewOptions(path: string): PreviewOptions {
+export interface Options {
+  publicUrl?: URL;
+  ownerEmail?: string;
+  smtp?: SmtpOptions;
+}
+
+export function loadOptions(path: string): Options {
   let json: string;
   try {
     json = readFileSync(path, 'utf8');
@@ -25,10 +35,21 @@ export function loadPreviewOptions(path: string): PreviewOptions {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new Error('Add-on options must be a JSON object.');
   }
+  const get = (key: string): unknown => {
+    const value: unknown = Reflect.get(raw, key);
+    return value === '' ? undefined : value;
+  };
+  const getString = (key: string): string | undefined => {
+    const value = get(key);
+    if (value !== undefined && typeof value !== 'string') {
+      throw new Error(`${key} must be a string.`);
+    }
+    return value;
+  };
 
-  const options: PreviewOptions = {};
-  const publicUrl: unknown = Reflect.get(raw, 'public_url');
-  if (publicUrl !== undefined && publicUrl !== '') {
+  const options: Options = {};
+  const publicUrl = get('public_url');
+  if (publicUrl !== undefined) {
     const url = typeof publicUrl === 'string' ? URL.parse(publicUrl) : null;
     if (
       url?.protocol !== 'https:' ||
@@ -40,15 +61,38 @@ export function loadPreviewOptions(path: string): PreviewOptions {
     options.publicUrl = url;
   }
 
-  const token: unknown = Reflect.get(raw, 'device_test_token');
-  if (token !== undefined && token !== '') {
-    if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{32,128}$/.test(token)) {
-      throw new Error('device_test_token must contain 32 to 128 URL-safe characters.');
+  const ownerEmail = get('owner_email');
+  if (ownerEmail !== undefined) {
+    const email = typeof ownerEmail === 'string' ? ownerEmail.trim().toLowerCase() : '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new Error('owner_email must be an email address.');
     }
-    if (!options.publicUrl) {
-      throw new Error('Set public_url before enabling the device test.');
+    options.ownerEmail = email;
+  }
+
+  const host = getString('smtp_host');
+  const port = get('smtp_port');
+  const from = getString('smtp_from');
+  if (host !== undefined || port !== undefined || from !== undefined) {
+    if (host === undefined || port === undefined || from === undefined) {
+      throw new Error('Set smtp_host, smtp_port and smtp_from together.');
     }
-    options.deviceTestToken = token;
+    if (typeof port !== 'number' || !Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error('smtp_port must be a port number.');
+    }
+    const security = get('smtp_security') ?? 'starttls';
+    if (security !== 'tls' && security !== 'starttls' && security !== 'none') {
+      throw new Error('smtp_security must be tls, starttls or none.');
+    }
+    options.smtp = { host, port, security, from };
+    const username = getString('smtp_username');
+    const password = getString('smtp_password');
+    if (username !== undefined) {
+      options.smtp.username = username;
+    }
+    if (password !== undefined) {
+      options.smtp.password = password;
+    }
   }
   return options;
 }

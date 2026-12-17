@@ -1,0 +1,72 @@
+{
+  "actions": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "back": "Back"
+  },
+  "tabs": {
+    "calendar": "Calendar",
+    "log": "Log",
+    "categories": "Categories"
+  },
+  "empty": {
+    "calendar": "Your calendar will appear here once you have categories.",
+    "log": "Logging your day arrives in a later version.",
+    "categories": "You have no categories yet."
+  },
+  "settings": {
+    "title": "Settings",
+    "open": "Open settings",
+    "profile": "Your Kaleido account",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "palette": "Colours",
+    "language": "Language",
+    "account": "Account",
+    "saveFailed": "Your settings could not be saved. Check your connection and try again.",
+    "signOutFailed": "Signing out failed. Check your connection and try again."
+  },
+  "theme": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "palette": {
+    "lavender": "Lavender",
+    "forest": "Forest",
+    "sunset": "Sunset",
+    "rose": "Rose"
+  },
+  "language": {
+    "nl": "Nederlands",
+    "en": "English"
+  },
+  "signOut": {
+    "action": "Sign out",
+    "confirm": "Sign out on this device?",
+    "everywhere": "Sign out everywhere",
+    "everywhereConfirm": "Sign out on all your devices?",
+    "reauthenticateForEverywhere": "Sign in again before signing out on all your devices."
+  },
+  "signIn": {
+    "title": "Sign in",
+    "tagline": "Your days in colour.",
+    "intro": "Enter your email address and we'll send you a sign-in code.",
+    "email": "Email address",
+    "submit": "Continue with email"
+  },
+  "verify": {
+    "title": "Check your email",
+    "intro": "If <strong>{{email}}</strong> can sign in to Kaleido, a 6-digit code is on its way. The code is valid for 10 minutes.",
+    "code": "Code",
+    "invalid": "That code is incorrect or has expired.",
+    "resend": "Send a new code",
+    "resent": "A new code is on its way.",
+    "submit": "Sign in"
+  },
+  "errors": {
+    "tooMany": "Too many attempts, try again later.",
+    "unavailable": "Sign-in is not set up yet. Fill in public_url, owner_email and the SMTP settings in the add-on configuration.",
+    "failed": "Something went wrong. Check your connection and try again."
+  }
+}

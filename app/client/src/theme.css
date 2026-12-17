@@ -1,0 +1,653 @@
+:root {
+  --kaleido-status-1: #2e9d4e;
+  --kaleido-status-2: #7e9a16;
+  --kaleido-status-3: #ba8a00;
+  --kaleido-status-4: #e06a1f;
+  --kaleido-status-5: #e5484d;
+  --ion-font-family: 'Nunito', system-ui, sans-serif;
+  --kaleido-page-background: #f3f1fa;
+  --kaleido-card-background: #ffffff;
+  --kaleido-muted-color: #625e7a;
+  --kaleido-card-shadow: rgba(40, 30, 90, 0.06) 0 1px 2px, rgba(40, 30, 90, 0.07) 0 10px 28px;
+}
+
+@font-face {
+  font-family: Nunito;
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/Nunito-Variable.woff2') format('woff2');
+}
+
+body {
+  font-family: 'Nunito', system-ui, sans-serif;
+}
+
+* {
+  font-family: inherit;
+}
+
+/* Primary colours per palette; shade is 12% darker and tint 10% lighter. */
+:root[data-palette='lavender'] {
+  --ion-color-primary: #4f46b5;
+  --ion-color-primary-rgb: 79, 70, 181;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #463e9f;
+  --ion-color-primary-tint: #6159bc;
+}
+
+:root[data-palette='forest'] {
+  --ion-color-primary: #2f7d4f;
+  --ion-color-primary-rgb: 47, 125, 79;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #296e46;
+  --ion-color-primary-tint: #448a61;
+}
+
+:root[data-palette='sunset'] {
+  --ion-color-primary: #b9471f;
+  --ion-color-primary-rgb: 185, 71, 31;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #a33e1b;
+  --ion-color-primary-tint: #c05935;
+}
+
+:root[data-palette='rose'] {
+  --ion-color-primary: #b4396c;
+  --ion-color-primary-rgb: 180, 57, 108;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #9e325f;
+  --ion-color-primary-tint: #bc4d7b;
+}
+
+/* Lighter primaries keep contrast on the dark backgrounds. */
+:root.ion-palette-dark[data-palette='lavender'] {
+  --ion-color-primary: #a7a2f2;
+  --ion-color-primary-rgb: 167, 162, 242;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #938fd5;
+  --ion-color-primary-tint: #b0abf3;
+}
+
+:root.ion-palette-dark[data-palette='forest'] {
+  --ion-color-primary: #73cf96;
+  --ion-color-primary-rgb: 115, 207, 150;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #65b684;
+  --ion-color-primary-tint: #81d4a1;
+}
+
+:root.ion-palette-dark[data-palette='sunset'] {
+  --ion-color-primary: #ff9b6e;
+  --ion-color-primary-rgb: 255, 155, 110;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #e08861;
+  --ion-color-primary-tint: #ffa57d;
+}
+
+:root.ion-palette-dark[data-palette='rose'] {
+  --ion-color-primary: #f28db6;
+  --ion-color-primary-rgb: 242, 141, 182;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #d57ca0;
+  --ion-color-primary-tint: #f398bd;
+}
+
+:root.ion-palette-dark {
+  --kaleido-page-background: #121212;
+  --kaleido-card-background: #1e1e1e;
+  --kaleido-muted-color: #aaa6bd;
+  --kaleido-card-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+}
+
+/* Lavender light surfaces from the mockup. */
+:root[data-palette='lavender']:not(.ion-palette-dark) {
+  --ion-background-color: #f8f7fc;
+  --ion-background-color-rgb: 248, 247, 252;
+  --ion-text-color: #25223a;
+  --ion-text-color-rgb: 37, 34, 58;
+  --ion-toolbar-background: #f3f1fa;
+  --ion-tab-bar-background: #f3f1fa;
+  --ion-item-background: #ffffff;
+}
+
+.palette-swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+}
+
+.palette-swatch[data-palette='lavender'] {
+  background: #4f46b5;
+}
+
+.palette-swatch[data-palette='forest'] {
+  background: #2f7d4f;
+}
+
+.palette-swatch[data-palette='sunset'] {
+  background: #b9471f;
+}
+
+.palette-swatch[data-palette='rose'] {
+  background: #b4396c;
+}
+
+/* Tappable chrome behaves like native controls; content and inputs stay selectable. */
+ion-tab-bar,
+ion-toolbar,
+ion-button,
+ion-segment-button,
+button {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.auth-page ion-content {
+  --background: var(--kaleido-page-background);
+}
+
+.auth-shell {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  width: min(100%, 26rem);
+  min-height: 100%;
+  margin-inline: auto;
+  padding-block: 2rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.auth-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.auth-hero h1 {
+  margin: 0.5rem 0 0;
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.auth-hero p,
+.auth-intro {
+  margin: 0;
+  color: var(--kaleido-muted-color);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.auth-colour-dots {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.auth-colour-dots span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+.auth-colour-dots span:nth-child(1) {
+  background: #e07f78;
+}
+.auth-colour-dots span:nth-child(2) {
+  background: #e8bb54;
+}
+.auth-colour-dots span:nth-child(3) {
+  background: #62a989;
+}
+.auth-colour-dots span:nth-child(4) {
+  background: #8174cf;
+}
+.auth-colour-dots span:nth-child(5) {
+  background: #e58eae;
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(79, 70, 181, 0.06);
+  border-radius: 1.5rem;
+  background: var(--kaleido-card-background);
+  box-shadow: var(--kaleido-card-shadow);
+}
+
+.auth-card h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.auth-card ion-input {
+  --background: var(--kaleido-page-background);
+  --border-radius: 0.9rem;
+  --highlight-color-focused: var(--ion-color-primary);
+}
+
+.auth-card ion-button {
+  --border-radius: 999px;
+  min-height: 3rem;
+  margin: 0;
+  font-weight: 800;
+  text-transform: none;
+}
+
+.auth-feedback {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.auth-notice {
+  color: var(--ion-text-color);
+}
+
+.brand-mark {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.18rem;
+  box-sizing: border-box;
+  width: 2.5rem;
+  aspect-ratio: 1;
+  padding: 0.42rem;
+  border-radius: 0.8rem;
+  background: #4f46b5;
+}
+
+.brand-mark--large {
+  width: 4.25rem;
+  gap: 0.24rem;
+  padding: 0.7rem;
+  border-radius: 1.3rem;
+}
+
+.brand-mark__tile {
+  min-width: 0;
+  border-radius: 0.18rem;
+}
+
+.brand-mark__tile--coral {
+  background: #f08a82;
+}
+.brand-mark__tile--yellow {
+  background: #f4c85a;
+}
+.brand-mark__tile--teal {
+  background: #62c5b2;
+}
+.brand-mark__tile--violet {
+  background: #b6a7f4;
+}
+.brand-mark__tile--pink {
+  background: #f49fbd;
+}
+.brand-mark__tile--blue {
+  background: #7bb6f2;
+}
+.brand-mark__tile--green {
+  background: #82cf91;
+}
+.brand-mark__tile--orange {
+  background: #f49b5b;
+}
+.brand-mark__tile--rose {
+  background: #e7739d;
+}
+
+.verify-shell {
+  gap: 1rem;
+}
+
+.verify-hero {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.verify-hero h1 {
+  margin-top: 0.75rem;
+  font-size: 1.9rem;
+}
+
+.verify-intro strong {
+  color: var(--ion-text-color);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.verify-code-entry {
+  position: relative;
+  min-height: 3.5rem;
+}
+
+.verify-code-cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+  height: 3.5rem;
+}
+
+.verify-code-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border: 1px solid rgba(98, 94, 122, 0.2);
+  border-radius: 0.85rem;
+  background: var(--kaleido-page-background);
+  color: var(--ion-text-color);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.verify-code-entry--focused .verify-code-cell {
+  border-color: var(--ion-color-primary);
+  box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.12);
+}
+
+.verify-code-input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.01;
+  --background: transparent;
+  --border-width: 0;
+  --highlight-height: 0;
+  --padding-bottom: 0;
+  --padding-end: 0;
+  --padding-start: 0;
+  --padding-top: 0;
+}
+
+.auth-link {
+  align-self: flex-start;
+  --padding-start: 0;
+  --padding-end: 0;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.auth-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.auth-actions ion-button {
+  --border-radius: 999px;
+  min-height: 3rem;
+  margin: 0;
+  font-weight: 800;
+  text-transform: none;
+}
+
+.app-page ion-header {
+  box-shadow: none;
+}
+
+.app-page ion-toolbar {
+  --background: var(--kaleido-page-background);
+  --border-style: none;
+  --padding-start: 1rem;
+  --padding-end: 1rem;
+  --min-height: 4.25rem;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ion-text-color);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.avatar-link {
+  --padding-start: 0;
+  --padding-end: 0;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.app-avatar,
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: rgba(var(--ion-color-primary-rgb), 0.12);
+  color: var(--ion-color-primary);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.app-content {
+  --background: var(--kaleido-page-background);
+}
+
+.tab-content {
+  --padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+
+.page-shell,
+.settings-shell {
+  box-sizing: border-box;
+  width: min(100%, 38rem);
+  margin-inline: auto;
+  padding: 1.25rem 1rem 2rem;
+}
+
+.page-title {
+  margin: 0;
+  color: var(--ion-text-color);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding: 2rem 1.5rem;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.06);
+  border-radius: 1.5rem;
+  background: var(--kaleido-card-background);
+  box-shadow: var(--kaleido-card-shadow);
+  text-align: center;
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1.1rem;
+  background: rgba(var(--ion-color-primary-rgb), 0.1);
+  color: var(--ion-color-primary);
+  font-size: 1.5rem;
+}
+
+.empty-card p {
+  max-width: 24rem;
+  margin: 0;
+  color: var(--kaleido-muted-color);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.app-tabs ion-tab-bar {
+  position: absolute;
+  right: 1rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  left: 1rem;
+  width: auto;
+  height: 4.25rem;
+  padding: 0.35rem;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.08);
+  border-radius: 1.5rem;
+  background: var(--kaleido-card-background);
+  box-shadow: var(--kaleido-card-shadow);
+}
+
+.app-tabs ion-tab-button {
+  --background: transparent;
+  --color: var(--kaleido-muted-color);
+  --color-selected: var(--ion-color-primary);
+  --padding-bottom: 0.3rem;
+  --padding-top: 0.3rem;
+  min-height: 3.5rem;
+  margin: 0.1rem;
+  border-radius: 999px;
+}
+
+.app-tabs ion-tab-button.tab-selected {
+  --background: rgba(var(--ion-color-primary-rgb), 0.1);
+}
+
+.app-tabs ion-tab-button ion-icon {
+  font-size: 1.15rem;
+}
+
+.app-tabs ion-tab-button ion-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.settings-content {
+  --padding-bottom: env(safe-area-inset-bottom);
+}
+
+.settings-shell {
+  display: grid;
+  gap: 0.75rem;
+  width: min(100%, 34rem);
+}
+
+.profile-card,
+ion-list.settings-card {
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.06);
+  border-radius: 1.5rem;
+  background: var(--kaleido-card-background);
+  box-shadow: var(--kaleido-card-shadow);
+}
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.profile-avatar {
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  font-size: 1rem;
+}
+
+.profile-details {
+  min-width: 0;
+}
+
+.profile-details h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.profile-details p {
+  margin: 0;
+  color: var(--kaleido-muted-color);
+  overflow-wrap: anywhere;
+}
+
+ion-list.settings-card {
+  overflow: hidden;
+  padding-block: 0.5rem;
+}
+
+.settings-card ion-list-header {
+  min-height: 2.75rem;
+  color: var(--kaleido-muted-color);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.settings-card ion-item {
+  --background: var(--kaleido-card-background);
+  --inner-border-width: 0 0 1px 0;
+  --border-color: rgba(var(--ion-color-primary-rgb), 0.08);
+}
+
+.settings-card ion-item:last-of-type {
+  --inner-border-width: 0;
+}
+
+.settings-card ion-item ion-label {
+  font-weight: 700;
+}
+
+.settings-card ion-segment {
+  --background: var(--kaleido-page-background);
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+}
+
+.settings-card ion-segment-button {
+  --border-radius: 999px;
+  --border-width: 0;
+  --color: var(--kaleido-muted-color);
+  --color-checked: var(--ion-color-primary);
+  --indicator-color: rgba(var(--ion-color-primary-rgb), 0.12);
+  --indicator-height: 100%;
+  --padding-start: 0.25rem;
+  --padding-end: 0.25rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  text-transform: none;
+}
+
+.settings-card ion-segment-button::part(indicator) {
+  inset-block: 0;
+}
+
+.settings-card ion-segment-button::part(indicator-background) {
+  border-radius: 999px;
+}
+
+@media (max-height: 700px) {
+  .auth-shell {
+    justify-content: flex-start;
+    gap: 1rem;
+    padding-top: 1rem;
+  }
+
+  .auth-card {
+    padding: 1.25rem;
+  }
+}

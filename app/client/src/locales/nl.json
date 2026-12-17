@@ -1,0 +1,72 @@
+{
+  "actions": {
+    "ok": "OK",
+    "cancel": "Annuleren",
+    "back": "Terug"
+  },
+  "tabs": {
+    "calendar": "Kalender",
+    "log": "Logboek",
+    "categories": "Categorieën"
+  },
+  "empty": {
+    "calendar": "Je kalender verschijnt hier zodra je categorieën hebt.",
+    "log": "Je dag bijhouden komt in een latere versie.",
+    "categories": "Je hebt nog geen categorieën."
+  },
+  "settings": {
+    "title": "Instellingen",
+    "open": "Instellingen openen",
+    "profile": "Jouw Kaleido-account",
+    "appearance": "Weergave",
+    "theme": "Thema",
+    "palette": "Kleuren",
+    "language": "Taal",
+    "account": "Account",
+    "saveFailed": "Je instellingen konden niet worden bewaard. Controleer je verbinding en probeer opnieuw.",
+    "signOutFailed": "Afmelden is mislukt. Controleer je verbinding en probeer opnieuw."
+  },
+  "theme": {
+    "system": "Systeem",
+    "light": "Licht",
+    "dark": "Donker"
+  },
+  "palette": {
+    "lavender": "Lavendel",
+    "forest": "Bos",
+    "sunset": "Zonsondergang",
+    "rose": "Roze"
+  },
+  "language": {
+    "nl": "Nederlands",
+    "en": "English"
+  },
+  "signOut": {
+    "action": "Afmelden",
+    "confirm": "Afmelden op dit toestel?",
+    "everywhere": "Overal afmelden",
+    "everywhereConfirm": "Afmelden op al je toestellen?",
+    "reauthenticateForEverywhere": "Meld je opnieuw aan voordat je op al je toestellen kunt afmelden."
+  },
+  "signIn": {
+    "title": "Aanmelden",
+    "tagline": "Je dagen in kleur.",
+    "intro": "Vul je e-mailadres in en we sturen je een aanmeldcode.",
+    "email": "E-mailadres",
+    "submit": "Verder met e-mail"
+  },
+  "verify": {
+    "title": "Check je mail",
+    "intro": "Als <strong>{{email}}</strong> zich bij Kaleido kan aanmelden, is er een code van 6 cijfers onderweg. De code is 10 minuten geldig.",
+    "code": "Code",
+    "invalid": "Die code klopt niet of is verlopen.",
+    "resend": "Stuur een nieuwe code",
+    "resent": "Er is een nieuwe code onderweg.",
+    "submit": "Inloggen"
+  },
+  "errors": {
+    "tooMany": "Te veel pogingen, probeer het later opnieuw.",
+    "unavailable": "Aanmelden is nog niet ingesteld. Vul public_url, owner_email en de SMTP-instellingen in bij de configuratie van de add-on.",
+    "failed": "Er ging iets mis. Controleer je verbinding en probeer opnieuw."
+  }
+}
