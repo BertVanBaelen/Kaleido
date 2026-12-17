@@ -12,6 +12,36 @@
 
 Deploy the React build and a JSON API together from one **Node.js LTS + TypeScript + Fastify** process in one add-on. Use **SQLite** with migrations, foreign keys, transactions, and a supported SQLite driver verified on the target image and CPU; no external database or cache service. Use **Dexie/IndexedDB** for the device projection and outbox, **vite-plugin-pwa/Workbox** for a precached shell and explicit push/deep-link handlers, and standard **Web Push with VAPID**. Use a maintained WebAuthn library (e.g. SimpleWebAuthn), not a custom passkey verifier. SMTP submits email codes to an operator-configured provider. Vitest covers domain rules and backend integration; Playwright covers browser flows, with physical phones for installation, push and passkeys.
 
+### Proposed stack at a glance
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| UI components | Ionic Framework (React) | Native-looking tabs, sheets, pickers, toasts and page transitions out of the box; minimal custom UI code |
+| Language and build | TypeScript, Vite | One language across client and server; fast builds |
+| PWA | vite-plugin-pwa (Workbox, `injectManifest`) | Precached shell, offline start, push and notification-click handlers |
+| Device storage | Dexie (IndexedDB) | Local projection and durable outbox for offline logging |
+| Server | Node.js LTS, Fastify | Serves the built PWA and the JSON API from one process |
+| Database | SQLite with migrations | Single file in `/data`, included in HAOS backups; no extra service |
+| Auth | Email code via SMTP, SimpleWebAuthn for passkeys | No passwords; maintained WebAuthn verification |
+| Notifications | Web Push with VAPID (`web-push`) | Works on Android and installed iOS 16.4+ PWAs |
+| Tests | Vitest, Playwright, physical phones | Domain rules, API and UI flows; install, push and passkeys on real devices |
+| Packaging | Home Assistant add-on (Docker, multi-stage build) | Lifecycle, logs, backups and updates managed by HAOS |
+
+### Add-on packaging (proposed repository layout)
+
+```text
+repository.yaml          # makes this Git repo installable as an HA add-on repository
+kaleido/
+  config.yaml            # name, version, arch list, ports, options schema
+  Dockerfile             # multi-stage: build client and server, run on Node LTS
+  DOCS.md                # install, port, Cloudflare Tunnel and backup instructions
+  CHANGELOG.md
+app/                     # client and server sources (later phases)
+docs/                    # this analysis
+```
+
+`config.yaml` declares the container port under `ports` (for example `8099/tcp: 8099`) with a `ports_description`. The owner changes the published host port in the add-on's Network tab, then points the Cloudflare Tunnel public hostname at `http://<haos-host>:<port>`. Add-on options hold the owner email, public base URL, SMTP settings and time zone default; secrets are never committed. Generated VAPID keys and the database live in `/data`.
+
 Keep modules small: journal rules, storage/sync, authentication, reminders, mobile UI. Do not depend on Home Assistant APIs or a cloud backend for journaling. No message broker, Kubernetes, or custom frontend component system.
 
 ## Deployment and trust boundary
