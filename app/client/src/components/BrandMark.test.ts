@@ -4,15 +4,13 @@ import { describe, expect, it } from 'vitest';
 import BrandMark from './BrandMark';
 
 describe('BrandMark', () => {
-  it('exposes an accessible Kaleido name and renders nine decorative tiles', () => {
-    const markup = renderToStaticMarkup(createElement(BrandMark));
-    expect(markup).toContain('role="img" aria-label="Kaleido"');
-    expect(markup.match(/aria-hidden="true"/g)).toHaveLength(9);
+  it('names the mark Kaleido for assistive technology', () => {
+    expect(renderToStaticMarkup(createElement(BrandMark))).toContain('alt="Kaleido"');
   });
 
   it('hides decorative copies from assistive technology', () => {
-    const markup = renderToStaticMarkup(createElement(BrandMark, { decorative: true }));
-    expect(markup).toMatch(/<span class="brand-mark" aria-hidden="true">/);
-    expect(markup.match(/aria-hidden="true"/g)).toHaveLength(10);
+    expect(renderToStaticMarkup(createElement(BrandMark, { decorative: true }))).toContain(
+      'alt=""',
+    );
   });
 });

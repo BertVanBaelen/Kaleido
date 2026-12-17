@@ -10,6 +10,7 @@ The current Ionic defaults feel dated compared with the clean, mobile-first Kale
 - Give sign-in a branded hero and a compact email form; show the verification code as six distinct digit cells while retaining paste and one-time-code autofill.
 - Add a compact app header with Kaleido branding and an avatar that opens Settings, plus a floating pill-style tab bar for Calendar, Log, and Categories.
 - Present current empty-tab states and Settings in the same visual language, including the owner's email in a profile card.
+- Use the mockup's app icon (`app/client/public/icon.svg`: a Lavender rounded square with a 3×3 tile grid whose last tile is an outlined "today" square) as the single source for the in-app brand mark, favicon, PWA icons (including a maskable variant with the grid scaled into the safe zone), the Apple touch icon, and the add-on's `icon.png`, `logo.png` and `dark_logo.png`. The avatar uses the solid palette primary with its contrast colour, as in the mockup.
 - Preserve existing preferences, translations, authentication flow, accessibility, and selectable/pasteable text.
 
 ## Non-goals
