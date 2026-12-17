@@ -167,6 +167,61 @@ export function logDate(requested: string | null, defaultDate: string): string {
   return requested > defaultDate ? defaultDate : requested;
 }
 
+export function addMonths(month: string, months: number): string {
+  const [year, monthNumber] = month.split('-').map(Number) as [number, number];
+  return new Date(Date.UTC(year, monthNumber - 1 + months, 1)).toISOString().slice(0, 7);
+}
+
+export function monthLabel(month: string, language: string): string {
+  return new Intl.DateTimeFormat(language, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(utcDate(`${month}-01`));
+}
+
+// Short weekday names, Monday first, matching monthGrid's columns.
+export function weekdayNames(language: string): string[] {
+  const format = new Intl.DateTimeFormat(language, { weekday: 'short', timeZone: 'UTC' });
+  // 2024-01-01 was a Monday.
+  return Array.from({ length: 7 }, (_, index) =>
+    format.format(new Date(Date.UTC(2024, 0, 1 + index))).replace(/\.$/, ''),
+  );
+}
+
+const wordScores: Record<ScoreWord, number> = {
+  veryGood: 10,
+  good: 30,
+  fair: 50,
+  bad: 70,
+  veryBad: 90,
+};
+
+// How a month's logs spread over the score words, from very good to very bad.
+export function monthSummary(logs: Log[]): { word: ScoreWord; count: number; score: number }[] {
+  return (Object.keys(wordScores) as ScoreWord[])
+    .map((word) => ({
+      word,
+      count: logs.filter((log) => scoreWord(log.score) === word).length,
+      score: wordScores[word],
+    }))
+    .filter(({ count }) => count > 0);
+}
+
+// The day to show: the current one while allowed, else the default date in its month,
+// else the last day of a past month.
+export function monthSelection(
+  month: string,
+  defaultDate: string,
+  current?: string,
+): string | undefined {
+  if (current?.startsWith(month) && current <= defaultDate) return current;
+  const defaultMonth = defaultDate.slice(0, 7);
+  if (month === defaultMonth) return defaultDate;
+  if (month > defaultMonth) return undefined;
+  return addDays(`${addMonths(month, 1)}-01`, -1);
+}
+
 export function dayLabel(date: string, today: string, language: string): string {
   return new Intl.DateTimeFormat(language, {
     weekday: 'long',

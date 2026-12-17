@@ -1194,14 +1194,14 @@ ion-radio.status-option::part(label) {
 }
 
 /* The floating tab bar is absolute, so the dock keeps clear of it. */
-ion-footer.log-footer {
+ion-footer.dock-footer {
   box-sizing: border-box;
   padding: 0.25rem 1rem calc(5.75rem + env(safe-area-inset-bottom));
   background: var(--kaleido-page-background);
   box-shadow: none;
 }
 
-.log-dock {
+.dock {
   display: grid;
   gap: 0.5rem;
   box-sizing: border-box;
@@ -1214,7 +1214,7 @@ ion-footer.log-footer {
   box-shadow: var(--kaleido-card-shadow);
 }
 
-.log-dock .form-error {
+.dock .form-error {
   padding: 0 0.5rem;
 }
 
@@ -1235,6 +1235,202 @@ ion-footer.log-footer {
 
 .log-actions .save-log {
   min-width: 7.5rem;
+}
+
+/* Calendar: month grid and summary above a dock with the category, the day and the month. */
+.calendar-shell {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.month-card {
+  padding: 0.75rem;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.06);
+  border-radius: 1.5rem;
+  background: var(--kaleido-card-background);
+  box-shadow: var(--kaleido-card-shadow);
+}
+
+.month-weekdays,
+.month-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.month-weekdays {
+  margin-bottom: 0.35rem;
+  color: var(--kaleido-muted-color);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.month-days.is-loading {
+  opacity: 0.5;
+}
+
+button.month-day {
+  aspect-ratio: 1;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.45rem;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+  color: var(--ion-text-color);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+button.month-day.is-logged {
+  background: var(--swatch);
+  color: var(--score-ink);
+}
+
+button.month-day:disabled {
+  background: transparent;
+  color: var(--kaleido-muted-color);
+  cursor: default;
+  opacity: 0.6;
+}
+
+button.month-day[aria-current='date'] {
+  box-shadow: inset 0 0 0 2px var(--ion-color-primary);
+}
+
+button.month-day[aria-pressed='true'] {
+  outline: 2.5px solid var(--ion-text-color);
+  outline-offset: 2px;
+}
+
+button.month-day:focus-visible {
+  outline: 3px solid var(--ion-color-primary);
+  outline-offset: 2px;
+}
+
+.month-summary {
+  padding: 1rem 1.1rem;
+}
+
+.summary-bar {
+  display: flex;
+  gap: 2px;
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.summary-bar span {
+  flex: 0 1 0;
+  background: var(--swatch);
+}
+
+.summary-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  color: var(--kaleido-muted-color);
+  font-size: 0.85rem;
+  font-weight: 700;
+  list-style: none;
+}
+
+.summary-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.summary-legend li::before {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--swatch);
+  content: '';
+}
+
+.calendar-day {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
+/* Notes can be long; the day scrolls instead of pushing the dock over the grid. */
+.calendar-day-text {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+  min-width: 0;
+  max-height: 9rem;
+  overflow-y: auto;
+}
+
+.calendar-day-date {
+  margin: 0;
+  color: var(--kaleido-muted-color);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.calendar-day-empty {
+  font-weight: 800;
+}
+
+.calendar-note {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.calendar-note span {
+  margin-inline-end: 0.4rem;
+  color: var(--kaleido-muted-color);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.calendar-day ion-button {
+  --border-radius: 999px;
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  margin: 0;
+  font-weight: 800;
+  text-transform: none;
+}
+
+.month-nav {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+}
+
+.month-nav h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.month-nav ion-button {
+  --border-radius: 999px;
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
 }
 
 @media (max-height: 700px) {

@@ -150,6 +150,19 @@
     "loadFailed": "This day could not be loaded.",
     "retiredStatus": "No longer in use"
   },
+  "calendar": {
+    "logged_one": "{{count}} day logged",
+    "logged_other": "{{count}} days logged",
+    "notLogged": "Not logged",
+    "dayNote": "Day note",
+    "edit": "Edit",
+    "log": "Log",
+    "view": "View",
+    "previous": "Previous month",
+    "next": "Next month",
+    "nothingLogged": "Nothing logged this month yet.",
+    "loadFailed": "This month could not be loaded."
+  },
   "templates": {
     "sleep": {
       "name": "Sleep",

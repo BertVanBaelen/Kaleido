@@ -4,17 +4,22 @@ vi.mock('./preferences', () => ({ applyPreferences: vi.fn() }));
 
 import {
   addDays,
+  addMonths,
   categoryProblem,
   dayChange,
   dayLabel,
   logDate,
   monthGrid,
+  monthLabel,
+  monthSelection,
+  monthSummary,
   moveItem,
   scoreColor,
   scoreWord,
   sortStatuses,
   statusOptions,
   templates,
+  weekdayNames,
   type Category,
   type Log,
 } from './journal';
@@ -259,5 +264,72 @@ describe('statusOptions', () => {
         { id: 'bad', name: 'Bad', score: 85, retired: false },
       ].sort((a, b) => a.score - b.score),
     );
+  });
+});
+
+describe('addMonths', () => {
+  it('crosses year boundaries both ways', () => {
+    expect(addMonths('2026-12', 1)).toBe('2027-01');
+    expect(addMonths('2026-01', -1)).toBe('2025-12');
+    expect(addMonths('2026-03', -14)).toBe('2025-01');
+  });
+});
+
+describe('monthLabel', () => {
+  it('names the month and year in the language', () => {
+    expect(monthLabel('2026-12', 'nl')).toBe('december 2026');
+    expect(monthLabel('2026-12', 'en')).toBe('December 2026');
+  });
+});
+
+describe('weekdayNames', () => {
+  it('starts on Monday', () => {
+    expect(weekdayNames('nl')).toEqual(['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo']);
+    expect(weekdayNames('en')[0]).toBe('Mon');
+  });
+});
+
+describe('monthSummary', () => {
+  const log = (score: number) => ({
+    id: String(score),
+    categoryId: 'sleep',
+    date: '2026-12-01',
+    statusId: 's',
+    statusName: 'S',
+    score,
+    note: null,
+  });
+
+  it('counts logs per score word from very good to very bad', () => {
+    expect(monthSummary([log(95), log(5), log(50), log(10), log(5)])).toEqual([
+      { word: 'veryGood', count: 3, score: 10 },
+      { word: 'fair', count: 1, score: 50 },
+      { word: 'veryBad', count: 1, score: 90 },
+    ]);
+  });
+
+  it('is empty without logs', () => {
+    expect(monthSummary([])).toEqual([]);
+  });
+});
+
+describe('monthSelection', () => {
+  it('selects the default date in its own month', () => {
+    expect(monthSelection('2026-12', '2026-12-16')).toBe('2026-12-16');
+  });
+
+  it('selects the last day of an earlier month', () => {
+    expect(monthSelection('2026-11', '2026-12-16')).toBe('2026-11-30');
+    expect(monthSelection('2028-02', '2028-03-01')).toBe('2028-02-29');
+  });
+
+  it('selects nothing when the whole month is still to come', () => {
+    expect(monthSelection('2026-12', '2026-11-30')).toBeUndefined();
+  });
+
+  it('keeps the current day while it is in the month and allowed', () => {
+    expect(monthSelection('2026-12', '2026-12-16', '2026-12-03')).toBe('2026-12-03');
+    expect(monthSelection('2026-12', '2026-12-16', '2026-12-17')).toBe('2026-12-16');
+    expect(monthSelection('2026-12', '2026-12-16', '2026-11-03')).toBe('2026-12-16');
   });
 });

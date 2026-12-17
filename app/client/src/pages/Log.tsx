@@ -371,8 +371,8 @@ export default function Log() {
         </main>
       </IonContent>
       {docked && (
-        <IonFooter className="log-footer">
-          <div className="log-dock">
+        <IonFooter className="dock-footer">
+          <div className="dock">
             <IonSegment
               className="pill-segment"
               aria-label={t('tabs.categories')}

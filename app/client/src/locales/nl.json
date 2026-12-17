@@ -150,6 +150,19 @@
     "loadFailed": "Deze dag kon niet geladen worden.",
     "retiredStatus": "Niet meer in gebruik"
   },
+  "calendar": {
+    "logged_one": "{{count}} dag gelogd",
+    "logged_other": "{{count}} dagen gelogd",
+    "notLogged": "Niet gelogd",
+    "dayNote": "Notitie voor de dag",
+    "edit": "Aanpassen",
+    "log": "Loggen",
+    "view": "Bekijken",
+    "previous": "Vorige maand",
+    "next": "Volgende maand",
+    "nothingLogged": "Deze maand is er nog niets gelogd.",
+    "loadFailed": "Deze maand kon niet geladen worden."
+  },
   "templates": {
     "sleep": {
       "name": "Slaap",
