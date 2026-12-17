@@ -1163,7 +1163,7 @@ ion-radio.status-option::part(label) {
 /* The floating tab bar is absolute, so the dock keeps clear of it. */
 ion-footer.dock-footer {
   box-sizing: border-box;
-  padding: 0.25rem 1rem calc(5.75rem + env(safe-area-inset-bottom));
+  padding: 0.25rem 1rem calc(6.75rem + env(safe-area-inset-bottom));
   background: var(--kaleido-page-background);
   box-shadow: none;
 }
