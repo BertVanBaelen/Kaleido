@@ -13,9 +13,7 @@ ports:
 ports_description:
   8099/tcp: Kaleido web app (point your Cloudflare Tunnel at this host port)
 watchdog: http://[HOST]:[PORT:8099]/health
-options:
-  public_url: ''
-  device_test_token: ''
+options: {}
 schema:
   public_url: str?
   device_test_token: password?
