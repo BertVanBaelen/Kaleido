@@ -13,8 +13,9 @@
     "vite": "^8.4.4"
   },
   "dependencies": {
-    "@ionic/react": "9.1.1",
-    "@ionic/react-router": "9.1.1",
+    "@ionic/core": "9.1.0",
+    "@ionic/react": "9.1.0",
+    "@ionic/react-router": "9.1.0",
     "i18next": "^27.2.13",
     "ionicons": "^8.1.1",
     "react": "^19.3.1",

@@ -212,12 +212,15 @@ importers:
 
   app/client:
     dependencies:
+      '@ionic/core':
+        specifier: 9.1.0
+        version: 9.1.0
       '@ionic/react':
-        specifier: 9.1.1
-        version: 9.1.1(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 9.1.0
+        version: 9.1.0(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ionic/react-router':
-        specifier: 9.1.1
-        version: 9.1.1(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 9.1.0
+        version: 9.1.0(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       i18next:
         specifier: ^27.2.13
         version: 27.2.13(typescript@6.0.3)
@@ -375,12 +378,12 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@ionic/core@9.1.1':
-    resolution: {integrity: sha512-Co9n9Vezs7zEtxJmSIKMaKpBkNtmB7H3hpo7vohAl69GQBwha3WdBUBq24OphgxZngJ3m9hFUggDfu5FowuoVw==}
+  '@ionic/core@9.1.0':
+    resolution: {integrity: sha512-t7VoXRxq8hZuQIANISkusHI8i8XKsBs9eE79V50coX6IkiWUhHB5V8iUappTniBYFll0EZ3iM6ebGCANSrnYbA==}
     engines: {node: '>= 16'}
 
-  '@ionic/react-router@9.1.1':
-    resolution: {integrity: sha512-2+oopSySDmVejga7tACPiNqi9/kC+yvduLPz/DW1po7cfpJUMjCRbikRL5qahxkbp2SNwArfP+Dihby1FyQz4w==}
+  '@ionic/react-router@9.1.0':
+    resolution: {integrity: sha512-BIqtjAas6tE/JOWdvsQ1mWtXWBxylPeNegVIq95eq8apGFGfBQdAlnt087HRou5MpUjE5kPrBog+0z3mvE8CYQ==}
     peerDependencies:
       react: ^18 || ^19
       react-dom: ^18 || ^19
@@ -390,8 +393,8 @@ packages:
       react-router:
         optional: true
 
-  '@ionic/react@9.1.1':
-    resolution: {integrity: sha512-YSLLRGa/5okiwhlI7u4NfTQJWASmy5EjLhROILM6Ibf8RvcfzTOmc0Ttn1pwF5hMXJFc1BE9XRyVPWU0Mx/G+g==}
+  '@ionic/react@9.1.0':
+    resolution: {integrity: sha512-V1U9BAoL+8PXKTH1W5uGv86xS3J6XVXw4ea8l5ZqV27ITTjJq7BqziX2d19t4s/T9ix66WFDqib3w71pKK0t+g==}
     peerDependencies:
       react: ^18 || ^19
       react-dom: ^18 || ^19
@@ -1671,16 +1674,16 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@ionic/core@9.1.1':
+  '@ionic/core@9.1.0':
     dependencies:
       '@stencil/core': 4.45.6
       ionicons: 8.1.1
       tslib: 2.9.1
 
-  '@ionic/react-router@9.1.1(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@ionic/react-router@9.1.0(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@ionic/core': 9.1.1
-      '@ionic/react': 9.1.1(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@ionic/core': 9.1.0
+      '@ionic/react': 9.1.0(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-router-dom: 7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1691,9 +1694,9 @@ snapshots:
       - '@stencil/core'
       - '@types/react'
 
-  '@ionic/react@9.1.1(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@ionic/react@9.1.0(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@ionic/core': 9.1.1
+      '@ionic/core': 9.1.0
       '@stencil/react-output-target': 1.9.0(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       ionicons: 8.1.1
       react: 19.3.1
