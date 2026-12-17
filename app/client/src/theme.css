@@ -321,7 +321,8 @@ button {
   box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.12);
 }
 
-.verify-code-input {
+/* ion-input raises specificity above Ionic's own position: relative on the host. */
+ion-input.verify-code-input {
   position: absolute;
   z-index: 1;
   inset: 0;
