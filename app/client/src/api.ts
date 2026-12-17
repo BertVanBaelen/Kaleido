@@ -10,6 +10,12 @@ export class ApiError extends Error {
   }
 }
 
+export interface Session extends Preferences {
+  email: string;
+}
+
+let ownerEmail: string | undefined;
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body !== undefined) {
@@ -26,12 +32,23 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 export const post = <T>(path: string, body: unknown) =>
   api<T>(path, { method: 'POST', body: JSON.stringify(body) });
 
-export async function loadSession(): Promise<void> {
+export function cachedOwnerEmail(): string | undefined {
+  return ownerEmail;
+}
+
+export function clearOwnerEmail(): void {
+  ownerEmail = undefined;
+}
+
+export async function loadSession(): Promise<Session> {
   // A new owner has no language yet (null): follow the phone.
-  const { language, theme, palette } = await api<
-    Omit<Preferences, 'language'> & { language: Preferences['language'] | null }
+  const { email, language, theme, palette } = await api<
+    Omit<Session, 'language'> & { language: Preferences['language'] | null }
   >('/api/session');
-  applyPreferences({ language: language ?? phoneLanguage(), theme, palette });
+  const session = { email, language: language ?? phoneLanguage(), theme, palette };
+  ownerEmail = email;
+  applyPreferences({ language: session.language, theme, palette });
+  return session;
 }
 
 // Translation key for a failed request; screens show it inline.

@@ -9,6 +9,7 @@ export interface Preferences {
 const storageKey = 'kaleido.preferences';
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 let current: Preferences | undefined;
+let saveQueue: Promise<void> = Promise.resolve();
 
 export function cachedPreferences(): Preferences {
   const defaults: Preferences = { language: phoneLanguage(), theme: 'system', palette: 'lavender' };
@@ -35,17 +36,21 @@ export function applyPreferences(p: Preferences): void {
   localStorage.setItem(storageKey, JSON.stringify(p));
 }
 
-export async function savePreferences(p: Preferences): Promise<void> {
-  const response = await fetch('/api/preferences', {
-    method: 'PUT',
-    credentials: 'same-origin',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(p),
+export function savePreferences(p: Preferences): Promise<void> {
+  const save = saveQueue.then(async () => {
+    const response = await fetch('/api/preferences', {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(p),
+    });
+    if (!response.ok) {
+      throw new Error(`Saving preferences failed with ${String(response.status)}`);
+    }
+    applyPreferences(p);
   });
-  if (!response.ok) {
-    throw new Error(`Saving preferences failed with ${String(response.status)}`);
-  }
-  applyPreferences(p);
+  saveQueue = save.catch(() => undefined);
+  return save;
 }
 
 systemDark.addEventListener('change', () => {

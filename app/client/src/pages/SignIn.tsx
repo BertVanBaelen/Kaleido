@@ -1,21 +1,13 @@
-import {
-  IonButton,
-  IonContent,
-  IonHeader,
-  IonInput,
-  IonPage,
-  IonSpinner,
-  IonText,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/react';
+import { IonButton, IonContent, IonInput, IonPage, IonSpinner, IonText } from '@ionic/react';
 import { useRef, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { errorKey, post } from '../api';
+import BrandMark from '../components/BrandMark';
 
 export default function SignIn() {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -45,40 +37,56 @@ export default function SignIn() {
   };
 
   return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>{t('signIn.title')}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent className="ion-padding">
-        <form onSubmit={(event) => void submit(event)}>
-          <IonText>
-            <p>{t('signIn.intro')}</p>
-          </IonText>
-          <IonInput
-            type="email"
-            autocomplete="email"
-            inputmode="email"
-            label={t('signIn.email')}
-            labelPlacement="floating"
-            fill="outline"
-            required
-            value={email}
-            disabled={busy}
-            onIonInput={(event) => {
-              setEmail(event.detail.value ?? '');
-            }}
-          />
-          {error && (
-            <IonText color="danger" role="alert">
-              <p>{t(error)}</p>
-            </IonText>
-          )}
-          <IonButton type="submit" expand="block" className="ion-margin-top" disabled={busy}>
-            {busy ? <IonSpinner name="dots" /> : t('signIn.submit')}
-          </IonButton>
-        </form>
+    <IonPage className="auth-page">
+      <IonContent fullscreen className="ion-padding">
+        <main className="auth-shell sign-in-shell">
+          <section className="auth-hero" aria-labelledby="brand-title">
+            <BrandMark className="brand-mark--large" />
+            <h1 id="brand-title">Kaleido</h1>
+            <p>{t('signIn.tagline')}</p>
+            <div className="auth-colour-dots" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+          </section>
+          <form className="auth-card" onSubmit={(event) => void submit(event)}>
+            {new URLSearchParams(location.search).get('reason') ===
+              'global-signout-auth-required' && (
+              <IonText className="auth-notice" role="status">
+                <p className="auth-feedback">{t('signOut.reauthenticateForEverywhere')}</p>
+              </IonText>
+            )}
+            <div>
+              <h2>{t('signIn.title')}</h2>
+              <p className="auth-intro">{t('signIn.intro')}</p>
+            </div>
+            <IonInput
+              type="email"
+              autocomplete="email"
+              inputmode="email"
+              label={t('signIn.email')}
+              labelPlacement="floating"
+              fill="outline"
+              required
+              value={email}
+              disabled={busy}
+              onIonInput={(event) => {
+                setEmail(event.detail.value ?? '');
+              }}
+            />
+            {error && (
+              <IonText color="danger" role="alert">
+                <p className="auth-feedback">{t(error)}</p>
+              </IonText>
+            )}
+            <IonButton type="submit" expand="block" disabled={busy}>
+              {busy ? <IonSpinner name="dots" /> : t('signIn.submit')}
+            </IonButton>
+          </form>
+        </main>
       </IonContent>
     </IonPage>
   );

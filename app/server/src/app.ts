@@ -33,7 +33,7 @@ export function createApp({
   const requireSession = sessionGuard(db, now, signIn.ownerEmail !== undefined);
 
   app.addHook('onSend', async (request, reply) => {
-    if (isApi(request.url)) {
+    if (request.routeOptions.url?.startsWith('/api') || isApi(request.url)) {
       reply.header('cache-control', 'no-store');
     }
   });
@@ -42,7 +42,7 @@ export function createApp({
     if (
       publicUrl !== undefined &&
       request.method !== 'GET' &&
-      isApi(request.url) &&
+      (request.routeOptions.url?.startsWith('/api') || isApi(request.url)) &&
       request.headers.origin !== publicUrl.origin
     ) {
       return reply.code(403).send({ error: 'origin' });

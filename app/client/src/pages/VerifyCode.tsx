@@ -1,23 +1,18 @@
 import {
-  getConfig,
-  IonBackButton,
   IonButton,
-  IonButtons,
   IonContent,
-  IonHeader,
   IonInput,
   IonPage,
   IonSpinner,
   IonText,
-  IonTitle,
-  IonToolbar,
   useIonRouter,
   useIonViewDidEnter,
 } from '@ionic/react';
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { ApiError, errorKey, loadSession, post } from '../api';
+import BrandMark from '../components/BrandMark';
 
 interface Challenge {
   challengeId: string;
@@ -30,6 +25,7 @@ export default function VerifyCode() {
   const routed = useLocation().state as Challenge | null;
   const [challenge, setChallenge] = useState(routed);
   const [code, setCode] = useState('');
+  const [focused, setFocused] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ key: string; error: boolean }>();
   const working = useRef(false);
@@ -109,60 +105,93 @@ export default function VerifyCode() {
   };
 
   return (
-    <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonButtons slot="start">
-            <IonBackButton
-              defaultHref="/sign-in"
-              text={getConfig()?.get('mode') === 'ios' ? t('actions.back') : null}
-            />
-          </IonButtons>
-          <IonTitle>{t('verify.title')}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent className="ion-padding">
-        <form
-          onSubmit={submit}
-          onPaste={(event) => {
-            // Read the whole paste: maxlength would cut "123 456" before the spaces are stripped.
-            event.preventDefault();
-            accept(event.clipboardData.getData('text'));
-          }}
-        >
-          <IonText>
-            <p>{t('verify.intro', { email: challenge?.email ?? '' })}</p>
-          </IonText>
-          <IonInput
-            ref={input}
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            maxlength={6}
-            label={t('verify.code')}
-            labelPlacement="floating"
-            fill="outline"
-            value={code}
-            disabled={busy}
-            onIonInput={(event) => {
-              event.target.value = accept(event.detail.value ?? '');
+    <IonPage className="auth-page">
+      <IonContent fullscreen className="ion-padding">
+        <main className="auth-shell verify-shell">
+          <section className="auth-hero verify-hero" aria-labelledby="verify-title">
+            <BrandMark decorative />
+            <h1 id="verify-title">{t('verify.title')}</h1>
+            <p className="auth-intro verify-intro">
+              <Trans
+                i18nKey="verify.intro"
+                values={{ email: challenge?.email ?? '' }}
+                components={{ strong: <strong /> }}
+              />
+            </p>
+          </section>
+          <form
+            className="auth-card verify-form"
+            onSubmit={submit}
+            onPaste={(event) => {
+              // Read the whole paste: maxlength would cut "123 456" before the spaces are stripped.
+              event.preventDefault();
+              accept(event.clipboardData.getData('text'));
             }}
-          />
-          {message && (
-            <IonText color={message.error ? 'danger' : 'medium'} role="alert">
-              <p>{t(message.key)}</p>
-            </IonText>
-          )}
-          {busy && <IonSpinner name="dots" className="ion-margin-top" />}
-          <IonButton
-            fill="clear"
-            expand="block"
-            className="ion-margin-top"
-            disabled={busy}
-            onClick={() => void resend()}
           >
-            {t('verify.resend')}
-          </IonButton>
-        </form>
+            <div className={`verify-code-entry${focused ? ' verify-code-entry--focused' : ''}`}>
+              <div className="verify-code-cells" aria-hidden="true">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <span className="verify-code-cell" key={index}>
+                    {code[index] ?? ''}
+                  </span>
+                ))}
+              </div>
+              <IonInput
+                ref={input}
+                className="verify-code-input"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength={6}
+                aria-label={t('verify.code')}
+                value={code}
+                disabled={busy}
+                onIonFocus={() => {
+                  setFocused(true);
+                }}
+                onIonBlur={() => {
+                  setFocused(false);
+                }}
+                onIonInput={(event) => {
+                  event.target.value = accept(event.detail.value ?? '');
+                }}
+              />
+            </div>
+            {message && (
+              <IonText
+                color={message.error ? 'danger' : 'medium'}
+                role={message.error ? 'alert' : 'status'}
+              >
+                <p className="auth-feedback">{t(message.key)}</p>
+              </IonText>
+            )}
+            {busy && <IonSpinner name="dots" className="ion-margin-top" />}
+            <IonButton
+              fill="clear"
+              className="auth-link"
+              disabled={busy}
+              onClick={() => {
+                void resend();
+              }}
+            >
+              {t('verify.resend')}
+            </IonButton>
+            <div className="auth-actions">
+              <IonButton
+                type="button"
+                fill="outline"
+                disabled={busy}
+                onClick={() => {
+                  router.push('/sign-in', 'back', 'replace');
+                }}
+              >
+                {t('actions.back')}
+              </IonButton>
+              <IonButton type="submit" disabled={busy || code.length !== 6}>
+                {busy ? <IonSpinner name="dots" /> : t('verify.submit')}
+              </IonButton>
+            </div>
+          </form>
+        </main>
       </IonContent>
     </IonPage>
   );

@@ -10,13 +10,14 @@ import {
   IonTabBar,
   IonTabButton,
   IonTabs,
-  IonText,
-  IonTitle,
   IonToolbar,
 } from '@ionic/react';
-import { calendarOutline, createOutline, listOutline, settingsOutline } from 'ionicons/icons';
+import { calendarOutline, createOutline, listOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 import { Route } from 'react-router-dom';
+import { cachedOwnerEmail } from '../api';
+import BrandMark from '../components/BrandMark';
+import { emailInitials } from '../identity';
 
 type Tab = 'calendar' | 'log' | 'categories';
 
@@ -26,24 +27,40 @@ const tabs: { tab: Tab; icon: string }[] = [
   { tab: 'categories', icon: listOutline },
 ];
 
-function EmptyTab({ tab }: { tab: Tab }) {
+function EmptyTab({ tab, icon }: { tab: Tab; icon: string }) {
   const { t } = useTranslation();
+  const email = cachedOwnerEmail() ?? '';
   return (
-    <IonPage>
-      <IonHeader>
+    <IonPage className="app-page">
+      <IonHeader className="app-header">
         <IonToolbar>
-          <IonTitle>{t(`tabs.${tab}`)}</IonTitle>
+          <IonButtons slot="start" className="app-brand">
+            <BrandMark decorative />
+            <span>Kaleido</span>
+          </IonButtons>
           <IonButtons slot="end">
-            <IonButton routerLink="/settings" aria-label={t('settings.open')}>
-              <IonIcon slot="icon-only" icon={settingsOutline} />
+            <IonButton
+              routerLink="/settings"
+              aria-label={t('settings.open')}
+              className="avatar-link"
+            >
+              <span className="app-avatar" aria-hidden="true">
+                {emailInitials(email)}
+              </span>
             </IonButton>
           </IonButtons>
         </IonToolbar>
       </IonHeader>
-      <IonContent className="ion-padding">
-        <IonText color="medium">
-          <p>{t(`empty.${tab}`)}</p>
-        </IonText>
+      <IonContent className="app-content tab-content">
+        <main className="page-shell">
+          <h1 className="page-title">{t(`tabs.${tab}`)}</h1>
+          <section className="empty-card">
+            <span className="empty-icon" aria-hidden="true">
+              <IonIcon icon={icon} />
+            </span>
+            <p>{t(`empty.${tab}`)}</p>
+          </section>
+        </main>
       </IonContent>
     </IonPage>
   );
@@ -52,10 +69,10 @@ function EmptyTab({ tab }: { tab: Tab }) {
 export default function Tabs() {
   const { t } = useTranslation();
   return (
-    <IonTabs>
+    <IonTabs className="app-tabs">
       <IonRouterOutlet>
-        {tabs.map(({ tab }) => (
-          <Route key={tab} path={tab} element={<EmptyTab tab={tab} />} />
+        {tabs.map(({ tab, icon }) => (
+          <Route key={tab} path={tab} element={<EmptyTab tab={tab} icon={icon} />} />
         ))}
       </IonRouterOutlet>
       <IonTabBar slot="bottom">

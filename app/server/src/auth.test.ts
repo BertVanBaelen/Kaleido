@@ -213,6 +213,14 @@ describe('email-code sign-in', () => {
     expect(sent).toHaveLength(0);
   });
 
+  it('requires the public origin on percent-encoded API paths', async () => {
+    const { server } = start();
+    const response = await server.inject({ method: 'POST', url: '/%61pi/auth/sign-out-all' });
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toEqual({ error: 'origin' });
+    expect(response.headers['cache-control']).toBe('no-store');
+  });
+
   it('returns 503 when sign-in is not configured', async () => {
     for (const missing of ['publicUrl', 'ownerEmail', 'smtp'] as const) {
       const partial = Object.fromEntries(
