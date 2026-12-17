@@ -4,31 +4,31 @@
 
 **Confirmed:** a dedicated public HTTPS subdomain on the owner's existing Cloudflare Tunnel routes to a configurable HAOS host port for the Kaleido add-on. No VPN is required. The database stays on HAOS; the tunnel does not need access to Home Assistant itself. The rest of this architecture is recommended, subject to the phase gates.
 
-| Option | Fit and trade-off |
-| --- | --- |
+| Option                              | Fit and trade-off                                                                                                                                                                                                                            |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Ionic React + TypeScript + Vite** | Recommended. Mobile navigation, tabs, sheets, transitions and platform conventions are built in. The category calendar and score preview are small domain-specific exceptions. Review framework/router version compatibility before pinning. |
-| React + Material UI | Good accessible component and theme coverage, including stronger desktop conventions. More app-shell and mobile route-transition work to match the mockup. |
-| Capacitor from day one | Native integrations are possible, but the PWA does not need an installer binary, store releases or a native wrapper for V1. Revisit only if measured PWA limitations or later health integrations justify the cost. |
+| React + Material UI                 | Good accessible component and theme coverage, including stronger desktop conventions. More app-shell and mobile route-transition work to match the mockup.                                                                                   |
+| Capacitor from day one              | Native integrations are possible, but the PWA does not need an installer binary, store releases or a native wrapper for V1. Revisit only if measured PWA limitations or later health integrations justify the cost.                          |
 
 Deploy the React build and a JSON API together from one **Node.js LTS + TypeScript + Fastify** process in one add-on. Use **SQLite** with migrations, foreign keys, transactions, and a supported SQLite driver verified on the target image and CPU; no external database or cache service. Use **Dexie/IndexedDB** for the device projection and outbox, **vite-plugin-pwa/Workbox** for a precached shell and explicit push/deep-link handlers, and standard **Web Push with VAPID**. Use a maintained WebAuthn library (e.g. SimpleWebAuthn), not a custom passkey verifier. SMTP submits email codes to the owner's transactional email provider (confirmed choice; the specific provider stays configurable). Vitest covers domain rules and backend integration; Playwright covers browser flows, with physical phones for installation, push and passkeys.
 
 ### Proposed stack at a glance
 
-| Layer | Choice | Why |
-| --- | --- | --- |
-| UI components | Ionic Framework (React) | Native-looking tabs, sheets, pickers, toasts and page transitions out of the box; minimal custom UI code |
-| Language and build | TypeScript, Vite | One language across client and server; fast builds |
-| PWA | vite-plugin-pwa (Workbox, `injectManifest`) | Precached shell, offline start, push and notification-click handlers |
-| Device storage | Dexie (IndexedDB) | Local projection and durable outbox for offline logging |
-| Server | Node.js LTS, Fastify | Serves the built PWA and the JSON API from one process |
-| Database | SQLite with migrations | Single file in `/data`, included in HAOS backups; no extra service |
-| Auth | Email code via SMTP, SimpleWebAuthn for passkeys | No passwords; maintained WebAuthn verification |
-| Notifications | Web Push with VAPID (`web-push`) | Works on Android and installed iOS 16.4+ PWAs |
-| Internationalization | i18next + react-i18next | Dutch and English in V1; all UI strings in translation files, no hard-coded text |
-| Theming | Ionic CSS variables and its dark palette | Light/dark (system or manual) and a small set of colour palettes with Lavender as default, without custom components |
-| Email | Nodemailer over SMTP to a transactional provider (e.g. Brevo, Resend, Mailgun) | Provider stays configurable; requires a verified sender domain (SPF/DKIM) |
-| Tests | Vitest, Playwright, physical phones | Domain rules, API and UI flows; install, push and passkeys on real devices |
-| Packaging | Home Assistant add-on, prebuilt `amd64` image | Built by GitHub Actions and published to GHCR; HAOS pulls it, so installs and updates are fast |
+| Layer                | Choice                                                                         | Why                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| UI components        | Ionic Framework (React)                                                        | Native-looking tabs, sheets, pickers, toasts and page transitions out of the box; minimal custom UI code             |
+| Language and build   | TypeScript, Vite                                                               | One language across client and server; fast builds                                                                   |
+| PWA                  | vite-plugin-pwa (Workbox, `injectManifest`)                                    | Precached shell, offline start, push and notification-click handlers                                                 |
+| Device storage       | Dexie (IndexedDB)                                                              | Local projection and durable outbox for offline logging                                                              |
+| Server               | Node.js LTS, Fastify                                                           | Serves the built PWA and the JSON API from one process                                                               |
+| Database             | SQLite with migrations                                                         | Single file in `/data`, included in HAOS backups; no extra service                                                   |
+| Auth                 | Email code via SMTP, SimpleWebAuthn for passkeys                               | No passwords; maintained WebAuthn verification                                                                       |
+| Notifications        | Web Push with VAPID (`web-push`)                                               | Works on Android and installed iOS 16.4+ PWAs                                                                        |
+| Internationalization | i18next + react-i18next                                                        | Dutch and English in V1; all UI strings in translation files, no hard-coded text                                     |
+| Theming              | Ionic CSS variables and its dark palette                                       | Light/dark (system or manual) and a small set of colour palettes with Lavender as default, without custom components |
+| Email                | Nodemailer over SMTP to a transactional provider (e.g. Brevo, Resend, Mailgun) | Provider stays configurable; requires a verified sender domain (SPF/DKIM)                                            |
+| Tests                | Vitest, Playwright, physical phones                                            | Domain rules, API and UI flows; install, push and passkeys on real devices                                           |
+| Packaging            | Home Assistant add-on, prebuilt `amd64` image                                  | Built by GitHub Actions and published to GHCR; HAOS pulls it, so installs and updates are fast                       |
 
 ### Add-on packaging (proposed repository layout)
 

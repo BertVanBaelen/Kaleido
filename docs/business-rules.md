@@ -4,15 +4,15 @@
 
 ## Records and invariants
 
-| Record | Identity and important fields |
-| --- | --- |
-| Owner | One configured owner email; IANA time zone; preferred language (`nl`/`en`), theme mode (`system`/`light`/`dark`) and palette; account lifecycle status. Sessions, passkeys and pending email challenges are separate operational records. Preferences change online only, like other configuration. |
-| Category | Client-generated ID; owner, name, logging prompt, sort order, archived state, date attribution (`today` or `yesterday`). Only the single daily status category type is supported in V1. |
-| Status | Client-generated ID; owning category, name, integer score from 0 through 100, retirement state. An active category needs at least one selectable status. Trim labels and reject equivalent status labels within a category; allow tied scores, displayed in a stable order. |
-| Log | One active log per owner + category + attributed local date. Client-generated ID; selected status, status label and score snapshots, optional category note, `manual` source and timestamps. |
-| Day note | One note per owner + local date, separate from all category logs. Clearing it removes it; deleting a category entry never deletes a day note. |
-| Reminder | At most one rule per category: local time, selected weekdays, enabled flag and smart suppression. Propose a per-category smart flag; the notification screen may provide a bulk switch without changing that model. |
-| Push subscription | One record per browser subscription, linked to the owner and installation. Each active installation can receive the same scheduled reminder. |
+| Record            | Identity and important fields                                                                                                                                                                                                                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Owner             | One configured owner email; IANA time zone; preferred language (`nl`/`en`), theme mode (`system`/`light`/`dark`) and palette; account lifecycle status. Sessions, passkeys and pending email challenges are separate operational records. Preferences change online only, like other configuration. |
+| Category          | Client-generated ID; owner, name, logging prompt, sort order, archived state, date attribution (`today` or `yesterday`). Only the single daily status category type is supported in V1.                                                                                                             |
+| Status            | Client-generated ID; owning category, name, integer score from 0 through 100, retirement state. An active category needs at least one selectable status. Trim labels and reject equivalent status labels within a category; allow tied scores, displayed in a stable order.                         |
+| Log               | One active log per owner + category + attributed local date. Client-generated ID; selected status, status label and score snapshots, optional category note, `manual` source and timestamps.                                                                                                        |
+| Day note          | One note per owner + local date, separate from all category logs. Clearing it removes it; deleting a category entry never deletes a day note.                                                                                                                                                       |
+| Reminder          | At most one rule per category: local time, selected weekdays, enabled flag and smart suppression. Propose a per-category smart flag; the notification screen may provide a bulk switch without changing that model.                                                                                 |
+| Push subscription | One record per browser subscription, linked to the owner and installation. Each active installation can receive the same scheduled reminder.                                                                                                                                                        |
 
 Persist date-only values as calendar dates, not UTC timestamps. Persist event timestamps separately in UTC. Syncable records carry server revisions and deletion markers; clients generate IDs for offline changes, but the server enforces ownership, relationships, logical uniqueness and authoritative ordering.
 
@@ -36,11 +36,11 @@ Export the acknowledged server data as versioned JSON containing categories, sta
 
 ## Behavior examples for acceptance
 
-| Given | Expected result |
-| --- | --- |
-| It is Monday locally, and Sleep is attributed to yesterday. | The Log tab opens Sleep for Sunday; tapping Saturday in the calendar edits Saturday, not Friday. A Monday reminder targets Sunday. |
-| A status scored 80 when logged; it is now scored 60. | The old cell stays at 80. Saving only a note does not change its color. Explicitly choosing a new status snapshots its current score. |
-| There is a day note but no Sport log. | The Sport cell has no status, the day note remains visible in details, and smart reminders are not suppressed. |
-| Two devices make offline edits to the same category/day. | The server keeps a single logical log. The second incompatible change is staged for comparison and resolution, not silently discarded or duplicated. |
-| A reminder comes due when the clock repeats or the add-on restarts. | At most one occurrence is scheduled for each subscribed installation; no late reminder is sent after the grace window. |
-| A category is archived after a reminder was scheduled. | No further dispatch for that category; past entries can still be inspected. |
+| Given                                                               | Expected result                                                                                                                                      |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| It is Monday locally, and Sleep is attributed to yesterday.         | The Log tab opens Sleep for Sunday; tapping Saturday in the calendar edits Saturday, not Friday. A Monday reminder targets Sunday.                   |
+| A status scored 80 when logged; it is now scored 60.                | The old cell stays at 80. Saving only a note does not change its color. Explicitly choosing a new status snapshots its current score.                |
+| There is a day note but no Sport log.                               | The Sport cell has no status, the day note remains visible in details, and smart reminders are not suppressed.                                       |
+| Two devices make offline edits to the same category/day.            | The server keeps a single logical log. The second incompatible change is staged for comparison and resolution, not silently discarded or duplicated. |
+| A reminder comes due when the clock repeats or the add-on restarts. | At most one occurrence is scheduled for each subscribed installation; no late reminder is sent after the grace window.                               |
+| A category is archived after a reminder was scheduled.              | No further dispatch for that category; past entries can still be inspected.                                                                          |
