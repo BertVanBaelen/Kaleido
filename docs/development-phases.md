@@ -1,0 +1,28 @@
+# Development phases
+
+This is a release roadmap, not an authorization to write code. Keep each phase deployable or demonstrable. Complete the exit criteria before depending on a phase in the next one.
+
+| Phase | Depends on | Deliverable and exit criteria |
+| --- | --- | --- |
+| **0 — Deployment and device feasibility** | Analysis reviewed | Pick the subdomain, mapped HAOS host port, SMTP provider and test devices. Route the existing Cloudflare Tunnel to that port; change the host port once and prove that updating only the tunnel target restores the same origin. From cellular data, confirm that the public HTTPS subdomain exposes only Kaleido. Install the shell on iPhone and Android, reopen each from its icon, and deliver a test notification that opens the correct route. Record delivery limitations and platform versions. Check passkey enrollment and sign-in separately; failures do not block email-code sign-in. |
+| **1 — Foundation and single-owner sign-in** | 0 | Create the themed Ionic shell, same-origin add-on and migration/health path. Implement owner provisioning, email code, session handling and basic tab routing. No other address can create or access the account; rate limits, expiry, replay rejection and session revocation are exercised. Restart keeps data; do not expose real journal data to the public endpoint yet. |
+| **2 — Daily journal and category calendar** | 1 | Deliver category/status editing, archiving, category and day notes, attributed dates, log editing/backfill, and calendar states. Demonstrate the full online flow on a phone and exercise the examples in [Business rules](business-rules.md), including historical score snapshots and note independence. |
+| **3 — Offline and multi-device** | 2 | Offline shell, IndexedDB projection, outbox, revisions, change feed, conflict UI and session transitions. On two installations, go offline, edit the same day, reload, reconnect, compare values and resolve without duplicates or silent loss. Cover request replay, atomic two-record save, deletion, authentication expiry, restored-server epoch and a service-worker update while a form is dirty. |
+| **4 — Scheduled reminders** | 3 | Per-category settings, per-install subscriptions, server-side smart suppression, daylight-saving rules and notification deep links. On installed iPhone and Android, verify opt-in, denied permissions, notification tap with an expired session, a suppressed reminder after sync, a restart near a due time, and multiple devices. Keep both platforms usable without push; the server dispatches on schedule but device delivery is best effort. |
+| **5 — V1 release** | 4 | Finish portable export, account deletion, backup/restore, operation and recovery instructions, and mobile polish. Confirm live data persistence after upgrade and recovery from backup; exercise deletion races and offline-device behavior; verify notes never appear in cache logs/notifications. Review public deployment security before using real data. Verify the launch, interaction and accessibility criteria in [Product and mobile UX](product-and-ux.md) on physical phones. Enable passkeys only on validated paths, with recovery via email. |
+| **6 — V1.5 insights** | V1 and useful history | Add deterministic trends, reason labels and day markers. Define missing-data handling and minimum sample rules before ranking patterns; make contributing dates visible. |
+| **7 — V2 AI, if approved** | 6 and explicit privacy decision | On-demand explanations only is the proposal. Prepare compact, date-linked findings server-side; include notes only as explicitly authorized. An answer cites contributing dates, distinguishes correlation from causation, declines on insufficient data and avoids medical advice. Do not ship until provider retention, training, consent and deletion are reviewed. |
+
+Passkeys are independently gated; the email fallback is mandatory. Automatic health data ingestion, multiple logs per day, numeric measurements, proactive summaries, widgets and native packaging are later decisions, not prerequisites.
+
+## Decisions to close before the dependent phase
+
+| Timing | Decision | Current proposal or constraint |
+| --- | --- | --- |
+| Phase 0 | Which subdomain, host port, HAOS host/CPU, test phones and SMTP provider? | Cloudflare Tunnel is already chosen. Use a stable subdomain and document the connector-reachable origin, the owner's actual CPU first, and an authenticated SMTP provider with sender deliverability checked. |
+| Phase 0 | What devices and versions establish the supported baseline? | Test the owner's iPhone and Android; iOS 16.4 is the minimum for iPhone Web Push, not a claim that all versions at or above it have been validated. Basic delivery and route opening on both test phones are release gates; ordinary delays and occasional non-delivery are expected. Log measured dispatch and arrival separately. |
+| Phase 2 | Initial categories and language | Propose Dutch default UI with English development docs; provide the source's Sleep, Food and Sport examples through setup templates, but let the owner choose their attribution, labels and scores before saving. |
+| Phase 5 | Backup policy and naming | Propose daily backups with a 24-hour recovery point target and an owner-agreed retention period; check name and host availability before publishing beyond personal use. |
+| Phase 7 | External AI provider or local model; when can notes be used? | No decision or external transmission in V1. |
+
+The public HTTPS decision supersedes the original server-location question: journal storage runs on the owner's HAOS installation; any external transport or service is separately evaluated.
