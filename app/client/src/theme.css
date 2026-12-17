@@ -244,6 +244,11 @@ button {
   --highlight-color-focused: var(--ion-color-primary);
 }
 
+/* Ionic rests the label at translateY(100%) of its own height; Nunito's taller line box sits low. */
+.auth-card ion-input.input-label-placement-floating:not(.label-floating) .label-text-wrapper {
+  transform: translateY(calc(28px - 50%));
+}
+
 .auth-card ion-button {
   --border-radius: 999px;
   min-height: 3rem;
