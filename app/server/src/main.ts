@@ -2,7 +2,8 @@ import { join } from 'node:path';
 import { createApp } from './app.js';
 import { loadOptions } from './config.js';
 import { openDatabase, provisionOwner } from './db.js';
-import type { SendCode } from './mailer.js';
+import { writeFileSync } from 'node:fs';
+import { codeMessage, type SendCode } from './mailer.js';
 
 const port = Number(process.env.PORT ?? 8099);
 const options = loadOptions(process.env.KALEIDO_OPTIONS_FILE ?? '/data/options.json');
@@ -13,8 +14,13 @@ let mailer: SendCode | undefined;
 if (process.env.KALEIDO_DEV_MAILER === 'log' && process.env.NODE_ENV !== 'production') {
   options.publicUrl ??= new URL(`http://localhost:${String(port)}`);
   options.smtp ??= { host: 'log', port: 25, security: 'none', from: 'kaleido@localhost' };
-  mailer = (to, code) => {
-    console.log(`Sign-in code for ${to}: ${code}`);
+  const preview = join(process.env.KALEIDO_DATA_DIR ?? '/data', 'last-email.html');
+  mailer = (to, code, language) => {
+    console.log(`Sign-in code for ${to}: ${code} (preview: ${preview})`);
+    writeFileSync(
+      preview,
+      codeMessage(code, language, options.publicUrl ?? new URL('http://localhost')).html,
+    );
     return Promise.resolve();
   };
 }
