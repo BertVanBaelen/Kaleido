@@ -1,33 +1,47 @@
-import type { AddressInfo } from 'node:net';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
 import { createApp } from './app.js';
 
-describe('placeholder server', () => {
-  const server = createApp();
-  let baseUrl = '';
-
-  beforeAll(async () => {
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-    baseUrl = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`;
-  });
+describe('add-on server', () => {
+  const clientRoot = mkdtempSync(join(tmpdir(), 'kaleido-client-'));
+  writeFileSync(join(clientRoot, 'index.html'), '<!doctype html><title>Kaleido</title>');
+  writeFileSync(join(clientRoot, 'manifest.webmanifest'), '{"display":"standalone"}');
+  const server = createApp({ clientRoot });
 
   afterAll(async () => {
-    await new Promise<void>((resolve) => {
-      server.close(() => {
-        resolve();
-      });
-    });
+    await server.close();
+    rmSync(clientRoot, { recursive: true });
   });
 
   it('reports healthy without caching', async () => {
-    const response = await fetch(`${baseUrl}/health`);
-    expect(response.status).toBe(200);
-    expect(response.headers.get('cache-control')).toBe('no-store');
-    expect(await response.json()).toEqual({ status: 'ok' });
+    const response = await server.inject('/health');
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.json()).toEqual({ status: 'ok' });
   });
 
   it('returns 404 for unknown routes', async () => {
-    const response = await fetch(`${baseUrl}/anything`);
-    expect(response.status).toBe(404);
+    const response = await server.inject('/anything');
+    expect(response.statusCode).toBe(404);
+  });
+
+  it.each(['/', '/device-test'])('serves the same preview shell from %s', async (path) => {
+    const response = await server.inject(path);
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['content-type']).toContain('text/html');
+    expect(response.body).toContain('<title>Kaleido</title>');
+  });
+
+  it('serves the manifest from the same origin', async () => {
+    const response = await server.inject('/manifest.webmanifest');
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ display: 'standalone' });
+  });
+
+  it('leaves device probes unavailable without add-on configuration', async () => {
+    const response = await server.inject({ method: 'POST', url: '/api/device-test/push-key' });
+    expect(response.statusCode).toBe(404);
   });
 });

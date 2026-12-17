@@ -9,7 +9,7 @@ Kaleido is a single-owner, installable daily journal for iPhone and Android. The
 | [Architecture and technology](docs/architecture.md) | Stack comparison, HAOS deployment, account security, offline synchronization and operations |
 | [Development phases](docs/development-phases.md)    | Dependencies, release boundaries, exit criteria and outstanding decisions                   |
 
-**Status:** repository and CI/CD set up; the add-on currently ships a placeholder server with only a health check. Application features follow the [development phases](docs/development-phases.md). The analysis documents distinguish supplied requirements and confirmed choices from proposed rules.
+**Status:** the add-on includes an installable device preview for checking push and passkeys before building the journal. See the [device checklist](kaleido/DOCS.md#phase-0-device-checklist). Application features follow the [development phases](docs/development-phases.md). The analysis documents distinguish supplied requirements and confirmed choices from proposed rules.
 
 | Repository file                    | Purpose                                                       |
 | ---------------------------------- | ------------------------------------------------------------- |
