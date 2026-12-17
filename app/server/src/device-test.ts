@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+import rateLimit from '@fastify/rate-limit';
 import {
   generateAuthenticationOptions,
   generateRegistrationOptions,
@@ -29,10 +30,11 @@ function pushEndpoint(value: string): URL | null {
     : null;
 }
 
-export function registerDeviceTest(
+export async function registerDeviceTest(
   app: FastifyInstance,
   { publicUrl, deviceTestToken }: Required<PreviewOptions>,
-): void {
+): Promise<void> {
+  await app.register(rateLimit, { global: true, max: 30, timeWindow: '1 minute' });
   const expectedAuthorization = digest(`Bearer ${deviceTestToken}`);
   const expectedOrigin = publicUrl.origin;
   const expectedRPID = publicUrl.hostname;

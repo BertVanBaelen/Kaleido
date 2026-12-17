@@ -21,13 +21,9 @@ export function createApp({
     );
   }
   if (publicUrl && deviceTestToken) {
-    app.register(
-      (preview, _options, done) => {
-        registerDeviceTest(preview, { publicUrl, deviceTestToken });
-        done();
-      },
-      { prefix: '/api/device-test' },
-    );
+    app.register((preview) => registerDeviceTest(preview, { publicUrl, deviceTestToken }), {
+      prefix: '/api/device-test',
+    });
   }
   return app;
 }

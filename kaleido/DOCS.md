@@ -26,7 +26,7 @@ Do not forward the port on your router or route the Home Assistant UI through th
 5. On each phone, select **Enroll a preview passkey**, complete the device prompt, then select **Test passkey sign-in**. Test one phone at a time; the add-on holds one preview passkey and discards it on restart. Note failures by platform; they do not remove the future email-code fallback.
 6. Clear `device_test_token` and restart the add-on. The test endpoints are now unavailable. Remove the **Kaleido device preview** passkey from each phone's credential manager.
 
-Only the preview is installable in Phase 0; offline journaling, scheduled reminders and email sign-in are not available yet.
+Device-test requests are limited to 30 per minute per connection peer. Phones using the same tunnel share that limit. Only the preview is installable in Phase 0; offline journaling, scheduled reminders and email sign-in are not available yet.
 
 ## Data and backups
 

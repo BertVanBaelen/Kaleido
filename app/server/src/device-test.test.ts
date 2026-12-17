@@ -114,4 +114,18 @@ describe('temporary device test', () => {
   it('requires enrollment before it issues a sign-in challenge', async () => {
     expect((await post('login-options')).statusCode).toBe(409);
   });
+
+  it('rate-limits preview requests by connection peer, not forwarded headers', async () => {
+    const peer = '192.0.2.10';
+    for (let request = 0; request < 30; request++) {
+      expect((await post('push-key', { remoteAddress: peer })).statusCode).toBe(200);
+    }
+    const limited = await post('register-options', {
+      remoteAddress: peer,
+      headers: { ...headers, 'x-forwarded-for': '192.0.2.11' },
+    });
+    expect(limited.statusCode).toBe(429);
+    expect(limited.headers['retry-after']).toBeDefined();
+    expect((await post('push-key', { remoteAddress: '192.0.2.11' })).statusCode).toBe(200);
+  });
 });
