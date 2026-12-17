@@ -1,14 +1,33 @@
-import { createServer, type Server } from 'node:http';
+import { fileURLToPath } from 'node:url';
+import fastifyStatic from '@fastify/static';
+import Fastify, { type FastifyInstance } from 'fastify';
+import type { PreviewOptions } from './config.js';
+import { registerDeviceTest } from './device-test.js';
 
-// Placeholder until Phase 1: only answers the add-on health check so the image can be built and scanned.
-export function createApp(): Server {
-  return createServer((request, response) => {
-    if (request.method === 'GET' && request.url === '/health') {
-      response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      response.end(JSON.stringify({ status: 'ok' }));
-      return;
-    }
-    response.writeHead(404, { 'content-type': 'text/plain' });
-    response.end('Not found');
+export function createApp({
+  clientRoot = fileURLToPath(new URL('../../client/dist/', import.meta.url)),
+  publicUrl,
+  deviceTestToken,
+}: PreviewOptions & { clientRoot?: string } = {}): FastifyInstance {
+  const app = Fastify({ bodyLimit: 32 * 1024 });
+
+  app.get('/health', (_request, reply) => {
+    return reply.header('cache-control', 'no-store').send({ status: 'ok' });
   });
+  app.register(fastifyStatic, { root: clientRoot, index: false });
+  for (const path of ['/', '/device-test']) {
+    app.get(path, (_request, reply) =>
+      reply.header('cache-control', 'no-cache').sendFile('index.html'),
+    );
+  }
+  if (publicUrl && deviceTestToken) {
+    app.register(
+      (preview, _options, done) => {
+        registerDeviceTest(preview, { publicUrl, deviceTestToken });
+        done();
+      },
+      { prefix: '/api/device-test' },
+    );
+  }
+  return app;
 }

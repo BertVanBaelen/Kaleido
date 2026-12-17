@@ -5,9 +5,11 @@ WORKDIR /src
 RUN npm install --global pnpm@12.29.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY app/server/package.json app/server/
+COPY app/client/package.json app/client/
 RUN pnpm install --frozen-lockfile
-COPY app/server app/server
-RUN pnpm --filter @kaleido/server build
+COPY app app
+RUN pnpm build \
+    && pnpm --filter @kaleido/server --prod deploy --legacy /deploy
 
 FROM node:26.15.0-alpine3.25
 ARG BUILD_VERSION=dev
@@ -23,8 +25,8 @@ RUN apk upgrade --no-cache \
               /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production \
     PORT=8099
-WORKDIR /app
-COPY --from=build /src/app/server/package.json ./
-COPY --from=build /src/app/server/dist ./dist
+WORKDIR /app/server
+COPY --from=build /deploy ./
+COPY --from=build /src/app/client/dist /app/client/dist
 EXPOSE 8099
 CMD ["node", "dist/main.js"]

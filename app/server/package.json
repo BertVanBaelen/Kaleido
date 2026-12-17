@@ -4,9 +4,21 @@
   "private": true,
   "type": "module",
   "main": "dist/main.js",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@simplewebauthn/server": "^14.2.1",
+    "fastify": "^5.12.10",
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/web-push": "^3.6.4"
   }
 }
