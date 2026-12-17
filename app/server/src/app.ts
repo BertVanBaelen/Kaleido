@@ -6,6 +6,9 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { authRoutes } from './auth.js';
 import type { Options } from './config.js';
 import { createMailer, type SendCode } from './mailer.js';
+import { sessionGuard, sessionRoutes } from './session.js';
+
+const isApi = (url: string) => /^\/api(?:[/?]|$)/.test(url);
 
 export function createApp({
   db,
@@ -27,13 +30,28 @@ export function createApp({
       ? { ownerEmail, mailer: mailer ?? createMailer(smtp, publicUrl) }
       : { ownerEmail: undefined, mailer: undefined };
 
+  const requireSession = sessionGuard(db, now, signIn.ownerEmail !== undefined);
+
   app.addHook('onSend', async (request, reply) => {
-    if (/^\/api(?:[/?]|$)/.test(request.url)) {
+    if (isApi(request.url)) {
       reply.header('cache-control', 'no-store');
     }
   });
+  // Applies to /api/auth too. Without public_url sign-in answers 503 and no session is valid.
+  app.addHook('onRequest', async (request, reply) => {
+    if (
+      publicUrl !== undefined &&
+      request.method !== 'GET' &&
+      isApi(request.url) &&
+      request.headers.origin !== publicUrl.origin
+    ) {
+      return reply.code(403).send({ error: 'origin' });
+    }
+  });
+  app.decorateRequest('sessionHash', '');
   app.register(fastifyCookie);
-  app.register(authRoutes, { prefix: '/api/auth', db, now, ...signIn });
+  app.register(authRoutes, { prefix: '/api/auth', db, now, requireSession, ...signIn });
+  app.register(sessionRoutes, { prefix: '/api', db, requireSession });
 
   app.get('/health', (_request, reply) => {
     reply.header('cache-control', 'no-store');

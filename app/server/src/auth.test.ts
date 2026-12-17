@@ -22,9 +22,19 @@ function setup(appOptions: Options = options) {
   const clock = { now: 1_800_000_000_000 };
   const server = createApp({ db, options: appOptions, now: () => clock.now, mailer });
   const requestCode = (email: string, language?: 'nl' | 'en') =>
-    server.inject({ method: 'POST', url: '/api/auth/code', payload: { email, language } });
+    server.inject({
+      method: 'POST',
+      url: '/api/auth/code',
+      headers: { origin: 'https://journal.example.com' },
+      payload: { email, language },
+    });
   const verify = (challengeId: string, code: string) =>
-    server.inject({ method: 'POST', url: '/api/auth/verify', payload: { challengeId, code } });
+    server.inject({
+      method: 'POST',
+      url: '/api/auth/verify',
+      headers: { origin: 'https://journal.example.com' },
+      payload: { challengeId, code },
+    });
   const failMail = (error: Error) => {
     mailerError = error;
   };
@@ -191,6 +201,16 @@ describe('email-code sign-in', () => {
     ]) {
       expect(response.headers['cache-control']).toBe('no-store');
     }
+  });
+
+  it('requires the public origin on sign-in routes', async () => {
+    const { server, sent } = start();
+    for (const url of ['/api/auth/code', '/api/auth/verify']) {
+      const response = await server.inject({ method: 'POST', url, payload: { email: owner } });
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toEqual({ error: 'origin' });
+    }
+    expect(sent).toHaveLength(0);
   });
 
   it('returns 503 when sign-in is not configured', async () => {

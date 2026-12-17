@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { openDatabase, provisionOwner } from './db.js';
+import { createSession, hashSecret } from './session.js';
 
 function addSession(db: ReturnType<typeof openDatabase>, tokenHash: string): void {
   db.prepare('INSERT INTO session (token_hash, created_at, expires_at) VALUES (?, ?, ?)').run(
@@ -39,6 +40,7 @@ describe('database', () => {
       const first = openDatabase(path);
       expect(first.prepare('PRAGMA journal_mode').get()).toEqual({ journal_mode: 'wal' });
       provisionOwner(first, 'owner@example.com');
+      const token = createSession(first, 1);
       first.close();
 
       const second = openDatabase(path);
@@ -46,6 +48,11 @@ describe('database', () => {
       expect(second.prepare('SELECT id, email, theme, palette FROM owner').all()).toEqual([
         { id: 1, email: 'owner@example.com', theme: 'system', palette: 'lavender' },
       ]);
+      expect(
+        second
+          .prepare('SELECT revoked_at FROM session WHERE token_hash = ?')
+          .get(hashSecret(token)),
+      ).toEqual({ revoked_at: null });
       second.close();
     } finally {
       rmSync(dir, { recursive: true });

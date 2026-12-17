@@ -1,9 +1,9 @@
 import { randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import rateLimit from '@fastify/rate-limit';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, preHandlerAsyncHookHandler } from 'fastify';
 import type { SendCode } from './mailer.js';
-import { createSession, hashSecret, sessionCookie, sessionMaxAge } from './session.js';
+import { createSession, hashSecret, sessionCookie, sessionCookieOptions } from './session.js';
 
 const codeLifetime = 10 * 60 * 1000;
 const ownerWindow = 15 * 60 * 1000;
@@ -15,11 +15,12 @@ export interface AuthOptions {
   ownerEmail: string | undefined;
   mailer: SendCode | undefined;
   now: () => number;
+  requireSession: preHandlerAsyncHookHandler;
 }
 
 export async function authRoutes(
   app: FastifyInstance,
-  { db, ownerEmail, mailer, now }: AuthOptions,
+  { db, ownerEmail, mailer, now, requireSession }: AuthOptions,
 ): Promise<void> {
   if (ownerEmail === undefined || mailer === undefined) {
     app.addHook('onRequest', async (_request, reply) =>
@@ -114,14 +115,23 @@ export async function authRoutes(
         return reply.code(400).send({ error: 'invalid_code' });
       }
       db.prepare('UPDATE email_challenge SET used_at = ? WHERE id = ?').run(time, challengeId);
-      reply.setCookie(sessionCookie, createSession(db, time), {
-        httpOnly: true,
-        secure: true,
-        sameSite: 'strict',
-        path: '/',
-        maxAge: sessionMaxAge,
-      });
+      reply.setCookie(sessionCookie, createSession(db, time), sessionCookieOptions);
       return reply.code(204).send();
     },
   );
+
+  app.post('/sign-out', { preHandler: requireSession }, async (request, reply) => {
+    db.prepare('UPDATE session SET revoked_at = ? WHERE token_hash = ?').run(
+      now(),
+      request.sessionHash,
+    );
+    reply.clearCookie(sessionCookie, sessionCookieOptions);
+    return reply.code(204).send();
+  });
+
+  app.post('/sign-out-all', { preHandler: requireSession }, async (_request, reply) => {
+    db.prepare('UPDATE session SET revoked_at = ? WHERE revoked_at IS NULL').run(now());
+    reply.clearCookie(sessionCookie, sessionCookieOptions);
+    return reply.code(204).send();
+  });
 }
