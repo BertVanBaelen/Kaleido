@@ -64,6 +64,38 @@
     "resent": "A new code is on its way.",
     "submit": "Sign in"
   },
+  "templates": {
+    "sleep": {
+      "name": "Sleep",
+      "prompt": "How did you sleep?",
+      "statuses": {
+        "wellRested": "Slept well",
+        "restless": "Restless",
+        "lateToBed": "Late to bed",
+        "tooShort": "Too short"
+      }
+    },
+    "food": {
+      "name": "Food",
+      "prompt": "How was your food today?",
+      "statuses": {
+        "healthy": "Healthy",
+        "okay": "Okay",
+        "snacks": "Lots of snacks",
+        "skipped": "Skipped"
+      }
+    },
+    "exercise": {
+      "name": "Exercise",
+      "prompt": "Did you move today?",
+      "statuses": {
+        "trained": "Trained",
+        "walk": "Walk",
+        "restDay": "Rest day",
+        "noMovement": "Didn't move"
+      }
+    }
+  },
   "errors": {
     "tooMany": "Too many attempts, try again later.",
     "unavailable": "Sign-in is not set up yet. Fill in public_url, owner_email and the SMTP settings in the add-on configuration.",

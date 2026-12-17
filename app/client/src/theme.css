@@ -4,6 +4,11 @@
   --kaleido-status-3: #ba8a00;
   --kaleido-status-4: #e06a1f;
   --kaleido-status-5: #e5484d;
+  /* The score scale is the same in every theme and palette; text on it stays dark. */
+  --score-good: #8ed8c4;
+  --score-ok: #fbe2a0;
+  --score-bad: #f096b0;
+  --score-ink: #25223a;
   --ion-font-family: 'Nunito', system-ui, sans-serif;
   --kaleido-page-background: #f3f1fa;
   --kaleido-card-background: #ffffff;

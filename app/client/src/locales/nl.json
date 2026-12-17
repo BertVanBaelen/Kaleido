@@ -64,6 +64,38 @@
     "resent": "Er is een nieuwe code onderweg.",
     "submit": "Inloggen"
   },
+  "templates": {
+    "sleep": {
+      "name": "Slaap",
+      "prompt": "Hoe heb je geslapen?",
+      "statuses": {
+        "wellRested": "Goed geslapen",
+        "restless": "Onrustig",
+        "lateToBed": "Te laat naar bed",
+        "tooShort": "Te kort"
+      }
+    },
+    "food": {
+      "name": "Eten",
+      "prompt": "Hoe was het eten vandaag?",
+      "statuses": {
+        "healthy": "Gezond",
+        "okay": "Oké",
+        "snacks": "Veel snacks",
+        "skipped": "Overgeslagen"
+      }
+    },
+    "exercise": {
+      "name": "Sporten",
+      "prompt": "Heb je vandaag bewogen?",
+      "statuses": {
+        "trained": "Getraind",
+        "walk": "Wandeling",
+        "restDay": "Rustdag",
+        "noMovement": "Niet bewogen"
+      }
+    }
+  },
   "errors": {
     "tooMany": "Te veel pogingen, probeer het later opnieuw.",
     "unavailable": "Aanmelden is nog niet ingesteld. Vul public_url, owner_email en de SMTP-instellingen in bij de configuratie van de add-on.",
