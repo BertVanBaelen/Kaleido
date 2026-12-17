@@ -17,6 +17,7 @@ const day = 24 * 60 * 60 * 1000;
 declare module 'fastify' {
   interface FastifyRequest {
     sessionHash: string;
+    userId: number;
   }
 }
 
@@ -24,13 +25,11 @@ export function hashSecret(value: string): string {
   return createHash('sha256').update(value).digest('hex');
 }
 
-export function createSession(db: DatabaseSync, now: number): string {
+export function createSession(db: DatabaseSync, now: number, userId: number): string {
   const token = randomBytes(32).toString('base64url');
-  db.prepare('INSERT INTO session (token_hash, created_at, expires_at) VALUES (?, ?, ?)').run(
-    hashSecret(token),
-    now,
-    now + sessionMaxAge * 1000,
-  );
+  db.prepare(
+    'INSERT INTO session (token_hash, created_at, expires_at, user_id) VALUES (?, ?, ?, ?)',
+  ).run(hashSecret(token), now, now + sessionMaxAge * 1000, userId);
   return token;
 }
 
@@ -45,8 +44,10 @@ export function sessionGuard(
     const time = now();
     const hash = token === undefined ? '' : hashSecret(token);
     const session = db
-      .prepare('SELECT expires_at FROM session WHERE token_hash = ? AND revoked_at IS NULL')
-      .get(hash) as { expires_at: number } | undefined;
+      .prepare(
+        'SELECT expires_at, user_id FROM session WHERE token_hash = ? AND revoked_at IS NULL AND user_id IS NOT NULL',
+      )
+      .get(hash) as { expires_at: number; user_id: number } | undefined;
     if (!enabled || token === undefined || session === undefined || session.expires_at <= time) {
       return reply.code(401).send({ error: 'unauthenticated' });
     }
@@ -59,6 +60,7 @@ export function sessionGuard(
       reply.setCookie(sessionCookie, token, sessionCookieOptions);
     }
     request.sessionHash = hash;
+    request.userId = session.user_id;
   };
 }
 
@@ -69,10 +71,12 @@ export function sessionRoutes(
 ): void {
   app.addHook('preHandler', requireSession);
 
-  app.get('/session', async (_request, reply) => {
+  app.get('/session', async (request, reply) => {
     const owner = db
-      .prepare('SELECT email, language, theme, palette FROM owner WHERE id = 1')
-      .get();
+      .prepare(
+        `SELECT email, language, theme, palette, time_zone AS timeZone FROM users WHERE id = ?`,
+      )
+      .get(request.userId);
     if (owner === undefined) {
       return reply.code(401).send({ error: 'unauthenticated' });
     }
@@ -97,10 +101,11 @@ export function sessionRoutes(
     },
     async (request, reply) => {
       const { language, theme, palette } = request.body;
-      db.prepare('UPDATE owner SET language = ?, theme = ?, palette = ? WHERE id = 1').run(
+      db.prepare('UPDATE users SET language = ?, theme = ?, palette = ? WHERE id = ?').run(
         language,
         theme,
         palette,
+        request.userId,
       );
       return reply.code(204).send();
     },

@@ -46,4 +46,14 @@ describe('mailer', () => {
     expect(codeMessage('012345', 'nl', url).text).toContain('minuten');
     expect(codeMessage('012345', 'en', url).text).toContain('minutes');
   });
+
+  it('adds a branded HTML version with the code and a link back', () => {
+    const url = new URL('https://journal.example.com/?a=1&b=<2>');
+    const { html } = codeMessage('012345', 'nl', url);
+    expect(html).toContain('<html lang="nl">');
+    expect(html).toContain('012345');
+    expect(html).toContain('href="https://journal.example.com/?a=1&amp;b=%3C2%3E"');
+    expect(html).toContain('10 minuten');
+    expect(codeMessage('012345', 'en', url).html).toContain('<html lang="en">');
+  });
 });

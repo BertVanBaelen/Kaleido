@@ -98,6 +98,7 @@ describe('sessions', () => {
       language: null,
       theme: 'system',
       palette: 'lavender',
+      timeZone: null,
     });
     expect((await getSession('unknown')).statusCode).toBe(401);
   });
@@ -172,7 +173,11 @@ describe('sessions', () => {
     const token = await signIn();
     const preferences = { language: 'nl', theme: 'dark', palette: 'forest' };
     expect((await putPreferences(token, preferences)).statusCode).toBe(204);
-    expect((await getSession(token)).json()).toEqual({ email: owner, ...preferences });
+    expect((await getSession(token)).json()).toEqual({
+      email: owner,
+      ...preferences,
+      timeZone: null,
+    });
     expect((await putPreferences('unknown', preferences)).statusCode).toBe(401);
   });
 

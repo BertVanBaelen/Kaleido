@@ -4,6 +4,8 @@ import fastifyCookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
 import { authRoutes } from './auth.js';
+import { dayRoutes } from './days.js';
+import { journalRoutes } from './journal.js';
 import type { Options } from './config.js';
 import { createMailer, type SendCode } from './mailer.js';
 import { sessionGuard, sessionRoutes } from './session.js';
@@ -49,9 +51,12 @@ export function createApp({
     }
   });
   app.decorateRequest('sessionHash', '');
+  app.decorateRequest('userId', 0);
   app.register(fastifyCookie);
   app.register(authRoutes, { prefix: '/api/auth', db, now, requireSession, ...signIn });
   app.register(sessionRoutes, { prefix: '/api', db, requireSession });
+  app.register(journalRoutes, { prefix: '/api', db, now, requireSession });
+  app.register(dayRoutes, { prefix: '/api', db, now, requireSession });
 
   app.get('/health', (_request, reply) => {
     reply.header('cache-control', 'no-store');

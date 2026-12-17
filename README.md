@@ -1,6 +1,6 @@
 # Kaleido
 
-Kaleido is a single-owner, installable daily journal for iPhone and Android. The owner records how each category went, then looks back through a calendar where difficult days stand out. The application runs on Home Assistant OS as an add-on. A Cloudflare Tunnel routes a dedicated HTTPS subdomain to the add-on's configurable HAOS host port.
+Kaleido is an installable daily journal for iPhone and Android. The owner records how each category went, then looks back through a calendar where difficult days stand out. The journal is stored per user and each user reaches only their own records; for now the configured owner is the only user who can sign in. The application runs on Home Assistant OS as an add-on. A Cloudflare Tunnel routes a dedicated HTTPS subdomain to the add-on's configurable HAOS host port.
 
 | Document                                            | Purpose                                                                                     |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -9,7 +9,7 @@ Kaleido is a single-owner, installable daily journal for iPhone and Android. The
 | [Architecture and technology](docs/architecture.md) | Stack comparison, HAOS deployment, account security, offline synchronization and operations |
 | [Development phases](docs/development-phases.md)    | Dependencies, release boundaries, exit criteria and outstanding decisions                   |
 
-**Status:** the add-on provides the installable app shell with email-code sign-in, themes and Dutch and English; the journal itself is not built yet. Application features follow the [development phases](docs/development-phases.md). The analysis documents distinguish supplied requirements and confirmed choices from proposed rules.
+**Status:** the add-on provides the installable app shell with email-code sign-in, themes and Dutch and English, and the online journal: first-run templates, categories and statuses, logging with category and day notes, and the category calendar. Offline use and reminders are not built yet. Application features follow the [development phases](docs/development-phases.md). The analysis documents distinguish supplied requirements and confirmed choices from proposed rules.
 
 | Repository file                    | Purpose                                                       |
 | ---------------------------------- | ------------------------------------------------------------- |
