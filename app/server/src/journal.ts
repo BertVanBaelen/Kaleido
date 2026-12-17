@@ -19,8 +19,8 @@ export function sendError(reply: FastifyReply, error: unknown) {
   throw error;
 }
 
-export function ownerToday(db: DatabaseSync, now: number): string {
-  const owner = db.prepare('SELECT time_zone FROM owner WHERE id = 1').get() as
+export function userToday(db: DatabaseSync, userId: number, now: number): string {
+  const owner = db.prepare('SELECT time_zone FROM users WHERE id = ?').get(userId) as
     { time_zone: string | null } | undefined;
   return localDate(owner?.time_zone ?? 'UTC', now);
 }
@@ -68,7 +68,18 @@ export const categorySchema = {
   },
 } as const;
 
-function upsertCategory(db: DatabaseSync, id: string, body: CategoryBody, now: number): void {
+function upsertCategory(
+  db: DatabaseSync,
+  userId: number,
+  id: string,
+  body: CategoryBody,
+  now: number,
+): void {
+  const owner = db.prepare('SELECT user_id FROM category WHERE id = ?').get(id) as
+    { user_id: number } | undefined;
+  if (owner !== undefined && owner.user_id !== userId) {
+    throw new JournalError('not_found', 404);
+  }
   const label = (value: string) => value.trim();
   const categoryName = label(body.name);
   const statuses = body.statuses.map((status) => ({ ...status, name: label(status.name) }));
@@ -100,24 +111,26 @@ function upsertCategory(db: DatabaseSync, id: string, body: CategoryBody, now: n
   }
 
   db.prepare(
-    `INSERT INTO category (id, name, prompt, attribution, position, archived_at, created_at)
-     VALUES (?, ?, ?, ?, (SELECT COALESCE(MAX(position), 0) + 1 FROM category), ?, ?)
+    `INSERT INTO category (id, user_id, name, prompt, attribution, position, archived_at, created_at)
+     VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(position), 0) + 1 FROM category WHERE user_id = ?), ?, ?)
      ON CONFLICT (id) DO UPDATE SET name = excluded.name, prompt = excluded.prompt,
        attribution = excluded.attribution,
        archived_at = CASE WHEN ? THEN COALESCE(category.archived_at, ?) END`,
   ).run(
     id,
+    userId,
     categoryName,
     body.prompt.trim(),
     body.attribution,
+    userId,
     body.archived ? now : null,
     now,
     body.archived ? 1 : 0,
     now,
   );
   const upsert = db.prepare(
-    `INSERT INTO status (id, category_id, name, score, retired_at, created_at)
-     VALUES (?, ?, ?, ?, ?, ?)
+    `INSERT INTO status (id, user_id, category_id, name, score, retired_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET name = excluded.name, score = excluded.score,
        retired_at = CASE WHEN ? THEN COALESCE(status.retired_at, ?) END`,
   );
@@ -125,6 +138,7 @@ function upsertCategory(db: DatabaseSync, id: string, body: CategoryBody, now: n
     // Keeps creation order stable for statuses saved in the same request.
     upsert.run(
       status.id,
+      userId,
       id,
       status.name,
       status.score,
@@ -147,13 +161,14 @@ export function journalRoutes(
 ): void {
   app.addHook('preHandler', requireSession);
 
-  app.get('/journal', async (_request, reply) => {
-    const today = ownerToday(db, now());
+  app.get('/journal', async (request, reply) => {
+    const { userId } = request;
+    const today = userToday(db, userId, now());
     const categories = db
       .prepare(
-        `SELECT id, name, prompt, attribution, archived_at FROM category ORDER BY position, created_at`,
+        `SELECT id, name, prompt, attribution, archived_at FROM category WHERE user_id = ? ORDER BY position, created_at`,
       )
-      .all() as {
+      .all(userId) as {
       id: string;
       name: string;
       prompt: string;
@@ -161,7 +176,7 @@ export function journalRoutes(
       archived_at: number | null;
     }[];
     const statuses = db.prepare(
-      `SELECT id, name, score, retired_at FROM status WHERE category_id = ?
+      `SELECT id, name, score, retired_at FROM status WHERE category_id = ? AND user_id = ?
        ORDER BY score, created_at`,
     );
     return reply.send({
@@ -171,7 +186,7 @@ export function journalRoutes(
         archived: archived_at !== null,
         defaultDate: defaultDate(category.attribution, today),
         statuses: (
-          statuses.all(category.id) as {
+          statuses.all(category.id, userId) as {
             id: string;
             name: string;
             score: number;
@@ -193,7 +208,7 @@ export function journalRoutes(
     async (request, reply) => {
       try {
         transaction(db, () => {
-          upsertCategory(db, request.params.id, request.body, now());
+          upsertCategory(db, request.userId, request.params.id, request.body, now());
         });
       } catch (error) {
         return sendError(reply, error);
@@ -228,7 +243,7 @@ export function journalRoutes(
       try {
         transaction(db, () => {
           for (const { id, ...category } of request.body.categories) {
-            upsertCategory(db, id, category, now());
+            upsertCategory(db, request.userId, id, category, now());
           }
         });
       } catch (error) {
@@ -251,9 +266,9 @@ export function journalRoutes(
       },
     },
     async (request, reply) => {
-      const update = db.prepare('UPDATE category SET position = ? WHERE id = ?');
+      const update = db.prepare('UPDATE category SET position = ? WHERE id = ? AND user_id = ?');
       transaction(db, () => {
-        request.body.ids.forEach((id, index) => update.run(index + 1, id));
+        request.body.ids.forEach((id, index) => update.run(index + 1, id, request.userId));
       });
       return reply.code(204).send();
     },
@@ -275,7 +290,10 @@ export function journalRoutes(
       if (!isTimeZone(request.body.timeZone)) {
         return reply.code(400).send({ error: 'time_zone' });
       }
-      db.prepare('UPDATE owner SET time_zone = ? WHERE id = 1').run(request.body.timeZone);
+      db.prepare('UPDATE users SET time_zone = ? WHERE id = ?').run(
+        request.body.timeZone,
+        request.userId,
+      );
       return reply.code(204).send();
     },
   );

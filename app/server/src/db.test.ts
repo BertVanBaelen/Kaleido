@@ -6,11 +6,9 @@ import { openDatabase, provisionOwner } from './db.js';
 import { createSession, hashSecret } from './session.js';
 
 function addSession(db: ReturnType<typeof openDatabase>, tokenHash: string): void {
-  db.prepare('INSERT INTO session (token_hash, created_at, expires_at) VALUES (?, ?, ?)').run(
-    tokenHash,
-    1,
-    2,
-  );
+  db.prepare(
+    'INSERT INTO session (token_hash, created_at, expires_at, user_id) VALUES (?, ?, ?, 1)',
+  ).run(tokenHash, 1, 2);
 }
 
 function revokedSessions(db: ReturnType<typeof openDatabase>): number {
@@ -34,9 +32,9 @@ describe('database', () => {
       'day_note',
       'email_challenge',
       'log',
-      'owner',
       'session',
       'status',
+      'users',
     ]);
     db.close();
   });
@@ -48,12 +46,12 @@ describe('database', () => {
       const first = openDatabase(path);
       expect(first.prepare('PRAGMA journal_mode').get()).toEqual({ journal_mode: 'wal' });
       provisionOwner(first, 'owner@example.com');
-      const token = createSession(first, 1);
+      const token = createSession(first, 1, 1);
       first.close();
 
       const second = openDatabase(path);
       expect(second.prepare('PRAGMA user_version').get()).toEqual({ user_version: 2 });
-      expect(second.prepare('SELECT id, email, theme, palette FROM owner').all()).toEqual([
+      expect(second.prepare('SELECT id, email, theme, palette FROM users').all()).toEqual([
         { id: 1, email: 'owner@example.com', theme: 'system', palette: 'lavender' },
       ]);
       expect(
@@ -73,7 +71,7 @@ describe('database', () => {
     addSession(db, 'a');
     addSession(db, 'b');
     provisionOwner(db, 'new@example.com');
-    expect(db.prepare('SELECT email FROM owner').get()).toEqual({ email: 'new@example.com' });
+    expect(db.prepare('SELECT email FROM users').get()).toEqual({ email: 'new@example.com' });
     expect(revokedSessions(db)).toBe(2);
     db.close();
   });

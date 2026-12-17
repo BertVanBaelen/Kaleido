@@ -2,6 +2,7 @@ import { randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import rateLimit from '@fastify/rate-limit';
 import type { FastifyInstance, preHandlerAsyncHookHandler } from 'fastify';
+import { adminId } from './db.js';
 import type { SendCode } from './mailer.js';
 import { createSession, hashSecret, sessionCookie, sessionCookieOptions } from './session.js';
 
@@ -115,7 +116,7 @@ export async function authRoutes(
         return reply.code(400).send({ error: 'invalid_code' });
       }
       db.prepare('UPDATE email_challenge SET used_at = ? WHERE id = ?').run(time, challengeId);
-      reply.setCookie(sessionCookie, createSession(db, time), sessionCookieOptions);
+      reply.setCookie(sessionCookie, createSession(db, time, adminId), sessionCookieOptions);
       return reply.code(204).send();
     },
   );
@@ -129,8 +130,11 @@ export async function authRoutes(
     return reply.code(204).send();
   });
 
-  app.post('/sign-out-all', { preHandler: requireSession }, async (_request, reply) => {
-    db.prepare('UPDATE session SET revoked_at = ? WHERE revoked_at IS NULL').run(now());
+  app.post('/sign-out-all', { preHandler: requireSession }, async (request, reply) => {
+    db.prepare('UPDATE session SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL').run(
+      now(),
+      request.userId,
+    );
     reply.clearCookie(sessionCookie, sessionCookieOptions);
     return reply.code(204).send();
   });

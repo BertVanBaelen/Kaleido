@@ -122,4 +122,19 @@ describe('journal', () => {
     const invalid = await request('PUT', '/api/time-zone', { timeZone: 'Mars/Olympus' });
     expect(invalid.json()).toEqual({ error: 'time_zone' });
   });
+
+  it('keeps categories private to their user', async () => {
+    const { request, otherUser } = signedInApp(now);
+    const id = randomUUID();
+    await request('PUT', `/api/categories/${id}`, category());
+    const other = otherUser();
+    expect((await other('GET', '/api/journal')).json<Journal>().categories).toEqual([]);
+    const takeover = await other('PUT', `/api/categories/${id}`, category({ name: 'Mine' }));
+    expect(takeover.statusCode).toBe(404);
+    await other('PUT', '/api/categories/order', { ids: [id] });
+    await other('PUT', '/api/time-zone', { timeZone: 'Asia/Tokyo' });
+    const journal = (await request('GET', '/api/journal')).json<Journal>();
+    expect(journal.categories.map((c) => c.name)).toEqual(['Sleep']);
+    expect(journal.today).toBe(localDate('UTC', now));
+  });
 });
