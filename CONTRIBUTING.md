@@ -14,8 +14,8 @@ pnpm format  # fix formatting
 
 - `main` is protected: every change goes through a pull request, and only squash merges are allowed.
 - Required checks: lint and typecheck, tests, Docker image build with smoke test and Trivy scan, CodeQL, dependency review and PR title.
-- PR titles follow [Conventional Commits](https://www.conventionalcommits.org/). The title becomes the squash commit message and drives the next version: `fix:` → patch, `feat:` → minor (while below 1.0.0), `feat!:` or `BREAKING CHANGE` → major.
-- Dependabot opens weekly update PRs. Patch and minor updates merge automatically once all checks pass.
+- PR titles follow [Conventional Commits](https://www.conventionalcommits.org/). The title becomes the squash commit message and drives the next version: `fix:` → patch, `feat:` → minor, `feat!:` or `BREAKING CHANGE` → major (minor while below 1.0.0). The first release is 0.1.0; 1.0.0 is reserved for the V1 release.
+- Dependabot opens weekly update PRs. Patch and minor updates merge automatically once all checks pass. TypeScript major updates are ignored until typescript-eslint supports them.
 
 ## Releases (CD)
 
