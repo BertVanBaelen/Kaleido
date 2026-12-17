@@ -2,11 +2,14 @@
   "actions": {
     "ok": "OK",
     "cancel": "Annuleren",
-    "back": "Terug"
+    "back": "Terug",
+    "save": "Bewaren",
+    "done": "Klaar",
+    "retry": "Opnieuw proberen"
   },
   "tabs": {
     "calendar": "Kalender",
-    "log": "Logboek",
+    "log": "Loggen",
     "categories": "Categorieën"
   },
   "empty": {
@@ -64,6 +67,56 @@
     "resent": "Er is een nieuwe code onderweg.",
     "submit": "Inloggen"
   },
+  "categories": {
+    "intro": "Wat wil je bijhouden?",
+    "statusCount_one": "{{count}} status",
+    "statusCount_other": "{{count}} statussen",
+    "new": "+ Nieuwe categorie",
+    "order": "Volgorde",
+    "moveUp": "{{name}} omhoog",
+    "moveDown": "{{name}} omlaag",
+    "archived": "Gearchiveerd",
+    "loadFailed": "Je categorieën konden niet worden geladen."
+  },
+  "category": {
+    "new": "Nieuwe categorie",
+    "edit": "Categorie bewerken",
+    "name": "Naam",
+    "prompt": "Vraag bij het loggen",
+    "attribution": "Een log geldt voor",
+    "today": "Vandaag",
+    "yesterday": "Gisteren",
+    "statuses": "Statussen",
+    "good": "Goed",
+    "bad": "Slecht",
+    "addStatus": "+ Status toevoegen",
+    "noStatuses": "Voeg minstens één status toe.",
+    "archive": "Categorie archiveren",
+    "archiveConfirm": "{{name}} archiveren?",
+    "archiveDetail": "De geschiedenis blijft zichtbaar. Na terugzetten kun je hem weer loggen.",
+    "archiveAction": "Archiveren",
+    "restore": "Categorie terugzetten",
+    "archivedNotice": "Deze categorie is gearchiveerd. Zet hem terug om hem te bewerken of te loggen."
+  },
+  "status": {
+    "add": "Status toevoegen",
+    "edit": "Status bewerken",
+    "name": "Naam",
+    "score": "Hoe goed is dit?",
+    "order": "Zo vergelijkt hij met de rest",
+    "new": "Nieuw",
+    "retired": "Niet meer in gebruik",
+    "retire": "Niet meer gebruiken",
+    "restore": "Weer gebruiken",
+    "remove": "Status verwijderen"
+  },
+  "score": {
+    "veryGood": "Heel goed",
+    "good": "Goed",
+    "fair": "Matig",
+    "bad": "Slecht",
+    "veryBad": "Heel slecht"
+  },
   "templates": {
     "sleep": {
       "name": "Slaap",
@@ -99,6 +152,12 @@
   "errors": {
     "tooMany": "Te veel pogingen, probeer het later opnieuw.",
     "unavailable": "Aanmelden is nog niet ingesteld. Vul public_url, owner_email en de SMTP-instellingen in bij de configuratie van de add-on.",
-    "failed": "Er ging iets mis. Controleer je verbinding en probeer opnieuw."
+    "failed": "Er ging iets mis. Controleer je verbinding en probeer opnieuw.",
+    "nameRequired": "Geef de categorie en elke status een naam.",
+    "duplicateStatus": "Twee statussen hebben dezelfde naam.",
+    "noActiveStatus": "Houd minstens één status in gebruik.",
+    "notFound": "Deze categorie bestaat niet meer.",
+    "future": "Je kunt geen dag loggen die nog moet komen.",
+    "archived": "Deze categorie is gearchiveerd. Zet hem eerst terug."
   }
 }

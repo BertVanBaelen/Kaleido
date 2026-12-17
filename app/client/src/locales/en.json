@@ -2,7 +2,10 @@
   "actions": {
     "ok": "OK",
     "cancel": "Cancel",
-    "back": "Back"
+    "back": "Back",
+    "save": "Save",
+    "done": "Done",
+    "retry": "Try again"
   },
   "tabs": {
     "calendar": "Calendar",
@@ -64,6 +67,56 @@
     "resent": "A new code is on its way.",
     "submit": "Sign in"
   },
+  "categories": {
+    "intro": "What do you want to track?",
+    "statusCount_one": "{{count}} status",
+    "statusCount_other": "{{count}} statuses",
+    "new": "+ New category",
+    "order": "Order",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "archived": "Archived",
+    "loadFailed": "Your categories could not be loaded."
+  },
+  "category": {
+    "new": "New category",
+    "edit": "Edit category",
+    "name": "Name",
+    "prompt": "Question when logging",
+    "attribution": "A log is for",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "statuses": "Statuses",
+    "good": "Good",
+    "bad": "Bad",
+    "addStatus": "+ Add status",
+    "noStatuses": "Add at least one status.",
+    "archive": "Archive category",
+    "archiveConfirm": "Archive {{name}}?",
+    "archiveDetail": "Its history stays visible. You can log it again after restoring it.",
+    "archiveAction": "Archive",
+    "restore": "Restore category",
+    "archivedNotice": "This category is archived. Restore it to edit or log it."
+  },
+  "status": {
+    "add": "Add status",
+    "edit": "Edit status",
+    "name": "Name",
+    "score": "How good is this?",
+    "order": "How it compares to the rest",
+    "new": "New",
+    "retired": "Retired",
+    "retire": "Retire status",
+    "restore": "Use again",
+    "remove": "Remove status"
+  },
+  "score": {
+    "veryGood": "Very good",
+    "good": "Good",
+    "fair": "Fair",
+    "bad": "Bad",
+    "veryBad": "Very bad"
+  },
   "templates": {
     "sleep": {
       "name": "Sleep",
@@ -99,6 +152,12 @@
   "errors": {
     "tooMany": "Too many attempts, try again later.",
     "unavailable": "Sign-in is not set up yet. Fill in public_url, owner_email and the SMTP settings in the add-on configuration.",
-    "failed": "Something went wrong. Check your connection and try again."
+    "failed": "Something went wrong. Check your connection and try again.",
+    "nameRequired": "Give the category and every status a name.",
+    "duplicateStatus": "Two statuses have the same name.",
+    "noActiveStatus": "Keep at least one status in use.",
+    "notFound": "This category no longer exists.",
+    "future": "You can't log a day that hasn't come yet.",
+    "archived": "This category is archived. Restore it first."
   }
 }

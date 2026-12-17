@@ -3,7 +3,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const applyPreferences = vi.hoisted(() => vi.fn());
 vi.mock('./preferences', () => ({ applyPreferences }));
 
-import { cachedOwnerEmail, clearOwnerEmail, loadSession } from './api';
+import { ApiError, cachedOwnerEmail, clearOwnerEmail, errorKey, loadSession } from './api';
+
+describe('errorKey', () => {
+  it('names journal validation errors', () => {
+    expect(errorKey(new ApiError(400, 'name_required'))).toBe('errors.nameRequired');
+    expect(errorKey(new ApiError(400, 'duplicate_status'))).toBe('errors.duplicateStatus');
+    expect(errorKey(new ApiError(400, 'no_active_status'))).toBe('errors.noActiveStatus');
+    expect(errorKey(new ApiError(404, 'not_found'))).toBe('errors.notFound');
+    expect(errorKey(new ApiError(400, 'future'))).toBe('errors.future');
+    expect(errorKey(new ApiError(409, 'archived'))).toBe('errors.archived');
+  });
+
+  it('falls back to a generic message for unknown codes', () => {
+    expect(errorKey(new ApiError(400, 'Bad Request'))).toBe('errors.failed');
+    expect(errorKey(new Error('offline'))).toBe('errors.failed');
+    expect(errorKey(new ApiError(429))).toBe('errors.tooMany');
+  });
+});
 
 describe('loadSession', () => {
   afterEach(() => {

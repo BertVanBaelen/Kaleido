@@ -106,6 +106,29 @@ export function scoreColor(score: number): string {
   return `color-mix(in oklch, var(--score-bad) ${String((score - 50) * 2)}%, var(--score-ok))`;
 }
 
+// The server's order: by score, then creation (new statuses come last in the array).
+export function sortStatuses<T extends { score: number }>(statuses: T[]): T[] {
+  return [...statuses].sort((a, b) => a.score - b.score);
+}
+
+export function moveItem<T>(items: T[], from: number, to: number): T[] {
+  const next = [...items];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
+}
+
+// The server's checks, in its order, so the form can explain a problem before saving.
+export function categoryProblem(category: Category): string | undefined {
+  const names = category.statuses.map((status) => status.name.trim());
+  if (category.name.trim() === '' || names.includes('')) return 'errors.nameRequired';
+  const keys = names.map((name) => name.toLocaleLowerCase());
+  if (new Set(keys).size !== keys.length) return 'errors.duplicateStatus';
+  if (!category.archived && category.statuses.every((status) => status.retired)) {
+    return 'errors.noActiveStatus';
+  }
+  return undefined;
+}
+
 // Dates of a YYYY-MM month, padded with nulls so the first column is Monday.
 export function monthGrid(month: string): (string | null)[] {
   const [year, monthNumber] = month.split('-').map(Number) as [number, number];

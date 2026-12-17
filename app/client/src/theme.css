@@ -581,14 +581,16 @@ ion-list.settings-card {
   font-weight: 700;
 }
 
-.settings-card ion-segment {
+.settings-card ion-segment,
+ion-segment.pill-segment {
   --background: var(--kaleido-page-background);
   gap: 0.25rem;
   padding: 0.25rem;
   border-radius: 999px;
 }
 
-.settings-card ion-segment-button {
+.settings-card ion-segment-button,
+.pill-segment ion-segment-button {
   --border-radius: 999px;
   --border-width: 0;
   --color: var(--kaleido-muted-color);
@@ -602,12 +604,441 @@ ion-list.settings-card {
   text-transform: none;
 }
 
-.settings-card ion-segment-button::part(indicator) {
+.settings-card ion-segment-button::part(indicator),
+.pill-segment ion-segment-button::part(indicator) {
   inset-block: 0;
 }
 
-.settings-card ion-segment-button::part(indicator-background) {
+.settings-card ion-segment-button::part(indicator-background),
+.pill-segment ion-segment-button::part(indicator-background) {
   border-radius: 999px;
+}
+
+/* Journal: shared pieces. */
+.page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-heading ion-button {
+  flex: 0 0 auto;
+  margin: 0.4rem 0 0;
+  font-weight: 800;
+  text-transform: none;
+}
+
+.page-subtitle {
+  margin: 0.35rem 0 0;
+  color: var(--kaleido-muted-color);
+  line-height: 1.5;
+}
+
+.page-spinner {
+  display: block;
+  margin: 3rem auto;
+}
+
+.section-title {
+  margin: 2rem 0 0.75rem;
+  color: var(--kaleido-muted-color);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.form-error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: var(--ion-color-danger);
+  font-weight: 700;
+}
+
+.form-error p {
+  margin: 0;
+}
+
+.form-error ion-button {
+  margin: 0.25rem 0 0 -0.75rem;
+  text-transform: none;
+}
+
+.form-notice,
+.form-hint {
+  margin: 0;
+  color: var(--kaleido-muted-color);
+  line-height: 1.5;
+}
+
+.form-notice {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 1rem;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+  font-weight: 700;
+}
+
+.score-track {
+  position: relative;
+  height: 0.75rem;
+  margin: 0.9rem 0 0.4rem;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--score-good), var(--score-ok), var(--score-bad));
+  background: linear-gradient(
+    to right in oklch,
+    var(--score-good),
+    var(--score-ok),
+    var(--score-bad)
+  );
+}
+
+.score-dot {
+  position: absolute;
+  top: 50%;
+  left: calc(0.55rem + (100% - 1.1rem) * var(--score) / 100);
+  width: 1.1rem;
+  height: 1.1rem;
+  box-sizing: border-box;
+  border: 3px solid var(--kaleido-card-background);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transform: translate(-50%, -50%);
+}
+
+.score-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--kaleido-muted-color);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.status-swatch {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+}
+
+.status-number {
+  min-width: 1.25rem;
+  color: var(--kaleido-muted-color);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.footer-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  width: min(100%, 38rem);
+  margin-inline: auto;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+.footer-actions ion-button,
+.new-category,
+.add-status,
+.archive-button {
+  --border-radius: 999px;
+  min-height: 3rem;
+  margin: 0;
+  font-weight: 800;
+  text-transform: none;
+}
+
+.editor-footer,
+.sheet-footer {
+  background: var(--kaleido-page-background);
+  box-shadow: none;
+}
+
+.editor-footer .form-error {
+  width: min(100%, 38rem);
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding-bottom: 0;
+}
+
+/* Categories list. */
+.category-cards {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+ion-card.category-card {
+  margin: 0;
+  padding: 1rem 1.1rem 0.9rem;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.06);
+  border-radius: 1.5rem;
+  background: var(--kaleido-card-background);
+  box-shadow: var(--kaleido-card-shadow);
+  color: var(--ion-text-color);
+}
+
+.category-card-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.category-card h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.category-card-heading span {
+  flex: 0 0 auto;
+  color: var(--kaleido-muted-color);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.category-card p {
+  margin: 0.25rem 0 0;
+  color: var(--kaleido-muted-color);
+  font-size: 0.95rem;
+}
+
+.category-card.is-archived {
+  box-shadow: none;
+  opacity: 0.65;
+}
+
+.new-category {
+  margin-top: 1.25rem;
+}
+
+ion-list.order-list {
+  margin-top: 1.25rem;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--kaleido-card-background);
+  box-shadow: var(--kaleido-card-shadow);
+}
+
+.order-list ion-item {
+  --background: var(--kaleido-card-background);
+  --border-color: rgba(var(--ion-color-primary-rgb), 0.08);
+  font-weight: 700;
+}
+
+.order-list ion-item:last-child,
+.status-item:last-child {
+  --border-width: 0;
+  --inner-border-width: 0;
+}
+
+/* Category editor and status sheet. */
+.category-form,
+.sheet-shell {
+  display: grid;
+  gap: 1rem;
+}
+
+.sheet-shell {
+  box-sizing: border-box;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+  padding: 0.5rem 1rem 1.5rem;
+}
+
+ion-input.form-field {
+  --background: var(--kaleido-card-background);
+  --border-color: rgba(var(--ion-color-primary-rgb), 0.16);
+  --border-radius: 0.9rem;
+  --highlight-color-focused: var(--ion-color-primary);
+}
+
+/* iOS has no outline fill, so the rounded field needs its own inset. */
+ion-input.form-field.ios {
+  --padding-start: 1rem;
+  --padding-end: 1rem;
+  --padding-top: 0.6rem;
+  --padding-bottom: 0.6rem;
+}
+
+.status-sheet ion-input.form-field {
+  --background: var(--kaleido-page-background);
+}
+
+.form-group {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.category-form ion-segment.pill-segment {
+  --background: var(--kaleido-card-background);
+}
+
+.form-label,
+.score-heading > span:first-child {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.form-card {
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.06);
+  border-radius: 1.5rem;
+  background: var(--kaleido-card-background);
+  box-shadow: var(--kaleido-card-shadow);
+}
+
+.form-card-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.form-card-heading h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.form-card-heading span {
+  color: var(--kaleido-muted-color);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.form-card .form-hint {
+  margin-top: 0.75rem;
+}
+
+ion-list.status-list {
+  margin: 0.5rem -1.1rem 0.75rem;
+  padding: 0;
+  background: transparent;
+}
+
+.status-item {
+  --background: var(--kaleido-card-background);
+  --border-color: rgba(var(--ion-color-primary-rgb), 0.08);
+  --padding-start: 1.1rem;
+  --inner-padding-end: 1.1rem;
+  font-weight: 700;
+}
+
+.status-item [slot='start'] {
+  margin-inline-end: 0.75rem;
+}
+
+.status-item.is-retired {
+  opacity: 0.6;
+}
+
+.status-item.is-retired ion-label {
+  text-decoration: line-through;
+}
+
+.archive-button {
+  margin-top: 1rem;
+}
+
+.sheet-content {
+  --background: var(--kaleido-card-background);
+}
+
+.status-sheet ion-toolbar {
+  --background: var(--kaleido-card-background);
+  --border-style: none;
+}
+
+.status-sheet .sheet-header {
+  box-shadow: none;
+}
+
+.sheet-shell ion-button {
+  font-weight: 800;
+  text-transform: none;
+}
+
+.status-sheet .sheet-footer {
+  background: var(--kaleido-card-background);
+}
+
+.score-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.score-chip {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  color: var(--score-ink);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+ion-range.score-range {
+  --bar-background: linear-gradient(to right, var(--score-good), var(--score-ok), var(--score-bad));
+  --bar-background-active: transparent;
+  --bar-height: 0.75rem;
+  --bar-border-radius: 999px;
+  --knob-size: 1.75rem;
+  --knob-box-shadow: 0 0 0 3px var(--kaleido-card-background), 0 2px 6px rgba(0, 0, 0, 0.25);
+  padding-block: 0;
+}
+
+.sheet-subtitle {
+  margin: 0.5rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.status-order {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.status-order li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 0.9rem;
+  font-weight: 700;
+}
+
+.status-order li.is-current {
+  background: rgba(var(--ion-color-primary-rgb), 0.1);
+}
+
+.status-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-new {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.status-word {
+  color: var(--kaleido-muted-color);
+  font-size: 0.85rem;
 }
 
 @media (max-height: 700px) {

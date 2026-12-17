@@ -2,7 +2,65 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./preferences', () => ({ applyPreferences: vi.fn() }));
 
-import { monthGrid, scoreColor, scoreWord, templates } from './journal';
+import {
+  categoryProblem,
+  monthGrid,
+  moveItem,
+  scoreColor,
+  scoreWord,
+  sortStatuses,
+  templates,
+  type Category,
+} from './journal';
+
+describe('categoryProblem', () => {
+  const category: Category = {
+    id: 'c',
+    name: 'Sleep',
+    prompt: '',
+    attribution: 'today',
+    archived: false,
+    statuses: [
+      { id: 'a', name: 'Good', score: 10, retired: false },
+      { id: 'b', name: 'Bad', score: 90, retired: true },
+    ],
+  };
+
+  it('accepts a named category with an active status', () => {
+    expect(categoryProblem(category)).toBeUndefined();
+  });
+
+  it('names the first rule the server would reject', () => {
+    expect(categoryProblem({ ...category, name: '  ' })).toBe('errors.nameRequired');
+    const statuses = [...category.statuses, { id: 'd', name: ' good ', score: 50, retired: true }];
+    expect(categoryProblem({ ...category, statuses })).toBe('errors.duplicateStatus');
+    const retired = category.statuses.map((status) => ({ ...status, retired: true }));
+    expect(categoryProblem({ ...category, statuses: retired })).toBe('errors.noActiveStatus');
+    expect(categoryProblem({ ...category, statuses: retired, archived: true })).toBeUndefined();
+  });
+});
+
+describe('sortStatuses', () => {
+  it('orders by score and keeps creation order for ties', () => {
+    const statuses = [
+      { id: 'a', score: 50 },
+      { id: 'b', score: 10 },
+      { id: 'c', score: 50 },
+      { id: 'd', score: 0 },
+    ];
+    expect(sortStatuses(statuses).map((status) => status.id)).toEqual(['d', 'b', 'a', 'c']);
+    expect(statuses.map((status) => status.id)).toEqual(['a', 'b', 'c', 'd']);
+  });
+});
+
+describe('moveItem', () => {
+  it('moves one item to a new index without changing the input', () => {
+    const ids = ['a', 'b', 'c'];
+    expect(moveItem(ids, 2, 0)).toEqual(['c', 'a', 'b']);
+    expect(moveItem(ids, 0, 1)).toEqual(['b', 'a', 'c']);
+    expect(ids).toEqual(['a', 'b', 'c']);
+  });
+});
 
 describe('scoreWord', () => {
   it('names each fifth of the scale', () => {

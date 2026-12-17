@@ -51,11 +51,22 @@ export async function loadSession(): Promise<Session> {
   return session;
 }
 
+const journalErrors = new Map([
+  ['name_required', 'errors.nameRequired'],
+  ['duplicate_status', 'errors.duplicateStatus'],
+  ['no_active_status', 'errors.noActiveStatus'],
+  ['not_found', 'errors.notFound'],
+  ['future', 'errors.future'],
+  ['archived', 'errors.archived'],
+]);
+
 // Translation key for a failed request; screens show it inline.
 export function errorKey(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 429) return 'errors.tooMany';
     if (error.status === 503) return 'errors.unavailable';
+    const key = error.code === undefined ? undefined : journalErrors.get(error.code);
+    if (key) return key;
   }
   return 'errors.failed';
 }
