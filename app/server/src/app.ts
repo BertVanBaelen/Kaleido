@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import fastifyCookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify';
 import { authRoutes } from './auth.js';
 import type { Options } from './config.js';
 import { createMailer, type SendCode } from './mailer.js';
@@ -21,7 +21,7 @@ export function createApp({
   options: Options;
   clientRoot?: string;
   now?: () => number;
-  mailer?: SendCode;
+  mailer?: SendCode | undefined;
 }): FastifyInstance {
   const app = Fastify({ bodyLimit: 32 * 1024 });
   const { publicUrl, ownerEmail, smtp } = options;
@@ -63,8 +63,15 @@ export function createApp({
     return reply.send({ status: 'ok' });
   });
   app.register(fastifyStatic, { root: clientRoot, index: false });
-  app.get('/', (_request, reply) =>
-    reply.header('cache-control', 'no-cache').sendFile('index.html'),
-  );
+  const shell = (reply: FastifyReply) =>
+    reply.header('cache-control', 'no-cache').sendFile('index.html');
+  app.get('/', (_request, reply) => shell(reply));
+  // Client routes such as /settings load the app shell; unknown API paths stay JSON 404s.
+  app.setNotFoundHandler((request, reply) => {
+    if (request.method !== 'GET' || isApi(request.url)) {
+      return reply.code(404).send({ error: 'not_found' });
+    }
+    return shell(reply);
+  });
   return app;
 }

@@ -44,7 +44,25 @@
     "action": "Afmelden",
     "confirm": "Afmelden op dit toestel?",
     "everywhere": "Overal afmelden",
-    "everywhereConfirm": "Afmelden op al je toestellen?",
-    "done": "Je bent afgemeld."
+    "everywhereConfirm": "Afmelden op al je toestellen?"
+  },
+  "signIn": {
+    "title": "Aanmelden",
+    "intro": "Vul je e-mailadres in en we sturen je een aanmeldcode.",
+    "email": "E-mailadres",
+    "submit": "Code versturen"
+  },
+  "verify": {
+    "title": "Code invullen",
+    "intro": "Als {{email}} zich bij Kaleido kan aanmelden, is er een code van 6 cijfers onderweg. De code is 10 minuten geldig.",
+    "code": "Code",
+    "invalid": "Die code klopt niet of is verlopen.",
+    "resend": "Stuur een nieuwe code",
+    "resent": "Er is een nieuwe code onderweg."
+  },
+  "errors": {
+    "tooMany": "Te veel pogingen, probeer het later opnieuw.",
+    "unavailable": "Aanmelden is nog niet ingesteld. Vul public_url, owner_email en de SMTP-instellingen in bij de configuratie van de add-on.",
+    "failed": "Er ging iets mis. Controleer je verbinding en probeer opnieuw."
   }
 }

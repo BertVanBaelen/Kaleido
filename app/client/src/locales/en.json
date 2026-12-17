@@ -44,7 +44,25 @@
     "action": "Sign out",
     "confirm": "Sign out on this device?",
     "everywhere": "Sign out everywhere",
-    "everywhereConfirm": "Sign out on all your devices?",
-    "done": "You are signed out."
+    "everywhereConfirm": "Sign out on all your devices?"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "intro": "Enter your email address and we'll send you a sign-in code.",
+    "email": "Email address",
+    "submit": "Send code"
+  },
+  "verify": {
+    "title": "Enter code",
+    "intro": "If {{email}} can sign in to Kaleido, a 6-digit code is on its way. The code is valid for 10 minutes.",
+    "code": "Code",
+    "invalid": "That code is incorrect or has expired.",
+    "resend": "Send a new code",
+    "resent": "A new code is on its way."
+  },
+  "errors": {
+    "tooMany": "Too many attempts, try again later.",
+    "unavailable": "Sign-in is not set up yet. Fill in public_url, owner_email and the SMTP settings in the add-on configuration.",
+    "failed": "Something went wrong. Check your connection and try again."
   }
 }

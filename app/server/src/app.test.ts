@@ -36,9 +36,13 @@ describe('add-on server', () => {
     await unhealthy.close();
   });
 
-  it('returns 404 for unknown routes', async () => {
-    const response = await server.inject('/anything');
-    expect(response.statusCode).toBe(404);
+  it('serves the app shell for client routes and JSON 404s for unknown API paths', async () => {
+    const page = await server.inject('/settings');
+    expect(page.statusCode).toBe(200);
+    expect(page.headers['content-type']).toContain('text/html');
+    const api = await server.inject('/api/nope');
+    expect(api.statusCode).toBe(404);
+    expect(api.json()).toEqual({ error: 'not_found' });
   });
 
   it('serves the app shell from /', async () => {
@@ -52,10 +56,5 @@ describe('add-on server', () => {
     const response = await server.inject('/manifest.webmanifest');
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({ display: 'standalone' });
-  });
-
-  it('no longer serves the device test', async () => {
-    const response = await server.inject('/device-test');
-    expect(response.statusCode).toBe(404);
   });
 });
