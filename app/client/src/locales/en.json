@@ -12,11 +12,6 @@
     "log": "Log",
     "categories": "Categories"
   },
-  "empty": {
-    "calendar": "Your calendar will appear here once you have categories.",
-    "log": "Logging your day arrives in a later version.",
-    "categories": "You have no categories yet."
-  },
   "settings": {
     "title": "Settings",
     "open": "Open settings",

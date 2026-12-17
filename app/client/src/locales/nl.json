@@ -12,11 +12,6 @@
     "log": "Loggen",
     "categories": "Categorieën"
   },
-  "empty": {
-    "calendar": "Je kalender verschijnt hier zodra je categorieën hebt.",
-    "log": "Je dag bijhouden komt in een latere versie.",
-    "categories": "Je hebt nog geen categorieën."
-  },
   "settings": {
     "title": "Instellingen",
     "open": "Instellingen openen",
