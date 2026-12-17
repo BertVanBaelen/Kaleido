@@ -33,10 +33,12 @@
 ### Task 1: Journal schema, categories and time zone (server)
 
 **Files:**
+
 - Modify: `app/server/src/db.ts` (append migration 2), `app/server/src/app.ts` (register plugin), `app/server/src/session.ts` (`GET /session` adds `timeZone`)
 - Create: `app/server/src/journal.ts`, `app/server/src/journal.test.ts`, `app/server/src/dates.ts`, `app/server/src/dates.test.ts`
 
 **Interfaces:**
+
 - Produces: migration 2 with `owner.time_zone TEXT`, tables `category(id, name, prompt, attribution CHECK IN ('today','yesterday'), position, archived_at, created_at)`, `status(id, category_id FK, name, score CHECK 0..100, retired_at, created_at)`, `log(id, category_id FK, date, status_id FK, status_name, score, note, source DEFAULT 'manual', created_at, updated_at, UNIQUE(category_id, date))`, `day_note(date PRIMARY KEY, note, updated_at)`.
 - Produces in `dates.ts`: `localDate(timeZone: string, now: number): string`, `addDays(date: string, days: number): string`, `defaultDate(attribution: 'today' | 'yesterday', today: string): string`.
 - Produces HTTP (all behind `requireSession`):
@@ -55,9 +57,11 @@
 ### Task 2: Logs and day notes (server)
 
 **Files:**
+
 - Create: `app/server/src/days.ts`, `app/server/src/days.test.ts`; Modify: `app/server/src/app.ts`
 
 **Interfaces:**
+
 - Consumes: Task 1 tables, `localDate`, `defaultDate`.
 - Produces HTTP:
   - `GET /api/days?from=YYYY-MM-DD&to=YYYY-MM-DD` (max 62 days) → `{ logs: { id, categoryId, date, statusId, statusName, score, note: string | null }[], dayNotes: { date, note }[] }`.
@@ -74,9 +78,11 @@
 ### Task 3: Client journal helpers
 
 **Files:**
+
 - Create: `app/client/src/journal.ts`, `app/client/src/journal.test.ts`
 
 **Interfaces:**
+
 - Produces: types `Category`, `Status`, `Log`, `DayNote`, `Journal` matching Task 1/2 payloads; `loadJournal(): Promise<Journal>`, `saveCategory(c: Category): Promise<void>`, `saveTemplates(c: Category[]): Promise<void>`, `saveOrder(ids: string[])`, `saveTimeZone(tz: string)`, `loadDays(from, to): Promise<{ logs: Log[]; dayNotes: DayNote[] }>`, `saveDay(date, body)`, `deleteLog(date, categoryId)`; `scoreColor(score: number): string` returning `color-mix(in oklch, var(--score-good) X%, var(--score-ok))` for ≤50 and ok→bad above; `scoreWord(score): 'veryGood' | 'good' | 'fair' | 'bad' | 'veryBad'` with bounds <20, <40, <60, <80; `monthGrid(month: string /* YYYY-MM */): (string | null)[]` Monday-first with leading nulls; `templates(t: TFunction): Category[]` with the spec's names, prompts, attributions and scores, fresh UUIDs per call.
 
 - [ ] **Step 1: Write failing tests**: `scoreWord(19)` `'veryGood'`, `scoreWord(20)` `'good'`, `scoreWord(80)` `'veryBad'`; `scoreColor(0)` contains `100%`, `scoreColor(50)` equals the ok colour mix at 0%/100%; `monthGrid('2026-12')` starts with one `null` (1 Dec 2026 is Tuesday), has 31 dates and ends `'2026-12-31'`; `templates` returns Sleep (`yesterday`) with scores `[0, 50, 75, 90]`, Food `[0, 40, 75, 90]`, Exercise `[0, 25, 50, 90]`.
@@ -86,10 +92,12 @@
 ### Task 4: Categories and editors (client)
 
 **Files:**
+
 - Create: `app/client/src/pages/Categories.tsx`, `app/client/src/pages/CategoryEditor.tsx`, `app/client/src/components/CategoryForm.tsx`, `app/client/src/components/StatusSheet.tsx`, `app/client/src/components/ScoreTrack.tsx`, `app/client/src/components/AppHeader.tsx` (header extracted from `Tabs.tsx`)
 - Modify: `app/client/src/pages/Tabs.tsx` (routes `categories`, `categories/:id`; tab label `Loggen`/`Log` with `addOutline`), `theme.css`, locales.
 
 **Interfaces:**
+
 - Consumes: Task 3 API and helpers.
 - Produces: `CategoryForm({ value: Category, onChange(c: Category) })` reused by first run; `ScoreTrack({ scores: number[] })` gradient track with dots.
 

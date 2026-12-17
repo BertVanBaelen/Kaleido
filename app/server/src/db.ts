@@ -26,6 +26,44 @@ const migrations = [
     revoked_at INTEGER
   );
   `,
+  `
+  ALTER TABLE owner ADD COLUMN time_zone TEXT;
+  CREATE TABLE category (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    prompt TEXT NOT NULL,
+    attribution TEXT NOT NULL CHECK (attribution IN ('today', 'yesterday')),
+    position INTEGER NOT NULL,
+    archived_at INTEGER,
+    created_at INTEGER NOT NULL
+  );
+  CREATE TABLE status (
+    id TEXT PRIMARY KEY,
+    category_id TEXT NOT NULL REFERENCES category (id),
+    name TEXT NOT NULL,
+    score INTEGER NOT NULL CHECK (score BETWEEN 0 AND 100),
+    retired_at INTEGER,
+    created_at INTEGER NOT NULL
+  );
+  CREATE TABLE log (
+    id TEXT PRIMARY KEY,
+    category_id TEXT NOT NULL REFERENCES category (id),
+    date TEXT NOT NULL,
+    status_id TEXT NOT NULL REFERENCES status (id),
+    status_name TEXT NOT NULL,
+    score INTEGER NOT NULL,
+    note TEXT,
+    source TEXT NOT NULL DEFAULT 'manual',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    UNIQUE (category_id, date)
+  );
+  CREATE TABLE day_note (
+    date TEXT PRIMARY KEY,
+    note TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export function openDatabase(path: string): DatabaseSync {
@@ -67,6 +105,18 @@ export function provisionOwner(db: DatabaseSync, email: string | undefined): voi
       db.prepare('UPDATE session SET revoked_at = ? WHERE revoked_at IS NULL').run(Date.now());
     }
     db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+export function transaction<T>(db: DatabaseSync, work: () => T): T {
+  db.exec('BEGIN');
+  try {
+    const result = work();
+    db.exec('COMMIT');
+    return result;
   } catch (error) {
     db.exec('ROLLBACK');
     throw error;

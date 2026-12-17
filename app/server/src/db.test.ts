@@ -23,13 +23,21 @@ function revokedSessions(db: ReturnType<typeof openDatabase>): number {
 describe('database', () => {
   it('migrates an empty database to the latest version', () => {
     const db = openDatabase(':memory:');
-    expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 1 });
+    expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 2 });
     expect(db.prepare('PRAGMA foreign_keys').get()).toEqual({ foreign_keys: 1 });
     const tables = db
       .prepare("SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name")
       .all()
       .map((row) => row.name);
-    expect(tables).toEqual(['email_challenge', 'owner', 'session']);
+    expect(tables).toEqual([
+      'category',
+      'day_note',
+      'email_challenge',
+      'log',
+      'owner',
+      'session',
+      'status',
+    ]);
     db.close();
   });
 
@@ -44,7 +52,7 @@ describe('database', () => {
       first.close();
 
       const second = openDatabase(path);
-      expect(second.prepare('PRAGMA user_version').get()).toEqual({ user_version: 1 });
+      expect(second.prepare('PRAGMA user_version').get()).toEqual({ user_version: 2 });
       expect(second.prepare('SELECT id, email, theme, palette FROM owner').all()).toEqual([
         { id: 1, email: 'owner@example.com', theme: 'system', palette: 'lavender' },
       ]);

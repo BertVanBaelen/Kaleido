@@ -71,7 +71,9 @@ export function sessionRoutes(
 
   app.get('/session', async (_request, reply) => {
     const owner = db
-      .prepare('SELECT email, language, theme, palette FROM owner WHERE id = 1')
+      .prepare(
+        `SELECT email, language, theme, palette, time_zone AS timeZone FROM owner WHERE id = 1`,
+      )
       .get();
     if (owner === undefined) {
       return reply.code(401).send({ error: 'unauthenticated' });

@@ -1,0 +1,32 @@
+import type { InjectOptions } from 'fastify';
+import { createApp } from './app.js';
+import type { Options } from './config.js';
+import { openDatabase, provisionOwner } from './db.js';
+import { createSession } from './session.js';
+
+const origin = 'https://journal.example.com';
+const options: Options = {
+  publicUrl: new URL(origin),
+  ownerEmail: 'owner@example.com',
+  smtp: { host: 'smtp.example.com', port: 587, security: 'starttls', from: 'kaleido@example.com' },
+};
+
+// A signed-in app with a controllable clock, for journal route tests.
+export function signedInApp(now: number) {
+  const db = openDatabase(':memory:');
+  provisionOwner(db, options.ownerEmail);
+  const clock = { now };
+  const server = createApp({ db, options, now: () => clock.now, mailer: () => Promise.resolve() });
+  const token = createSession(db, now);
+  const request = (method: 'GET' | 'PUT' | 'POST' | 'DELETE', url: string, payload?: object) => {
+    const injection: InjectOptions = {
+      method,
+      url,
+      headers: { origin },
+      cookies: { kaleido_session: token },
+      ...(payload === undefined ? {} : { payload }),
+    };
+    return server.inject(injection);
+  };
+  return { db, clock, request };
+}
