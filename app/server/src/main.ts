@@ -1,10 +1,10 @@
 import { createApp } from './app.js';
-import { loadPreviewOptions } from './config.js';
+import { loadOptions } from './config.js';
 
 const port = Number(process.env.PORT ?? 8099);
-const server = createApp(
-  loadPreviewOptions(process.env.KALEIDO_OPTIONS_FILE ?? '/data/options.json'),
-);
+// Validate options at startup; later tasks consume them.
+loadOptions(process.env.KALEIDO_OPTIONS_FILE ?? '/data/options.json');
+const server = createApp();
 
 await server.listen({ port, host: '0.0.0.0' });
 console.log(`Kaleido listening on port ${String(port)}`);

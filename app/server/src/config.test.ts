@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { loadPreviewOptions } from './config.js';
+import { loadOptions } from './config.js';
 
 describe('add-on options', () => {
   const root = mkdtempSync(join(tmpdir(), 'kaleido-options-'));
@@ -13,12 +13,12 @@ describe('add-on options', () => {
   });
 
   it('allows startup without mounted add-on options', () => {
-    expect(loadPreviewOptions(join(root, 'missing.json'))).toEqual({});
+    expect(loadOptions(join(root, 'missing.json'))).toEqual({});
   });
 
   it('uses the configured canonical HTTPS origin', () => {
     writeFileSync(path, JSON.stringify({ public_url: 'https://journal.example.test/' }));
-    const { publicUrl } = loadPreviewOptions(path);
+    const { publicUrl } = loadOptions(path);
     expect(publicUrl?.origin).toBe('https://journal.example.test');
     expect(publicUrl?.hostname).toBe('journal.example.test');
   });
@@ -30,11 +30,36 @@ describe('add-on options', () => {
     'https://user:secret@journal.example.test',
   ])('rejects a non-canonical public URL (%s)', (public_url) => {
     writeFileSync(path, JSON.stringify({ public_url }));
-    expect(() => loadPreviewOptions(path)).toThrow(/public_url/);
+    expect(() => loadOptions(path)).toThrow(/public_url/);
   });
 
-  it('does not permit enabling probes without a canonical HTTPS origin', () => {
-    writeFileSync(path, JSON.stringify({ device_test_token: 'a'.repeat(43) }));
-    expect(() => loadPreviewOptions(path)).toThrow(/public_url/);
+  it('parses owner email and smtp', () => {
+    writeFileSync(
+      path,
+      JSON.stringify({
+        owner_email: ' Me@Example.com ',
+        smtp_host: 'smtp.example.com',
+        smtp_port: 587,
+        smtp_from: 'Kaleido <k@example.com>',
+      }),
+    );
+    const options = loadOptions(path);
+    expect(options.ownerEmail).toBe('me@example.com');
+    expect(options.smtp).toEqual({
+      host: 'smtp.example.com',
+      port: 587,
+      security: 'starttls',
+      from: 'Kaleido <k@example.com>',
+    });
+  });
+
+  it('rejects an invalid owner email', () => {
+    writeFileSync(path, JSON.stringify({ owner_email: 'nope' }));
+    expect(() => loadOptions(path)).toThrow('owner_email must be an email address.');
+  });
+
+  it('rejects partial smtp', () => {
+    writeFileSync(path, JSON.stringify({ smtp_host: 'smtp.example.com', smtp_port: 587 }));
+    expect(() => loadOptions(path)).toThrow('Set smtp_host, smtp_port and smtp_from together.');
   });
 });

@@ -27,8 +27,8 @@ describe('add-on server', () => {
     expect(response.statusCode).toBe(404);
   });
 
-  it.each(['/', '/device-test'])('serves the same preview shell from %s', async (path) => {
-    const response = await server.inject(path);
+  it('serves the app shell from /', async () => {
+    const response = await server.inject('/');
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-type']).toContain('text/html');
     expect(response.body).toContain('<title>Kaleido</title>');
@@ -40,8 +40,8 @@ describe('add-on server', () => {
     expect(response.json()).toEqual({ display: 'standalone' });
   });
 
-  it('leaves device probes unavailable without add-on configuration', async () => {
-    const response = await server.inject({ method: 'POST', url: '/api/device-test/push-key' });
+  it('no longer serves the device test', async () => {
+    const response = await server.inject('/device-test');
     expect(response.statusCode).toBe(404);
   });
 });
