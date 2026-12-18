@@ -65,6 +65,8 @@ jobs:
             ${{ env.IMAGE }}:latest
           provenance: mode=max
           sbom: true
+          # Always rebuild the runtime stage so apk upgrade picks up new Alpine fixes.
+          no-cache-filters: runtime
           cache-from: type=gha
       - name: Scan published image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0

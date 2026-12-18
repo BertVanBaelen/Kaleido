@@ -11,7 +11,7 @@ COPY app app
 RUN pnpm build \
     && pnpm --filter @kaleido/server --prod deploy --legacy /deploy
 
-FROM node:26.15.0-alpine3.25
+FROM node:26.15.0-alpine3.25 AS runtime
 ARG BUILD_VERSION=dev
 LABEL io.hass.type="addon" \
       io.hass.arch="amd64" \

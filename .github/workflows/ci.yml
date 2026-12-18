@@ -55,6 +55,8 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: kaleido:ci
+          # Always rebuild the runtime stage so apk upgrade picks up new Alpine fixes.
+          no-cache-filters: runtime
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Smoke test the add-on
