@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/BertVanBaelen/Kaleido/compare/v0.2.0...v0.3.0) (2026-12-18)
+
+
+### Features
+
+* add the online journal with categories, logging and calendar (Phase 2) ([#9](https://github.com/BertVanBaelen/Kaleido/issues/9)) ([6f9637d](https://github.com/BertVanBaelen/Kaleido/commit/6f9637d7c2cca7e76f5a1f5a5d10baf55cbe4e95))
+
+
+### Bug Fixes
+
+* rebuild the runtime image layer so Alpine security fixes apply ([#11](https://github.com/BertVanBaelen/Kaleido/issues/11)) ([e323a52](https://github.com/BertVanBaelen/Kaleido/commit/e323a52b880bef8692305467f9ddaef285df7ab0))
+
 ## [0.2.0](https://github.com/BertVanBaelen/Kaleido/compare/v0.1.0...v0.2.0) (2026-12-17)
 
 
