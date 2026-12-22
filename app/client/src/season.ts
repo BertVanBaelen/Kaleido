@@ -15,7 +15,7 @@ export function seasonOf(month: string): Season {
 }
 
 // Looks random but is the same on every render, so particles never jump.
-const rnd = (i: number, k: number) => {
+export const rnd = (i: number, k: number) => {
   const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
   return x - Math.floor(x);
 };

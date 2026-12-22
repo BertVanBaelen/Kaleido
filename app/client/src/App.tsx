@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, Route } from 'react-router-dom';
 import { ApiError, loadSession } from './api';
 import CategoryEditor from './pages/CategoryEditor';
-import Settings from './pages/Settings';
 import SignIn from './pages/SignIn';
 import Tabs from './pages/Tabs';
 import VerifyCode from './pages/VerifyCode';
@@ -61,7 +60,6 @@ export default function App() {
       {status === 'ready' && (
         <IonReactRouter>
           <IonRouterOutlet>
-            <Route path="/settings" element={<Settings />} />
             <Route path="/categories/:id" element={<CategoryEditor />} />
             <Route path="/sign-in" element={<SignIn />} />
             <Route path="/verify" element={<VerifyCode />} />

@@ -1,0 +1,280 @@
+/* Type, surfaces, controls and small pieces that several screens share. */
+@font-face {
+  font-family: Nunito;
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/Nunito-Variable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Fraunces;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/Fraunces-Variable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Fraunces;
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/Fraunces-Italic-Variable.woff2') format('woff2');
+}
+
+body {
+  background: var(--w-page);
+  color: var(--w-ink);
+  font-family: var(--ion-font-family);
+}
+
+* {
+  font-family: inherit;
+}
+
+/* Tappable chrome behaves like native controls; content and inputs stay selectable. */
+ion-tab-bar,
+ion-toolbar,
+ion-button,
+ion-segment-button,
+button {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Headings. */
+.w-title,
+.page-title {
+  margin: 0;
+  color: var(--w-ink);
+  font-family: var(--w-serif);
+  font-size: 2.125rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.page-subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--w-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.section-title {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--w-serif);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* Surfaces. The element names keep these above Ionic's own card and list styles. */
+.w-card,
+.auth-card,
+.profile-card,
+.form-card,
+.month-card,
+.dock,
+ion-card.category-card,
+ion-list.settings-card,
+ion-list.order-list {
+  border: 1.5px solid var(--w-edge);
+  border-radius: 26px;
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow);
+  color: var(--w-ink);
+}
+
+/* Glass beads: set --swatch to the colour. */
+.w-bead,
+.status-swatch,
+.score-dot,
+.summary-legend li::before,
+button.month-day.is-logged,
+ion-radio.status-option::part(container) {
+  border-radius: 50%;
+  background: var(--w-gloss), var(--swatch);
+  box-shadow: var(--w-bead-shadow);
+}
+
+.status-swatch {
+  flex: 0 0 auto;
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+/* Buttons. */
+ion-button {
+  --border-radius: 22px;
+  min-height: 2.75rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+ion-button.button-solid,
+ion-button.w-primary {
+  --background: var(--w-primary);
+  --box-shadow: var(--w-shadow-small);
+  --color: #ffffff;
+  min-height: 3rem;
+}
+
+ion-button.button-outline,
+ion-button.w-ghost {
+  --background: transparent;
+  --border-color: var(--w-edge-strong);
+  --border-style: solid;
+  --border-width: 1.5px;
+  --box-shadow: none;
+  --color: var(--w-ink);
+  min-height: 3rem;
+}
+
+ion-button.button-small {
+  min-height: 2.75rem;
+}
+
+/* Fields. The state classes keep the colours above Ionic's outline style. */
+ion-input.form-field,
+ion-textarea.form-field {
+  --background: var(--w-input);
+}
+
+ion-input.form-field.input-fill-outline:not(.ion-invalid),
+ion-textarea.form-field.textarea-fill-outline:not(.ion-invalid) {
+  --border-radius: 16px;
+}
+
+ion-input.form-field.input-fill-outline:not(.has-focus):not(.ion-invalid),
+ion-textarea.form-field.textarea-fill-outline:not(.has-focus):not(.ion-invalid) {
+  --border-color: var(--w-edge-strong);
+  --border-width: 1.5px;
+}
+
+/* iOS has no outline fill, so the rounded field draws its own edge. */
+ion-input.form-field.ios,
+ion-textarea.form-field.ios {
+  --border-width: 0;
+  --padding-start: 1rem;
+  --padding-end: 1rem;
+  --padding-top: 0.6rem;
+  --padding-bottom: 0.6rem;
+  border: 1.5px solid var(--w-edge-strong);
+  border-radius: 16px;
+}
+
+ion-input.form-field.ios.has-focus,
+ion-textarea.form-field.ios.has-focus {
+  border-color: var(--w-primary);
+}
+
+ion-segment.pill-segment {
+  --background: var(--w-track);
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 26px;
+}
+
+.pill-segment ion-segment-button {
+  --border-radius: 22px;
+  --border-width: 0;
+  --color: var(--w-ink);
+  --color-checked: #ffffff;
+  --color-hover: var(--w-ink);
+  --indicator-box-shadow: var(--w-shadow-small);
+  --indicator-color: var(--w-primary);
+  --indicator-height: 100%;
+  --padding-start: 0.25rem;
+  --padding-end: 0.25rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.pill-segment ion-segment-button::part(indicator) {
+  inset-block: 0;
+}
+
+.pill-segment ion-segment-button::part(indicator-background) {
+  border-radius: 22px;
+}
+
+/* Messages. */
+.page-spinner {
+  display: block;
+  margin: 3rem auto;
+}
+
+.form-error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: var(--w-danger);
+  font-weight: 700;
+}
+
+.form-error p {
+  margin: 0;
+}
+
+.form-error ion-button {
+  margin: 0.25rem 0 0 -0.75rem;
+}
+
+.form-notice,
+.form-hint {
+  margin: 0;
+  color: var(--w-muted);
+  line-height: 1.5;
+}
+
+.form-notice {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: var(--w-tint);
+  color: var(--w-ink);
+  font-weight: 700;
+}
+
+/* Scores. */
+.score-track {
+  position: relative;
+  height: 0.75rem;
+  margin: 0.9rem 0 0.4rem;
+  border-radius: 999px;
+  background: var(--score-gradient);
+  box-shadow: inset 0 0 0 1px var(--w-line);
+}
+
+.score-dot {
+  position: absolute;
+  top: 50%;
+  left: calc(0.75rem + (100% - 1.5rem) * var(--score) / 100);
+  width: 1.1rem;
+  height: 1.1rem;
+  box-sizing: border-box;
+  box-shadow:
+    var(--w-bead-shadow),
+    0 0 0 3px var(--w-surface),
+    0 1px 3px 3px rgba(0, 0, 0, 0.18);
+  transform: translate(-50%, -50%);
+}
+
+.score-chip {
+  padding: 0.3rem 0.75rem;
+  border-radius: 22px;
+  color: var(--w-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}

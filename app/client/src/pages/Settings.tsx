@@ -1,9 +1,5 @@
 import {
-  getConfig,
-  IonBackButton,
-  IonButtons,
   IonContent,
-  IonHeader,
   IonItem,
   IonLabel,
   IonList,
@@ -11,8 +7,6 @@ import {
   IonPage,
   IonSelect,
   IonSelectOption,
-  IonTitle,
-  IonToolbar,
   useIonAlert,
   useIonRouter,
   useIonToast,
@@ -20,6 +14,7 @@ import {
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cachedOwnerEmail, clearOwnerEmail } from '../api';
+import AppHeader from '../components/AppHeader';
 import { emailInitials } from '../identity';
 import { cachedPreferences, savePreferences, type Preferences } from '../preferences';
 import { signOutDisposition } from '../signOut';
@@ -92,19 +87,10 @@ export default function Settings() {
 
   return (
     <IonPage className="app-page settings-page">
-      <IonHeader className="app-header">
-        <IonToolbar>
-          <IonButtons slot="start">
-            <IonBackButton
-              defaultHref="/calendar"
-              text={getConfig()?.get('mode') === 'ios' ? t('actions.back') : null}
-            />
-          </IonButtons>
-          <IonTitle>{t('settings.title')}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent className="app-content settings-content">
-        <main className="settings-shell">
+      <AppHeader settingsActive />
+      <IonContent fullscreen className="app-content">
+        <main className="page-shell settings-shell">
+          <h1 className="page-title">{t('settings.title')}</h1>
           <section className="profile-card">
             <span className="profile-avatar" aria-hidden="true">
               {emailInitials(ownerEmail)}

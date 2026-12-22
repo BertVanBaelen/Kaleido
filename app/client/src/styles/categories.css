@@ -1,0 +1,286 @@
+/* Categories list, first run, category editor and status sheet. */
+.category-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+ion-card.category-card {
+  margin: 0;
+  padding: 1rem 1rem 0.9rem;
+}
+
+.category-card-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.category-card h2,
+.form-card-heading h2 {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--w-serif);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.category-card-heading span,
+.form-card-heading span {
+  flex: 0 0 auto;
+  color: var(--w-muted);
+  font-size: 0.8125rem;
+}
+
+.category-card p {
+  margin: 0.25rem 0 0;
+  color: var(--w-muted);
+  font-size: 0.875rem;
+}
+
+.category-card.is-archived {
+  box-shadow: none;
+  opacity: 0.65;
+}
+
+/* First run: template cards that can be skipped or adjusted before saving. */
+.category-card.is-skipped {
+  box-shadow: none;
+}
+
+.category-card.is-skipped > :not(.category-card-heading),
+.category-card.is-skipped h2 {
+  opacity: 0.5;
+}
+
+.category-card-heading ion-toggle {
+  flex: 0 0 auto;
+}
+
+.category-card p.template-statuses {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.template-edit {
+  margin: 0.4rem 0 0 -0.6rem;
+}
+
+.start-empty {
+  margin-top: 0.5rem;
+}
+
+.new-category {
+  margin-top: 1.25rem;
+}
+
+ion-list.order-list {
+  margin-top: 1.25rem;
+  overflow: hidden;
+}
+
+.order-list ion-item {
+  --background: var(--w-surface);
+  --border-color: var(--w-line);
+  font-weight: 700;
+}
+
+.order-list ion-item:last-child,
+.status-item:last-child {
+  --border-width: 0;
+  --inner-border-width: 0;
+}
+
+.category-form,
+.sheet-shell {
+  display: grid;
+  gap: 1rem;
+}
+
+.sheet-shell {
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+  padding: 0.5rem 1.25rem 1.5rem;
+}
+
+.form-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.form-label,
+.score-heading > span:first-child {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.form-card {
+  padding: 1rem;
+}
+
+.form-card-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.form-card .form-hint {
+  margin-top: 0.75rem;
+}
+
+.score-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--w-muted);
+  font-size: 0.8125rem;
+}
+
+.status-number {
+  min-width: 1.25rem;
+  color: var(--w-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+ion-list.status-list {
+  margin: 0.5rem -1rem 0.75rem;
+  padding: 0;
+  background: transparent;
+}
+
+.status-item {
+  --background: transparent;
+  --border-color: var(--w-line);
+  --padding-start: 1rem;
+  --inner-padding-end: 1rem;
+  font-weight: 700;
+}
+
+.status-item [slot='start'] {
+  margin-inline-end: 0.75rem;
+}
+
+.status-item.is-retired {
+  opacity: 0.6;
+}
+
+.status-item.is-retired ion-label {
+  text-decoration: line-through;
+}
+
+.archive-button {
+  margin-top: 1rem;
+}
+
+.editor-footer .form-error {
+  width: min(100%, 38rem);
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding-bottom: 0;
+}
+
+/* Status sheet. */
+ion-modal.status-sheet {
+  --background: var(--w-surface);
+  --border-radius: 30px 30px 0 0;
+  --box-shadow: 0 -10px 40px rgba(90, 60, 50, 0.2);
+}
+
+ion-modal.status-sheet::part(handle) {
+  background: rgba(70, 52, 58, 0.22);
+}
+
+.sheet-content {
+  --background: transparent;
+}
+
+.status-sheet ion-toolbar {
+  --border-style: none;
+  --padding-start: 1.25rem;
+  --padding-end: 1.25rem;
+}
+
+.status-sheet .sheet-header {
+  box-shadow: none;
+}
+
+.status-sheet .sheet-footer {
+  background: var(--w-surface);
+}
+
+.score-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+ion-range.score-range {
+  --bar-background: var(--score-gradient);
+  --bar-background-active: transparent;
+  --bar-height: 0.75rem;
+  --bar-border-radius: 999px;
+  --knob-size: 1.75rem;
+  --knob-box-shadow: 0 0 0 3px var(--w-surface), 0 2px 6px rgba(0, 0, 0, 0.25);
+  padding-block: 0;
+}
+
+.sheet-subtitle {
+  margin: 0.5rem 0 0;
+  font-family: var(--w-serif);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.status-order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.status-order li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 16px;
+  font-weight: 700;
+}
+
+.status-order li.is-current {
+  background: var(--w-tint);
+}
+
+.status-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.status-new {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--w-primary);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.status-word {
+  color: var(--w-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}

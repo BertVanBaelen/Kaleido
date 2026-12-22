@@ -85,7 +85,10 @@ function StatusForm({ editing, statuses, onSave, onRemove, onCancel }: FormProps
             {order.map((status, index) => (
               <li key={status.id} className={status.id === draft.id ? 'is-current' : undefined}>
                 <span className="status-number">{index + 1}</span>
-                <span className="status-swatch" style={{ background: scoreColor(status.score) }} />
+                <span
+                  className="status-swatch"
+                  style={{ '--swatch': scoreColor(status.score) } as CSSProperties}
+                />
                 <span className="status-name">{status.name}</span>
                 {editing.isNew && status.id === draft.id && (
                   <span className="status-new">{t('status.new')}</span>

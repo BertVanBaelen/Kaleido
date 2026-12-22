@@ -1,0 +1,121 @@
+/* Log: status cards above a dock with the category switch and Save. */
+.log-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.log-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+
+.log-form .form-notice {
+  margin-bottom: 0.25rem;
+}
+
+.log-form .form-notice ion-button {
+  margin: 0.25rem 0 0 -0.75rem;
+}
+
+.log-prompt {
+  margin: 0 0 0.25rem;
+  font-family: var(--w-serif);
+  font-size: 1.625rem;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+ion-radio-group.status-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+ion-radio.status-option {
+  display: block;
+  width: 100%;
+  min-height: 3.75rem;
+  box-sizing: border-box;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--w-edge);
+  border-radius: 16px;
+  background: var(--w-surface);
+  box-shadow: var(--w-shadow-small);
+  color: var(--w-ink);
+  transition: background-color 160ms ease;
+}
+
+ion-radio.status-option.radio-checked {
+  background: var(--swatch);
+}
+
+ion-radio.status-option.radio-disabled {
+  opacity: 1;
+}
+
+ion-radio.status-option::part(container) {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+}
+
+ion-radio.status-option.radio-checked::part(container) {
+  background: var(--w-ink);
+}
+
+ion-radio.status-option::part(mark) {
+  width: 0.45rem;
+  height: 0.8rem;
+  margin-top: -0.15rem;
+  border: solid #fff;
+  border-width: 0 0.15rem 0.15rem 0;
+  border-radius: 0;
+  background: transparent;
+  transform: rotate(45deg) scale(0);
+}
+
+ion-radio.status-option.radio-checked::part(mark) {
+  transform: rotate(45deg);
+}
+
+/* Ionic truncates radio labels; long status names wrap instead. */
+ion-radio.status-option::part(label) {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-inline-start: 0.9rem;
+  opacity: 1;
+}
+
+.status-option-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.status-option-word {
+  flex: 0 0 auto;
+  font-size: 0.8125rem;
+}
+
+.log-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.log-actions .save-log {
+  min-width: 7.5rem;
+}

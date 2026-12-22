@@ -260,7 +260,7 @@ export default function Log() {
   return (
     <IonPage className="app-page">
       <AppHeader />
-      <IonContent className={docked ? 'app-content' : 'app-content tab-content'}>
+      <IonContent fullscreen className="app-content">
         <main className="page-shell log-shell">
           {journal?.categories.length === 0 ? (
             <FirstRun

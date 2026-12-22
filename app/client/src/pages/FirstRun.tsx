@@ -157,7 +157,7 @@ export default function FirstRun({ onCreated }: { onCreated: () => void }) {
             <IonTitle>{t('firstRun.editTitle')}</IonTitle>
           </IonToolbar>
         </IonHeader>
-        <IonContent className="app-content">
+        <IonContent fullscreen className="app-content">
           <main className="page-shell editor-shell">
             {draft && <CategoryForm value={draft} onChange={setDraft} />}
           </main>

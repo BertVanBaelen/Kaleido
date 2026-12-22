@@ -125,7 +125,7 @@ export default function Calendar() {
   return (
     <IonPage className="app-page">
       <AppHeader />
-      <IonContent className={category ? 'app-content' : 'app-content tab-content'}>
+      <IonContent fullscreen className="app-content">
         <main className="page-shell calendar-shell">
           {journal?.categories.length === 0 ? (
             <FirstRun onCreated={load} />

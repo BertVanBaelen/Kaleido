@@ -86,7 +86,7 @@ export default function Categories() {
   return (
     <IonPage className="app-page">
       <AppHeader />
-      <IonContent className="app-content tab-content">
+      <IonContent fullscreen className="app-content">
         <main className="page-shell">
           {categories?.length === 0 ? (
             <FirstRun onCreated={load} />

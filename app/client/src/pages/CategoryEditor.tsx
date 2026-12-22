@@ -109,7 +109,7 @@ export default function CategoryEditor() {
           <IonTitle>{t(isNew ? 'category.new' : 'category.edit')}</IonTitle>
         </IonToolbar>
       </IonHeader>
-      <IonContent className="app-content">
+      <IonContent fullscreen className="app-content">
         <main className="page-shell editor-shell">
           {draft === undefined && error === undefined && <IonSpinner className="page-spinner" />}
           {archived && <p className="form-notice">{t('category.archivedNotice')}</p>}

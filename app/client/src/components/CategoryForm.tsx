@@ -8,7 +8,7 @@ import {
   IonSegment,
   IonSegmentButton,
 } from '@ionic/react';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   scoreColor,
@@ -69,7 +69,7 @@ export default function CategoryForm({ value, onChange, saved, disabled = false 
       <span
         slot="start"
         className="status-swatch"
-        style={{ background: scoreColor(status.score) }}
+        style={{ '--swatch': scoreColor(status.score) } as CSSProperties}
       />
       <IonLabel>{status.name}</IonLabel>
       <IonNote slot="end">

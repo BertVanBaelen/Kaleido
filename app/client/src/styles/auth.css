@@ -1,0 +1,217 @@
+.auth-page {
+  --w-glow: var(--w-glow-left);
+}
+
+.auth-page ion-content {
+  --background: var(--w-glow), var(--w-page);
+}
+
+.auth-shell {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  width: min(100%, 26rem);
+  min-height: 100%;
+  margin-inline: auto;
+  padding-block: 2rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.auth-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.auth-hero h1 {
+  margin: 0.5rem 0 0;
+  font-family: var(--w-serif);
+  font-size: 2.75rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.auth-hero p,
+.auth-intro {
+  margin: 0;
+  color: var(--w-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.sign-in-shell .auth-hero p {
+  font-family: var(--w-serif);
+  font-size: 1.1875rem;
+  font-style: italic;
+}
+
+.auth-colour-dots {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.auth-colour-dots span {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--w-gloss), var(--swatch);
+  box-shadow: var(--w-bead-shadow);
+}
+
+.auth-colour-dots span:nth-child(1) {
+  --swatch: var(--score-1);
+}
+.auth-colour-dots span:nth-child(2) {
+  --swatch: var(--score-2);
+}
+.auth-colour-dots span:nth-child(3) {
+  --swatch: var(--score-3);
+}
+.auth-colour-dots span:nth-child(4) {
+  --swatch: var(--score-4);
+}
+.auth-colour-dots span:nth-child(5) {
+  --swatch: var(--score-5);
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.auth-card h2 {
+  margin: 0;
+  font-family: var(--w-serif);
+  font-size: 1.3125rem;
+  font-weight: 600;
+}
+
+/* Two classes, so these stay above Ionic's own outline style. */
+.auth-card ion-input.input-fill-outline {
+  --background: var(--w-input);
+  --border-radius: 16px;
+}
+
+.auth-card ion-input.input-fill-outline:not(.has-focus) {
+  --border-color: var(--w-edge-strong);
+  --border-width: 1.5px;
+}
+
+/* Ionic rests the label at translateY(100%) of its own height; Nunito's taller line box sits low. */
+.auth-card ion-input.input-label-placement-floating:not(.label-floating) .label-text-wrapper {
+  transform: translateY(calc(28px - 50%));
+}
+
+.auth-feedback {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.auth-notice {
+  color: var(--w-ink);
+}
+
+.brand-mark {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.brand-mark--large {
+  width: 6rem;
+  height: 6rem;
+}
+
+.verify-shell {
+  gap: 1rem;
+}
+
+.verify-hero {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.verify-hero h1 {
+  margin-top: 0.75rem;
+  font-size: 2.125rem;
+}
+
+.verify-intro strong {
+  color: var(--w-ink);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.verify-code-entry {
+  position: relative;
+  min-height: 3.5rem;
+}
+
+.verify-code-cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+  height: 3.5rem;
+}
+
+.verify-code-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border: 1.5px solid var(--w-edge-strong);
+  border-radius: 16px;
+  background: var(--w-input);
+  color: var(--w-ink);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.verify-code-entry--focused .verify-code-cell {
+  border-color: var(--w-primary);
+  box-shadow: 0 0 0 2px var(--w-tint);
+}
+
+/* ion-input raises specificity above Ionic's own position: relative on the host. */
+ion-input.verify-code-input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.01;
+  --background: transparent;
+  --border-width: 0;
+  --highlight-height: 0;
+  --padding-bottom: 0;
+  --padding-end: 0;
+  --padding-start: 0;
+  --padding-top: 0;
+}
+
+.auth-link {
+  align-self: flex-start;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+.auth-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+@media (max-height: 700px) {
+  .auth-shell {
+    justify-content: flex-start;
+    gap: 1rem;
+    padding-top: 1rem;
+  }
+}
