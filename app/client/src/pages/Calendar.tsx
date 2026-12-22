@@ -11,7 +11,7 @@ import {
   useIonViewWillEnter,
 } from '@ionic/react';
 import { chevronBackOutline, chevronForwardOutline } from 'ionicons/icons';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorKey } from '../api';
 import AppHeader from '../components/AppHeader';
@@ -63,6 +63,25 @@ export default function Calendar() {
   const [bloomed, setBloomed] = useState<string>();
   const entrance = useEntrance();
   const requests = useRef(0);
+  const content = useRef<HTMLIonContentElement>(null);
+  const arrows = useRef<HTMLDivElement>(null);
+  const arrowsTop = useRef<number>(undefined);
+
+  // On short screens the dock scrolls with the page, and a month change alters the height above it.
+  // Called right before such a change, so the next tap still lands on the arrow and not on Log.
+  const holdArrows = () => {
+    const box = arrows.current?.getBoundingClientRect();
+    if (box?.height && box.top < window.innerHeight && box.bottom > 0) arrowsTop.current = box.top;
+  };
+
+  // After every render, and before it is painted: scrolls the held arrows back to their place.
+  useLayoutEffect(() => {
+    const top = arrowsTop.current;
+    arrowsTop.current = undefined;
+    if (top === undefined || !arrows.current) return;
+    const moved = arrows.current.getBoundingClientRect().top - top;
+    if (moved !== 0) void content.current?.scrollByPoint(0, moved, 0);
+  });
 
   const category = journal?.categories.find((candidate) => candidate.id === categoryId);
   const days = loaded?.month === month ? loaded.days : undefined;
@@ -80,6 +99,7 @@ export default function Calendar() {
     const from = turn.leaving?.month;
     const timer = setTimeout(
       () => {
+        holdArrows();
         // Quick taps may have moved on, or back, since the turn began.
         setTurn(from ? { to: view.current.month > from ? 'next' : 'previous' } : undefined);
       },
@@ -111,10 +131,14 @@ export default function Calendar() {
     const request = ++requests.current;
     loadDays(`${next}-01`, addDays(`${addMonths(next, 1)}-01`, -1)).then(
       (days) => {
-        if (request === requests.current) setLoaded({ month: next, days });
+        if (request !== requests.current) return;
+        holdArrows();
+        setLoaded({ month: next, days });
       },
       (failure: unknown) => {
-        if (request === requests.current) setLoadError(errorKey(failure));
+        if (request !== requests.current) return;
+        holdArrows();
+        setLoadError(errorKey(failure));
       },
     );
   };
@@ -149,6 +173,7 @@ export default function Calendar() {
 
   const showMonth = (next: string) => {
     if (!category) return;
+    holdArrows();
     if (!leaving && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setTurn({
         to: next > month ? 'next' : 'previous',
@@ -197,7 +222,7 @@ export default function Calendar() {
     // An attribute, because Ionic keeps its own state in the page's classes.
     <IonPage className="app-page" data-season={month ? seasonOf(month) : undefined}>
       <AppHeader />
-      <IonContent fullscreen fixedSlotPlacement="before" className="app-content">
+      <IonContent ref={content} fullscreen fixedSlotPlacement="before" className="app-content">
         {month && (
           <div slot="fixed" className="season-layer">
             <SeasonSky month={month} />
@@ -354,7 +379,7 @@ export default function Calendar() {
                     )}
                   </div>
                 )}
-                <div className="month-nav">
+                <div ref={arrows} className="month-nav">
                   <IonButton
                     fill="clear"
                     aria-label={t('calendar.previous')}
