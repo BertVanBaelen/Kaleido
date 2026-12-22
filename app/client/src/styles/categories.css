@@ -108,6 +108,7 @@ ion-card.category-card {
 
 /* The canvas's switch, in both modes. */
 .category-card-heading ion-toggle {
+  padding-block: 6px; /* A 44px touch target around the 32px track. */
   --border-radius: 16px;
   --handle-background: #ffffff;
   --handle-background-checked: #ffffff;
