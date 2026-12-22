@@ -210,33 +210,64 @@ ion-input.form-field .native-input {
   border-radius: inherit;
 }
 
-/* Text areas. The state classes keep the colours above Ionic's outline style. */
+/* Text areas look the same. The counter shares the label's line. */
 ion-textarea.form-field {
-  --background: var(--w-input);
-}
-
-ion-textarea.form-field.textarea-fill-outline:not(.ion-invalid) {
-  --border-radius: 16px;
-}
-
-ion-textarea.form-field.textarea-fill-outline:not(.has-focus):not(.ion-invalid) {
-  --border-color: var(--w-edge-strong);
-  --border-width: 1.5px;
-}
-
-/* iOS has no outline fill, so the rounded field draws its own edge. */
-ion-textarea.form-field.ios {
   --border-width: 0;
-  --padding-start: 1rem;
-  --padding-end: 1rem;
-  --padding-top: 0.6rem;
-  --padding-bottom: 0.6rem;
+  --highlight-height: 0;
+  --padding-bottom: 0;
+  --padding-end: 0;
+  --padding-start: 0;
+  --padding-top: 0;
+  --placeholder-color: var(--w-muted);
+  --placeholder-opacity: 1;
+  min-height: 0;
+  font-size: 1rem;
+}
+
+ion-textarea.form-field.label-floating .textarea-wrapper .textarea-control .label-text-wrapper {
+  max-width: calc(100% - 5.5rem);
+  margin-bottom: 8px;
+  color: var(--w-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  transform: none;
+}
+
+ion-textarea.form-field .label-text {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+ion-textarea.form-field .native-wrapper {
+  box-sizing: border-box;
+  grid-auto-rows: auto;
+  height: auto;
+  min-height: 72px;
   border: 1.5px solid var(--w-edge-strong);
   border-radius: 16px;
+  background: var(--w-input);
 }
 
-ion-textarea.form-field.ios.has-focus {
+ion-textarea.form-field.has-focus .native-wrapper {
   border-color: var(--w-primary);
+  box-shadow: 0 0 0 1px var(--w-primary);
+}
+
+/* The replica gives the box its height, so both need the same padding. */
+ion-textarea.form-field.label-floating[auto-grow] .native-wrapper .native-textarea,
+ion-textarea.form-field.label-floating[auto-grow] .textarea-control .native-wrapper::after {
+  margin: 0;
+  padding: 12px 14px;
+  line-height: 1.4;
+}
+
+ion-textarea.form-field .textarea-bottom {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0;
+  color: var(--w-muted);
+  line-height: 1.25rem;
 }
 
 ion-segment.pill-segment {

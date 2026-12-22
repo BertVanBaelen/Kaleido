@@ -201,6 +201,7 @@
 }
 
 .dock-page {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100%;
@@ -210,15 +211,10 @@
   flex: 1 0 auto;
 }
 
-.dock-page > .dock-footer,
-ion-footer.dock-footer {
+.dock-page > .dock-footer {
   box-sizing: border-box;
   padding: 4px 12px 20px;
   background: linear-gradient(transparent, var(--w-page) 1rem);
-  box-shadow: none;
-}
-
-.dock-page > .dock-footer {
   position: sticky;
   z-index: 1;
   bottom: 0;
@@ -226,6 +222,15 @@ ion-footer.dock-footer {
 
 @container page (height < 34rem) {
   .dock-page > .dock-footer {
+    position: static;
+    background: none;
+  }
+}
+
+/* The same while a phone's keyboard is up: Ionic pads the content for it, which would push a sticky
+   dock up over the field. */
+@media (pointer: coarse) {
+  .dock-page:has(ion-textarea.has-focus) > .dock-footer {
     position: static;
     background: none;
   }
@@ -250,7 +255,7 @@ ion-footer.dock-footer {
 }
 
 .dock .form-error {
-  padding: 0 0.5rem;
+  padding: 10px 16px;
 }
 
 /* A way back and the main action; they stack when large text leaves no room side by side. */

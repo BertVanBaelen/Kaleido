@@ -1,7 +1,6 @@
 import {
   IonButton,
   IonContent,
-  IonFooter,
   IonLabel,
   IonPage,
   IonRadio,
@@ -12,12 +11,16 @@ import {
   IonTextarea,
   useIonAlert,
   useIonToast,
+  useIonViewDidLeave,
   useIonViewWillEnter,
 } from '@ionic/react';
-import { useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorKey } from '../api';
 import AppHeader from '../components/AppHeader';
+import Crystal from '../components/whimsy/Crystal';
+import Sparkles from '../components/whimsy/Sparkles';
+import TulipToast from '../components/whimsy/TulipToast';
 import {
   addDays,
   dayChange,
@@ -35,6 +38,8 @@ import {
   type Journal,
   type LogDraft,
 } from '../journal';
+import { useEntrance } from '../useEntrance';
+import { useHeldPlace } from '../useHeldPlace';
 import FirstRun from './FirstRun';
 
 // What the server holds for one category on one date.
@@ -56,6 +61,16 @@ const draftOf = (day: Day): LogDraft => {
 
 const noteLimit = 2000;
 
+// As long as the ripple in motion.css.
+const rippleMs = 900;
+
+// Around the crystal, which hangs 100px from the right.
+const sparkles = [
+  { left: 'calc(100% - 156px)', top: 12, size: 13, color: '#F2C4CE' },
+  { left: 'calc(100% - 61px)', top: 38, size: 10 },
+  { left: 'calc(100% - 66px)', top: 76, size: 9, color: '#BFD8E8' },
+];
+
 export default function Log() {
   const { t, i18n } = useTranslation();
   const [presentAlert] = useIonAlert();
@@ -70,6 +85,32 @@ export default function Log() {
   const [busy, setBusy] = useState(false);
   const dayNoteField = useRef<HTMLIonTextareaElement>(null);
   const requests = useRef(0);
+  // The status whose card ripples, from a pick until the ripple has played.
+  const [picked, setPicked] = useState<{ statusId: string }>();
+  // The toast of the last save; its key makes the next one bloom anew.
+  const [bloom, setBloom] = useState<{ key: number; message: string }>();
+  const endBloom = useCallback(() => {
+    setBloom(undefined);
+  }, []);
+  const entrance = useEntrance();
+  const content = useRef<HTMLIonContentElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
+  const holdDock = useHeldPlace(content, dock);
+
+  useEffect(() => {
+    if (!picked) return;
+    const timer = setTimeout(() => {
+      setPicked(undefined);
+    }, rippleMs);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [picked]);
+
+  // Ionic hides the page, which would restart the ripple when it shows again.
+  useIonViewDidLeave(() => {
+    setPicked(undefined);
+  });
 
   const category = journal?.categories.find((candidate) => candidate.id === day?.categoryId);
   const stored = day && storedOf(day);
@@ -95,6 +136,7 @@ export default function Log() {
     const days = await loadDays(date, date);
     if (request !== requests.current) return;
     const next = { categoryId, date, days };
+    holdDock();
     setDay(next);
     setSegment(categoryId);
     setDraft(draftOf(next));
@@ -139,11 +181,8 @@ export default function Log() {
     if (entry === 'open') load(false);
   });
 
-  const toast = (message: string) =>
-    void presentToast({ message: t(message), duration: 1500, position: 'top' });
-
   const save = async (): Promise<boolean> => {
-    if (!day) return false;
+    if (!day || busy) return false;
     if (needsStatus) {
       setError('log.pickStatus');
       return false;
@@ -159,7 +198,10 @@ export default function Log() {
     } finally {
       setBusy(false);
     }
-    toast('log.saved');
+    const message = change.log
+      ? t('log.loggedToast', { category: category?.name ?? '' })
+      : t('log.saved');
+    setBloom((last) => ({ key: (last?.key ?? 0) + 1, message }));
     await open(day.categoryId, day.date).catch(() => undefined);
     return true;
   };
@@ -174,9 +216,11 @@ export default function Log() {
         ...day.days,
         logs: day.days.logs.filter((log) => log.categoryId !== day.categoryId),
       };
+      holdDock();
       setDay({ ...day, days });
       setDraft({ ...draft, statusId: undefined, note: '' });
-      toast('log.removed');
+      endBloom();
+      void presentToast({ message: t('log.removed'), duration: 1500, position: 'top' });
     } catch (failure) {
       setError(errorKey(failure));
     } finally {
@@ -243,6 +287,7 @@ export default function Log() {
     }, 50);
   };
 
+  const firstRun = journal?.categories.length === 0;
   const docked = category !== undefined && day !== undefined;
   const readOnly = category?.archived === true;
   const log = stored?.log;
@@ -258,185 +303,201 @@ export default function Log() {
   const dateText = day && journal ? dayLabel(day.date, journal.today, i18n.language) : '';
 
   return (
-    <IonPage className="app-page">
+    <IonPage className="app-page log-page">
       <AppHeader />
-      <IonContent fullscreen className="app-content">
-        <main className="page-shell log-shell">
-          {journal?.categories.length === 0 ? (
-            <FirstRun
-              onCreated={() => {
-                load(false);
-              }}
-            />
-          ) : (
+      {!firstRun && (
+        // The string where it passes over the header; the rest scrolls with the page.
+        <div className="crystal-string">
+          <Crystal />
+        </div>
+      )}
+      <IonContent ref={content} fullscreen className="app-content">
+        <div className="dock-page">
+          {!firstRun && (
             <>
-              <div>
-                <h1 className="page-title">{t('tabs.log')}</h1>
-                {day && (
-                  <p className="page-subtitle">
-                    {relative ? `${relative} · ${dateText}` : dateText}
-                  </p>
-                )}
-              </div>
-              {journal === undefined && loadError === undefined && (
-                <IonSpinner className="page-spinner" />
-              )}
-              {loadError && (
-                <div className="form-error" role="alert">
-                  <p>{t('log.loadFailed')}</p>
-                  <IonButton
-                    fill="clear"
-                    onClick={() => {
-                      load(true);
-                    }}
-                  >
-                    {t('actions.retry')}
-                  </IonButton>
-                </div>
-              )}
-              {journal && journal.categories.length > 0 && !category && !loadError && (
-                <section className="form-notice">
-                  <p>{t('log.noActive')}</p>
-                  <IonButton fill="clear" routerLink="/categories">
-                    {t('log.toCategories')}
-                  </IonButton>
-                </section>
-              )}
-              {category && day && (
-                <div className="log-form">
-                  {readOnly && (
-                    <section className="form-notice">
-                      <p>{t('log.archived', { name: category.name })}</p>
-                      <IonButton fill="clear" routerLink={`/categories/${category.id}`}>
-                        {t('log.openCategory')}
-                      </IonButton>
-                    </section>
+              <Crystal />
+              <Sparkles spots={sparkles} />
+            </>
+          )}
+          <main className={`page-shell log-shell ${entrance}`}>
+            {firstRun ? (
+              <FirstRun
+                onCreated={() => {
+                  load(false);
+                }}
+              />
+            ) : (
+              <>
+                <div className="log-heading">
+                  <h1 className="page-title">{t('tabs.log')}</h1>
+                  {day && (
+                    <p className="page-subtitle">
+                      {relative ? `${relative} · ${dateText}` : dateText}
+                    </p>
                   )}
-                  <h2 className="log-prompt">{category.prompt || category.name}</h2>
-                  <IonRadioGroup
-                    className="status-options"
-                    value={draft.statusId}
-                    onIonChange={(event) => {
-                      const statusId = event.detail.value as string;
-                      setDraft((current) => ({ ...current, statusId }));
-                      setError(undefined);
-                    }}
-                  >
-                    {options.map((status) => (
-                      <IonRadio
-                        key={status.id}
-                        value={status.id}
-                        className="status-option"
-                        justify="start"
-                        labelPlacement="end"
-                        disabled={readOnly}
-                        style={{ '--swatch': scoreColor(status.score) } as CSSProperties}
-                      >
-                        <span className="status-option-name">{status.name}</span>
-                        <span className="status-option-word">
-                          {t(`score.${scoreWord(status.score)}`)}
-                          {status.retired && ` · ${t('log.retiredStatus')}`}
-                        </span>
-                      </IonRadio>
-                    ))}
-                  </IonRadioGroup>
-                  <IonTextarea
-                    className="form-field"
-                    label={t('log.note', { name: category.name })}
-                    labelPlacement="stacked"
-                    fill="outline"
-                    placeholder={t('log.notePlaceholder')}
-                    value={draft.note}
-                    maxlength={noteLimit}
-                    counter
-                    autoGrow
-                    readonly={readOnly}
-                    disabled={busy}
-                    onIonInput={(event) => {
-                      const note = event.detail.value ?? '';
-                      setDraft((current) => ({ ...current, note }));
-                    }}
-                  />
-                  {showDayNote && (
+                </div>
+                {journal === undefined && loadError === undefined && (
+                  <IonSpinner className="page-spinner" />
+                )}
+                {loadError && (
+                  <div className="form-error" role="alert">
+                    <p>{t('log.loadFailed')}</p>
+                    <IonButton
+                      fill="clear"
+                      onClick={() => {
+                        load(true);
+                      }}
+                    >
+                      {t('actions.retry')}
+                    </IonButton>
+                  </div>
+                )}
+                {journal && journal.categories.length > 0 && !category && !loadError && (
+                  <section className="form-notice">
+                    <p>{t('log.noActive')}</p>
+                    <IonButton fill="clear" routerLink="/categories">
+                      {t('log.toCategories')}
+                    </IonButton>
+                  </section>
+                )}
+                {category && day && (
+                  <div className="log-form">
+                    {readOnly && (
+                      <section className="form-notice">
+                        <p>{t('log.archived', { name: category.name })}</p>
+                        <IonButton fill="clear" routerLink={`/categories/${category.id}`}>
+                          {t('log.openCategory')}
+                        </IonButton>
+                      </section>
+                    )}
+                    <h2 className="log-prompt">{category.prompt || category.name}</h2>
+                    <IonRadioGroup
+                      className="status-options"
+                      value={draft.statusId}
+                      onIonChange={(event) => {
+                        const statusId = event.detail.value as string;
+                        setDraft((current) => ({ ...current, statusId }));
+                        setPicked({ statusId });
+                        setError(undefined);
+                      }}
+                    >
+                      {options.map((status) => (
+                        <IonRadio
+                          key={status.id}
+                          value={status.id}
+                          className="status-option"
+                          // Not a class, which would drop Ionic's own, and never undefined, which it ignores.
+                          data-picked={String(status.id === picked?.statusId)}
+                          justify="start"
+                          labelPlacement="end"
+                          disabled={readOnly}
+                          style={{ '--swatch': scoreColor(status.score) } as CSSProperties}
+                        >
+                          <span className="status-option-name">{status.name}</span>
+                          <span className="status-option-word">
+                            {t(`score.${scoreWord(status.score)}`)}
+                            {status.retired && ` · ${t('log.retiredStatus')}`}
+                          </span>
+                        </IonRadio>
+                      ))}
+                    </IonRadioGroup>
                     <IonTextarea
-                      ref={dayNoteField}
                       className="form-field"
-                      label={t('log.dayNote')}
+                      label={t('log.note', { name: category.name })}
                       labelPlacement="stacked"
-                      fill="outline"
-                      value={draft.dayNote}
+                      placeholder={t('log.notePlaceholder')}
+                      value={draft.note}
                       maxlength={noteLimit}
                       counter
                       autoGrow
+                      readonly={readOnly}
                       disabled={busy}
                       onIonInput={(event) => {
-                        const dayNote = event.detail.value ?? '';
-                        setDraft((current) => ({ ...current, dayNote }));
+                        const note = event.detail.value ?? '';
+                        setDraft((current) => ({ ...current, note }));
                       }}
                     />
-                  )}
-                  {log && !readOnly && (
-                    <IonButton
-                      className="remove-log"
-                      fill="clear"
-                      color="danger"
-                      expand="block"
-                      disabled={busy}
-                      onClick={confirmRemove}
-                    >
-                      {t('log.remove')}
+                    {showDayNote && (
+                      <IonTextarea
+                        ref={dayNoteField}
+                        className="form-field"
+                        label={t('log.dayNote')}
+                        labelPlacement="stacked"
+                        value={draft.dayNote}
+                        maxlength={noteLimit}
+                        counter
+                        autoGrow
+                        disabled={busy}
+                        onIonInput={(event) => {
+                          const dayNote = event.detail.value ?? '';
+                          setDraft((current) => ({ ...current, dayNote }));
+                        }}
+                      />
+                    )}
+                    {log && !readOnly && (
+                      <IonButton
+                        className="remove-log"
+                        fill="clear"
+                        color="danger"
+                        expand="block"
+                        disabled={busy}
+                        onClick={confirmRemove}
+                      >
+                        {t('log.remove')}
+                      </IonButton>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </main>
+          {docked && (
+            <div ref={dock} className="dock-footer">
+              <div className="dock">
+                <IonSegment
+                  className="pill-segment"
+                  aria-label={t('tabs.categories')}
+                  value={segment}
+                  scrollable={segmentCategories.length > 3}
+                  onIonChange={(event) => {
+                    const categoryId = String(event.detail.value);
+                    setSegment(categoryId);
+                    select(categoryId);
+                  }}
+                >
+                  {segmentCategories.map((candidate) => (
+                    <IonSegmentButton key={candidate.id} value={candidate.id}>
+                      <IonLabel>{candidate.name}</IonLabel>
+                    </IonSegmentButton>
+                  ))}
+                </IonSegment>
+                {error && (
+                  <p className="form-error" role="alert">
+                    {t(error)}
+                  </p>
+                )}
+                <div className="log-actions">
+                  {showDayNote ? (
+                    <span />
+                  ) : (
+                    <IonButton fill="clear" className="w-link add-day-note" onClick={revealDayNote}>
+                      {t('log.addDayNote')}
                     </IonButton>
                   )}
+                  <IonButton
+                    className="save-log"
+                    disabled={busy || (!dirty && !needsStatus)}
+                    onClick={() => void save()}
+                  >
+                    {t('actions.save')}
+                  </IonButton>
                 </div>
-              )}
-            </>
-          )}
-        </main>
-      </IonContent>
-      {docked && (
-        <IonFooter className="dock-footer">
-          <div className="dock">
-            <IonSegment
-              className="pill-segment"
-              aria-label={t('tabs.categories')}
-              value={segment}
-              scrollable={segmentCategories.length > 3}
-              onIonChange={(event) => {
-                const categoryId = String(event.detail.value);
-                setSegment(categoryId);
-                select(categoryId);
-              }}
-            >
-              {segmentCategories.map((candidate) => (
-                <IonSegmentButton key={candidate.id} value={candidate.id}>
-                  <IonLabel>{candidate.name}</IonLabel>
-                </IonSegmentButton>
-              ))}
-            </IonSegment>
-            {error && (
-              <p className="form-error" role="alert">
-                {t(error)}
-              </p>
-            )}
-            <div className="log-actions">
-              {showDayNote ? (
-                <span />
-              ) : (
-                <IonButton fill="clear" className="add-day-note" onClick={revealDayNote}>
-                  {t('log.addDayNote')}
-                </IonButton>
-              )}
-              <IonButton
-                className="save-log"
-                disabled={busy || (!dirty && !needsStatus)}
-                onClick={() => void save()}
-              >
-                {t('actions.save')}
-              </IonButton>
+              </div>
             </div>
-          </div>
-        </IonFooter>
-      )}
+          )}
+        </div>
+      </IonContent>
+      {bloom && <TulipToast key={bloom.key} message={bloom.message} onDone={endBloom} />}
     </IonPage>
   );
 }
