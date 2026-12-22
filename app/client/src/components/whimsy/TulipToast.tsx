@@ -13,7 +13,7 @@ const sparkles = [
 ];
 
 // The tulip that grows and opens, with its sparkles.
-export function BloomingTulip() {
+export function BloomingTulip({ middle = '#E899A8' }: { middle?: string }) {
   return (
     <span className="tulip-toast-flower">
       <svg width="52" height="65" viewBox="14 8 72 90">
@@ -31,7 +31,7 @@ export function BloomingTulip() {
             fill="#A9D0B2"
           />
           <g className="w-petal-middle">
-            <path d="M50 17C61 29 63 50 50 69C37 50 39 29 50 17Z" fill="#E899A8" />
+            <path d="M50 17C61 29 63 50 50 69C37 50 39 29 50 17Z" style={{ fill: middle }} />
             <path
               d="M45 30C43 38 44 46 46 52"
               fill="none"

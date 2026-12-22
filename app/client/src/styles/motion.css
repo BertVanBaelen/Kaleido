@@ -379,7 +379,10 @@
 .w-petal-middle {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: 3400ms ease-in-out both;
+  /* Longhands: the build turns a shorthand without a name into `animation: none`. */
+  animation-duration: 3400ms;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
 }
 
 .w-tulip-grow {
@@ -519,8 +522,8 @@ button.month-day:active {
   transform: scale(0.84);
 }
 
-/* A day was logged: the tulip opens over the whole screen, folds into a pearl, and the pearl flies to
-   its day. TulipBloom.tsx has the durations. */
+/* A day was logged: the tulip opens over the whole screen and closes again, its middle petal draws
+   together into a pearl, and the pearl flies to its day. TulipBloom.tsx has the durations. */
 .tulip-bloom {
   position: fixed;
   z-index: 30000;
@@ -546,6 +549,28 @@ button.month-day:active {
 /* Four times the flower of the message card. */
 .tulip-bloom-flower {
   zoom: 4;
+  /* The middle of the middle petal: the tulip draws together there. */
+  transform-origin: 50% 40%;
+}
+
+.tulip-bloom .w-tulip-grow,
+.tulip-bloom .w-petal-left,
+.tulip-bloom .w-petal-right,
+.tulip-bloom .w-petal-middle,
+.tulip-bloom .w-tulip-sparkle {
+  animation-duration: 2800ms;
+}
+
+.tulip-bloom .w-petal-left {
+  animation-name: w-left-open-close;
+}
+
+.tulip-bloom .w-petal-right {
+  animation-name: w-right-open-close;
+}
+
+.tulip-bloom .w-petal-middle {
+  animation-name: w-middle-open-close;
 }
 
 .tulip-bloom-flower .tulip-toast-flower {
@@ -565,9 +590,11 @@ button.month-day:active {
   transition: opacity 300ms ease;
 }
 
+/* Where the middle petal is. */
 .tulip-bloom-pearl {
-  width: 96px;
-  height: 96px;
+  width: 72px;
+  height: 72px;
+  translate: 0 -26px;
   opacity: 0;
 }
 
@@ -608,14 +635,72 @@ button.month-day:active {
 @keyframes w-fold {
   to {
     opacity: 0;
-    transform: scale(0.15);
+    transform: scale(0.2);
   }
 }
 
+/* It starts in the shape of the middle petal. */
 @keyframes w-pearl {
   from {
     opacity: 0;
-    transform: scale(0.15);
+    transform: scale(0.9, 2.05);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes w-left-open-close {
+  0%,
+  22% {
+    transform: rotate(26deg);
+  }
+  42% {
+    transform: rotate(-8deg);
+  }
+  52%,
+  72% {
+    transform: rotate(0);
+  }
+  96%,
+  100% {
+    transform: rotate(26deg);
+  }
+}
+
+@keyframes w-right-open-close {
+  0%,
+  22% {
+    transform: rotate(-26deg);
+  }
+  42% {
+    transform: rotate(8deg);
+  }
+  52%,
+  72% {
+    transform: rotate(0);
+  }
+  96%,
+  100% {
+    transform: rotate(-26deg);
+  }
+}
+
+@keyframes w-middle-open-close {
+  0%,
+  22% {
+    transform: scale(0.93, 0.97);
+  }
+  44% {
+    transform: scale(1.04, 1.03);
+  }
+  54%,
+  72% {
+    transform: scale(1);
+  }
+  96%,
+  100% {
+    transform: scale(0.93, 0.97);
   }
 }
 

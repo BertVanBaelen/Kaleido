@@ -2,8 +2,9 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { BloomingTulip } from './TulipToast';
 
-// The tulip has this long to open, then folds into a pearl. motion.css has the same durations.
-const openMs = 2100;
+// The tulip has this long to open and close, then draws together into a pearl. motion.css has the
+// same durations.
+const openMs = 2800;
 const foldMs = 450;
 const flightMs = 750;
 // A day that never arrives must not keep the screen covered.
@@ -19,7 +20,8 @@ interface Props {
   onDone: () => void;
 }
 
-// Over the whole screen: a tulip opens, becomes a pearl, and the pearl goes to its day. A tap skips.
+// Over the whole screen: a tulip opens with its middle petal in the status colour, closes, draws
+// together into a pearl of that petal, and the pearl goes to its day. A tap skips.
 export default function TulipBloom({ message, color, ready, target, onDone }: Props) {
   const [announced, setAnnounced] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -90,7 +92,7 @@ export default function TulipBloom({ message, color, ready, target, onDone }: Pr
     >
       <div className="tulip-bloom-back" />
       <div className="tulip-bloom-flower" aria-hidden="true">
-        <BloomingTulip />
+        <BloomingTulip middle={color} />
       </div>
       <p className="tulip-bloom-message" aria-hidden="true">
         {message}
