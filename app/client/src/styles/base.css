@@ -103,7 +103,7 @@ ion-list.order-list {
 .status-swatch,
 .score-dot,
 .summary-legend li::before,
-button.month-day.is-logged,
+.month-bead,
 ion-radio.status-option::part(container) {
   border-radius: 50%;
   background: var(--w-gloss), var(--swatch);

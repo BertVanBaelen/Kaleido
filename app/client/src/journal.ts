@@ -180,6 +180,12 @@ export function monthLabel(month: string, language: string): string {
   }).format(utcDate(`${month}-01`));
 }
 
+export function monthName(month: string, language: string): string {
+  return new Intl.DateTimeFormat(language, { month: 'long', timeZone: 'UTC' }).format(
+    utcDate(`${month}-01`),
+  );
+}
+
 // Short weekday names, Monday first, matching monthGrid's columns.
 export function weekdayNames(language: string): string[] {
   const format = new Intl.DateTimeFormat(language, { weekday: 'short', timeZone: 'UTC' });

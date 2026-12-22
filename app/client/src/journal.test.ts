@@ -12,6 +12,7 @@ import {
   logEntry,
   monthGrid,
   monthLabel,
+  monthName,
   monthSelection,
   monthSummary,
   moveItem,
@@ -300,6 +301,13 @@ describe('monthLabel', () => {
   it('names the month and year in the language', () => {
     expect(monthLabel('2026-12', 'nl')).toBe('december 2026');
     expect(monthLabel('2026-12', 'en')).toBe('December 2026');
+  });
+});
+
+describe('monthName', () => {
+  it('names the month without its year', () => {
+    expect(monthName('2026-12', 'nl')).toBe('december');
+    expect(monthName('2026-03', 'en')).toBe('March');
   });
 });
 

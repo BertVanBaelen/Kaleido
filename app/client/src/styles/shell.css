@@ -193,22 +193,60 @@
   font-weight: 700;
 }
 
-/* The card fixed above the tab bar on Calendar and Log. */
+/* The card fixed above the tab bar on Calendar and Log. Inside a .dock-page, the last thing in the
+   content, it sticks to the bottom; on a page too short for that it scrolls with the rest. The page
+   is measured in rem, so large text counts as a short page too. */
+.app-page {
+  container: page / size;
+}
+
+.dock-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.dock-page > main {
+  flex: 1 0 auto;
+}
+
+.dock-page > .dock-footer,
 ion-footer.dock-footer {
   box-sizing: border-box;
-  padding: 0.25rem 0.75rem 1.25rem;
+  padding: 4px 12px 20px;
   background: linear-gradient(transparent, var(--w-page) 1rem);
   box-shadow: none;
+}
+
+.dock-page > .dock-footer {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+}
+
+@container page (height < 34rem) {
+  .dock-page > .dock-footer {
+    position: static;
+    background: none;
+  }
 }
 
 .dock {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.5rem;
   box-sizing: border-box;
   width: min(100%, 36rem);
   margin-inline: auto;
-  padding: 0.5rem;
+  overflow: hidden;
+}
+
+.dock > .pill-segment {
+  width: auto;
+  margin: 10px;
+}
+
+.dock > :not(.pill-segment) {
+  border-top: 1px solid var(--w-line);
 }
 
 .dock .form-error {

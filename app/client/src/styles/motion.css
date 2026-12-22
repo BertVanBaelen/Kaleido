@@ -119,6 +119,220 @@
   animation: w-bob 8s ease-in-out infinite;
 }
 
+/* Season weather, falling behind the content and out from under the header. The names are in the
+   order of season.ts's durations and delays. */
+.season-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 32px);
+  mask-image: linear-gradient(transparent, #000 32px);
+}
+
+.w-snow,
+.w-blos,
+.w-leaf {
+  position: absolute;
+  top: 0;
+  animation-iteration-count: infinite;
+}
+
+.w-snow {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #ffffff 38%,
+    rgba(140, 176, 210, 0.95) 62%,
+    rgba(140, 176, 210, 0) 74%
+  );
+  animation-name: w-fall, w-sway-x;
+  animation-timing-function: linear, ease-in-out;
+}
+
+.w-blos {
+  border-radius: 100% 8%;
+  box-shadow: inset 0 0 0 1px rgba(154, 79, 104, 0.2);
+  animation-name: w-fall, w-sway-x, w-spin-z;
+  animation-timing-function: linear, ease-in-out, linear;
+}
+
+.w-leaf {
+  border-radius: 0 100%;
+  animation-name: w-fall, w-sway-x, w-tilt;
+  animation-timing-function: linear, ease-in-out, ease-in-out;
+  animation-direction: normal, normal, alternate;
+}
+
+.w-fly {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f7c948;
+  box-shadow:
+    0 0 8px 3px rgba(247, 201, 72, 0.85),
+    0 0 22px 8px rgba(247, 201, 72, 0.4);
+  pointer-events: none;
+  animation-name: w-flyfloat, w-flick;
+  animation-timing-function: ease-in-out, linear;
+  animation-iteration-count: infinite;
+  animation-direction: alternate, normal;
+}
+
+@keyframes w-fall {
+  0% {
+    opacity: 0;
+    translate: 0 -24px;
+  }
+  7%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 720px;
+  }
+}
+
+@keyframes w-sway-x {
+  0%,
+  100% {
+    transform: translateX(-16px);
+  }
+  50% {
+    transform: translateX(16px);
+  }
+}
+
+@keyframes w-tilt {
+  from {
+    rotate: -50deg;
+  }
+  to {
+    rotate: 50deg;
+  }
+}
+
+@keyframes w-spin-z {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes w-flyfloat {
+  0% {
+    transform: none;
+  }
+  33% {
+    transform: translate(18px, -22px);
+  }
+  66% {
+    transform: translate(-14px, -38px);
+  }
+  100% {
+    transform: translate(10px, -14px);
+  }
+}
+
+@keyframes w-flick {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  10% {
+    opacity: 1;
+  }
+  19% {
+    opacity: 0.35;
+  }
+  32% {
+    opacity: 0.95;
+  }
+  47% {
+    opacity: 0.2;
+  }
+  66% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.4;
+  }
+}
+
+/* Calendar month: beads open from the middle, then a streak of light crosses them. Calendar.tsx
+   removes the class after 2900ms, longer than the last glint (550 + 11 * 80 + 1300). */
+.is-blooming .month-bead {
+  animation: w-bloom 700ms var(--w-spring) calc(60ms + var(--bloom)) backwards;
+}
+
+.is-blooming .month-bead::after {
+  animation: w-glint 1300ms ease-in-out calc(550ms + var(--glint)) backwards;
+}
+
+@keyframes w-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-24deg);
+  }
+}
+
+@keyframes w-glint {
+  to {
+    transform: translateX(130%);
+  }
+}
+
+/* Kaleidoscope turn: away from the arrow, then in from its side. Calendar.tsx has the durations. */
+.to-previous {
+  --turn: -1;
+}
+
+.to-next {
+  --turn: 1;
+}
+
+.is-turning-out {
+  animation: w-turn-out 180ms ease-in forwards;
+}
+
+.is-turning-in {
+  animation: w-turn-in 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes w-turn-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--turn) * -24px)) rotate(calc(var(--turn) * -70deg)) scale(0.45);
+  }
+}
+
+@keyframes w-turn-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--turn) * 24px)) rotate(calc(var(--turn) * 70deg)) scale(0.45);
+  }
+}
+
+/* Today's ring sends out a slow pulse. */
+[aria-current='date'] .month-circle::after {
+  animation: w-ring 3.6s ease-in-out infinite;
+}
+
+@keyframes w-ring {
+  0% {
+    box-shadow:
+      inset 0 0 0 2.5px var(--w-primary),
+      0 0 0 0 rgba(154, 79, 104, 0.35);
+  }
+  60%,
+  100% {
+    box-shadow:
+      inset 0 0 0 2.5px var(--w-primary),
+      0 0 0 8px rgba(154, 79, 104, 0);
+  }
+}
+
 /* Jelly press. */
 ion-button,
 ion-tab-button,
@@ -145,6 +359,10 @@ button.month-day:active {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  .season-sky {
+    display: none;
   }
 
   /* Its handle is in a shadow root, out of reach of the rule above. */
