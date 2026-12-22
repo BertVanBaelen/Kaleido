@@ -9,10 +9,6 @@ import {
   IonList,
   IonListHeader,
   IonPage,
-  IonRadio,
-  IonRadioGroup,
-  IonSegment,
-  IonSegmentButton,
   IonSelect,
   IonSelectOption,
   IonTitle,
@@ -28,8 +24,6 @@ import { emailInitials } from '../identity';
 import { cachedPreferences, savePreferences, type Preferences } from '../preferences';
 import { signOutDisposition } from '../signOut';
 
-const themes: Preferences['theme'][] = ['system', 'light', 'dark'];
-const palettes: Preferences['palette'][] = ['lavender', 'forest', 'sunset', 'rose'];
 const languages: Preferences['language'][] = ['nl', 'en'];
 
 export default function Settings() {
@@ -120,49 +114,6 @@ export default function Settings() {
               <p>{ownerEmail}</p>
             </div>
           </section>
-          <IonList className="settings-card">
-            <IonListHeader>
-              <IonLabel>{t('settings.appearance')}</IonLabel>
-            </IonListHeader>
-            <IonItem>
-              <IonSegment
-                aria-label={t('settings.theme')}
-                value={preferences.theme}
-                onIonChange={(event) => {
-                  update({ theme: event.detail.value as Preferences['theme'] });
-                }}
-              >
-                {themes.map((theme) => (
-                  <IonSegmentButton key={theme} value={theme}>
-                    <IonLabel>{t(`theme.${theme}`)}</IonLabel>
-                  </IonSegmentButton>
-                ))}
-              </IonSegment>
-            </IonItem>
-          </IonList>
-          <IonList className="settings-card">
-            <IonListHeader>
-              <IonLabel>{t('settings.palette')}</IonLabel>
-            </IonListHeader>
-            <IonRadioGroup
-              value={preferences.palette}
-              onIonChange={(event) => {
-                update({ palette: event.detail.value as Preferences['palette'] });
-              }}
-            >
-              {palettes.map((palette) => (
-                <IonItem key={palette}>
-                  <span
-                    slot="start"
-                    className="palette-swatch"
-                    data-palette={palette}
-                    aria-hidden="true"
-                  />
-                  <IonRadio value={palette}>{t(`palette.${palette}`)}</IonRadio>
-                </IonItem>
-              ))}
-            </IonRadioGroup>
-          </IonList>
           <IonList className="settings-card">
             <IonItem>
               <IonSelect

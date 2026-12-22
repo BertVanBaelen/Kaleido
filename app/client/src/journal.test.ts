@@ -87,12 +87,12 @@ describe('scoreWord', () => {
 });
 
 describe('scoreColor', () => {
-  it('mixes green into amber up to 50 and red into amber above', () => {
-    expect(scoreColor(0)).toBe('color-mix(in oklch, var(--score-good) 100%, var(--score-ok))');
-    expect(scoreColor(25)).toBe('color-mix(in oklch, var(--score-good) 50%, var(--score-ok))');
-    expect(scoreColor(50)).toBe('color-mix(in oklch, var(--score-good) 0%, var(--score-ok))');
-    expect(scoreColor(75)).toBe('color-mix(in oklch, var(--score-bad) 50%, var(--score-ok))');
-    expect(scoreColor(100)).toBe('color-mix(in oklch, var(--score-bad) 100%, var(--score-ok))');
+  it('mixes the two nearest of the five scale stops in sRGB', () => {
+    expect(scoreColor(0)).toBe('color-mix(in srgb, var(--score-2) 0%, var(--score-1))');
+    expect(scoreColor(25)).toBe('color-mix(in srgb, var(--score-3) 0%, var(--score-2))');
+    expect(scoreColor(40)).toBe('color-mix(in srgb, var(--score-3) 60%, var(--score-2))');
+    expect(scoreColor(99)).toBe('color-mix(in srgb, var(--score-5) 96%, var(--score-4))');
+    expect(scoreColor(100)).toBe('color-mix(in srgb, var(--score-5) 100%, var(--score-4))');
   });
 });
 

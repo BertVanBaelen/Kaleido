@@ -5,24 +5,36 @@ vi.mock('./i18n', () => ({
   phoneLanguage: () => 'en',
 }));
 
-const storageMock = { setItem: vi.fn() };
+const storageMock = { getItem: vi.fn(), setItem: vi.fn() };
+let cachedPreferences: typeof import('./preferences').cachedPreferences;
 let savePreferences: typeof import('./preferences').savePreferences;
 
 beforeEach(async () => {
   vi.resetModules();
-  vi.stubGlobal('window', {
-    matchMedia: () => ({ matches: false, addEventListener: vi.fn() }),
-  });
-  vi.stubGlobal('document', {
-    documentElement: { dataset: {}, lang: '', classList: { toggle: vi.fn() } },
-  });
+  vi.stubGlobal('document', { documentElement: { lang: '' } });
   vi.stubGlobal('localStorage', storageMock);
-  ({ savePreferences } = await import('./preferences'));
+  ({ cachedPreferences, savePreferences } = await import('./preferences'));
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+});
+
+describe('cachedPreferences', () => {
+  it('ignores the theme and palette an older version stored', () => {
+    storageMock.getItem.mockReturnValue(
+      JSON.stringify({ language: 'nl', theme: 'dark', palette: 'forest' }),
+    );
+    expect(cachedPreferences()).toEqual({ language: 'nl' });
+  });
+
+  it('follows the phone when nothing usable is stored', () => {
+    for (const stored of [null, '{}', 'null', 'not json']) {
+      storageMock.getItem.mockReturnValue(stored);
+      expect(cachedPreferences()).toEqual({ language: 'en' });
+    }
+  });
 });
 
 describe('savePreferences', () => {
@@ -37,8 +49,8 @@ describe('savePreferences', () => {
       .mockResolvedValueOnce(new Response(null, { status: 204 }));
     vi.stubGlobal('fetch', fetchMock);
 
-    const first = savePreferences({ language: 'en', theme: 'light', palette: 'forest' });
-    const second = savePreferences({ language: 'en', theme: 'dark', palette: 'rose' });
+    const first = savePreferences({ language: 'en' });
+    const second = savePreferences({ language: 'nl' });
     await Promise.resolve();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -49,7 +61,7 @@ describe('savePreferences', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(storageMock.setItem.mock.calls.at(-1)).toEqual([
       'kaleido.preferences',
-      JSON.stringify({ language: 'en', theme: 'dark', palette: 'rose' }),
+      JSON.stringify({ language: 'nl' }),
     ]);
   });
 });

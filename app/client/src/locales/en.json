@@ -16,24 +16,10 @@
     "title": "Settings",
     "open": "Open settings",
     "profile": "Your Kaleido account",
-    "appearance": "Appearance",
-    "theme": "Theme",
-    "palette": "Colours",
     "language": "Language",
     "account": "Account",
     "saveFailed": "Your settings could not be saved. Check your connection and try again.",
     "signOutFailed": "Signing out failed. Check your connection and try again."
-  },
-  "theme": {
-    "system": "System",
-    "light": "Light",
-    "dark": "Dark"
-  },
-  "palette": {
-    "lavender": "Lavender",
-    "forest": "Forest",
-    "sunset": "Sunset",
-    "rose": "Rose"
   },
   "language": {
     "nl": "Nederlands",
@@ -135,6 +121,7 @@
     "removeAction": "Remove",
     "removed": "Log removed.",
     "saved": "Saved.",
+    "loggedToast": "{{category}} logged",
     "pickStatus": "Pick a status to save this note.",
     "unsaved": "Save your changes to {{name}}?",
     "discard": "Don't save",
@@ -149,6 +136,10 @@
     "logged_one": "{{count}} day logged",
     "logged_other": "{{count}} days logged",
     "notLogged": "Not logged",
+    "summaryTitle": "{{category}} in {{month}}",
+    "streak_one": "{{count}} day in a row",
+    "streak_other": "{{count}} days in a row",
+    "hasNote": "has a note",
     "dayNote": "Day note",
     "edit": "Edit",
     "log": "Log",

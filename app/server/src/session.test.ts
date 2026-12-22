@@ -96,8 +96,6 @@ describe('sessions', () => {
     expect(response.json()).toEqual({
       email: owner,
       language: null,
-      theme: 'system',
-      palette: 'lavender',
       timeZone: null,
     });
     expect((await getSession('unknown')).statusCode).toBe(401);
@@ -171,7 +169,7 @@ describe('sessions', () => {
   it('saves preferences', async () => {
     const { signIn, putPreferences, getSession } = start();
     const token = await signIn();
-    const preferences = { language: 'nl', theme: 'dark', palette: 'forest' };
+    const preferences = { language: 'nl' };
     expect((await putPreferences(token, preferences)).statusCode).toBe(204);
     expect((await getSession(token)).json()).toEqual({
       email: owner,
@@ -181,15 +179,27 @@ describe('sessions', () => {
     expect((await putPreferences('unknown', preferences)).statusCode).toBe(401);
   });
 
-  it('rejects an unknown palette', async () => {
+  it('ignores the theme and palette an older client sends', async () => {
     const { signIn, putPreferences, getSession } = start();
     const token = await signIn();
     const response = await putPreferences(token, {
       language: 'en',
-      theme: 'light',
+      theme: 'dark',
       palette: 'neon',
     });
-    expect(response.statusCode).toBe(400);
-    expect((await getSession(token)).json()).toMatchObject({ palette: 'lavender' });
+    expect(response.statusCode).toBe(204);
+    expect((await getSession(token)).json()).toEqual({
+      email: owner,
+      language: 'en',
+      timeZone: null,
+    });
+  });
+
+  it('rejects an unknown language', async () => {
+    const { signIn, putPreferences, getSession } = start();
+    const token = await signIn();
+    expect((await putPreferences(token, { language: 'fr' })).statusCode).toBe(400);
+    expect((await putPreferences(token, {})).statusCode).toBe(400);
+    expect((await getSession(token)).json()).toMatchObject({ language: null });
   });
 });

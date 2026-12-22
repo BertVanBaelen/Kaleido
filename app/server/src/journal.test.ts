@@ -26,6 +26,7 @@ interface Journal {
     id: string;
     name: string;
     defaultDate: string;
+    streak: number;
     archived: boolean;
     statuses: { name: string; score: number; retired: boolean }[];
   }[];
@@ -121,6 +122,52 @@ describe('journal', () => {
     });
     const invalid = await request('PUT', '/api/time-zone', { timeZone: 'Mars/Olympus' });
     expect(invalid.json()).toEqual({ error: 'time_zone' });
+  });
+
+  it('returns a streak per category, counted from its default date', async () => {
+    const { request, db, otherUser } = signedInApp(now);
+    const create = async (as: typeof request, overrides: object = {}) => {
+      const id = randomUUID();
+      const good = status('Good', 0);
+      await as('PUT', `/api/categories/${id}`, category({ statuses: [good], ...overrides }));
+      const log = (date: string) =>
+        as('PUT', `/api/days/${date}`, {
+          log: { id: randomUUID(), categoryId: id, statusId: good.id, note: null },
+        });
+      return { id, good, log };
+    };
+    const streaks = async (as: typeof request) =>
+      (await as('GET', '/api/journal')).json<Journal>().categories.map((c) => c.streak);
+
+    // Today is 2026-12-13: a 'yesterday' category defaults to the 12th, a 'today' one to the 13th.
+    const lastNight = await create(request);
+    await lastNight.log('2026-12-11');
+    const today = await create(request, { name: 'Food', attribution: 'today' });
+    await today.log('2026-12-11');
+    const archived = await create(request, { name: 'Old', attribution: 'today' });
+    await archived.log('2026-12-13');
+    await archived.log('2026-12-12');
+    await request(
+      'PUT',
+      `/api/categories/${archived.id}`,
+      category({ name: 'Old', attribution: 'today', archived: true, statuses: [archived.good] }),
+    );
+    await create(request, { name: 'Empty' });
+    expect(await streaks(request)).toEqual([1, 0, 2, 0]);
+
+    // Another user's rows never count, even for the same category id.
+    const other = otherUser();
+    const theirs = await create(other);
+    await theirs.log('2026-12-12');
+    const { user_id: otherId } = db
+      .prepare('SELECT user_id FROM category WHERE id = ?')
+      .get(theirs.id) as { user_id: number };
+    db.prepare(
+      `INSERT INTO log (id, user_id, category_id, date, status_id, status_name, score, created_at, updated_at)
+       VALUES (?, ?, ?, '2026-12-12', ?, 'Good', 0, 0, 0)`,
+    ).run(randomUUID(), otherId, lastNight.id, lastNight.good.id);
+    expect(await streaks(request)).toEqual([1, 0, 2, 0]);
+    expect(await streaks(other)).toEqual([1]);
   });
 
   it('keeps categories private to their user', async () => {

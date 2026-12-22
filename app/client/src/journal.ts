@@ -18,9 +18,10 @@ export interface Category {
   statuses: Status[];
 }
 
-// As stored: the server adds the date a new log defaults to.
+// As stored: the server adds the date a new log defaults to and the logging streak up to it.
 export interface JournalCategory extends Category {
   defaultDate: string;
+  streak: number;
 }
 
 export interface Journal {
@@ -96,12 +97,11 @@ export function scoreWord(score: number): ScoreWord {
   return 'veryBad';
 }
 
-// 0 is green, 50 amber and 100 red; the label is always shown next to the colour.
+// Mixes the two nearest scale stops (--score-1 is 0, --score-5 is 100, one every 25).
 export function scoreColor(score: number): string {
-  if (score <= 50) {
-    return `color-mix(in oklch, var(--score-good) ${String((50 - score) * 2)}%, var(--score-ok))`;
-  }
-  return `color-mix(in oklch, var(--score-bad) ${String((score - 50) * 2)}%, var(--score-ok))`;
+  const step = Math.min(Math.floor(score / 25), 3);
+  const share = String((score - step * 25) * 4);
+  return `color-mix(in srgb, var(--score-${String(step + 2)}) ${share}%, var(--score-${String(step + 1)}))`;
 }
 
 // The server's order: by score, then creation (new statuses come last in the array).

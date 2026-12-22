@@ -13,6 +13,17 @@ export function defaultDate(attribution: Attribution, today: string): string {
   return attribution === 'yesterday' ? addDays(today, -1) : today;
 }
 
+// Consecutive logged days ending at `from`; an unlogged `from` is still open, so it breaks nothing.
+export function streakLength(logged: ReadonlySet<string>, from: string): number {
+  let date = logged.has(from) ? from : addDays(from, -1);
+  let length = 0;
+  while (logged.has(date)) {
+    length++;
+    date = addDays(date, -1);
+  }
+  return length;
+}
+
 export function isTimeZone(timeZone: string): boolean {
   try {
     new Intl.DateTimeFormat('en', { timeZone });

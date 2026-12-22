@@ -16,24 +16,10 @@
     "title": "Instellingen",
     "open": "Instellingen openen",
     "profile": "Jouw Kaleido-account",
-    "appearance": "Weergave",
-    "theme": "Thema",
-    "palette": "Kleuren",
     "language": "Taal",
     "account": "Account",
     "saveFailed": "Je instellingen konden niet worden bewaard. Controleer je verbinding en probeer opnieuw.",
     "signOutFailed": "Afmelden is mislukt. Controleer je verbinding en probeer opnieuw."
-  },
-  "theme": {
-    "system": "Systeem",
-    "light": "Licht",
-    "dark": "Donker"
-  },
-  "palette": {
-    "lavender": "Lavendel",
-    "forest": "Bos",
-    "sunset": "Zonsondergang",
-    "rose": "Roze"
   },
   "language": {
     "nl": "Nederlands",
@@ -135,6 +121,7 @@
     "removeAction": "Verwijderen",
     "removed": "Log verwijderd.",
     "saved": "Opgeslagen.",
+    "loggedToast": "{{category}} gelogd",
     "pickStatus": "Kies een status om deze notitie te bewaren.",
     "unsaved": "Je wijzigingen aan {{name}} bewaren?",
     "discard": "Niet bewaren",
@@ -149,6 +136,10 @@
     "logged_one": "{{count}} dag gelogd",
     "logged_other": "{{count}} dagen gelogd",
     "notLogged": "Niet gelogd",
+    "summaryTitle": "{{category}} in {{month}}",
+    "streak_one": "{{count}} dag op rij",
+    "streak_other": "{{count}} dagen op rij",
+    "hasNote": "met notitie",
     "dayNote": "Notitie voor de dag",
     "edit": "Aanpassen",
     "log": "Loggen",
