@@ -3,17 +3,28 @@ import '@ionic/react/css/normalize.css';
 import '@ionic/react/css/structure.css';
 import '@ionic/react/css/typography.css';
 import '@ionic/react/css/padding.css';
-import '@ionic/react/css/palettes/dark.class.css';
-import './theme.css';
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/shell.css';
+import './styles/auth.css';
+import './styles/calendar.css';
+import './styles/log.css';
+import './styles/categories.css';
+import './styles/settings.css';
+import './styles/motion.css';
 import { setupIonicReact } from '@ionic/react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { applyPreferences, cachedPreferences } from './preferences';
 
-// Apply the cached theme and language before the first render to avoid a flash.
+// Apply the cached language before the first render to avoid a flash.
 applyPreferences(cachedPreferences());
-setupIonicReact();
+setupIonicReact({
+  rippleEffect: false,
+  // Ionic animates pages and overlays from script, out of reach of the reduced-motion styles.
+  animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+});
 
 const root = document.getElementById('root');
 if (root) {

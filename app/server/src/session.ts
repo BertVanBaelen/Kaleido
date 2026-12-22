@@ -73,9 +73,7 @@ export function sessionRoutes(
 
   app.get('/session', async (request, reply) => {
     const owner = db
-      .prepare(
-        `SELECT email, language, theme, palette, time_zone AS timeZone FROM users WHERE id = ?`,
-      )
+      .prepare(`SELECT email, language, time_zone AS timeZone FROM users WHERE id = ?`)
       .get(request.userId);
     if (owner === undefined) {
       return reply.code(401).send({ error: 'unauthenticated' });
@@ -83,28 +81,22 @@ export function sessionRoutes(
     return reply.send(owner);
   });
 
-  app.put<{ Body: { language: 'nl' | 'en'; theme: string; palette: string } }>(
+  app.put<{ Body: { language: 'nl' | 'en' } }>(
     '/preferences',
     {
       schema: {
         body: {
           type: 'object',
-          required: ['language', 'theme', 'palette'],
+          required: ['language'],
+          // Fastify drops unknown properties, so an older client's theme and palette are ignored.
           additionalProperties: false,
-          properties: {
-            language: { enum: ['nl', 'en'] },
-            theme: { enum: ['system', 'light', 'dark'] },
-            palette: { enum: ['lavender', 'forest', 'sunset', 'rose'] },
-          },
+          properties: { language: { enum: ['nl', 'en'] } },
         },
       },
     },
     async (request, reply) => {
-      const { language, theme, palette } = request.body;
-      db.prepare('UPDATE users SET language = ?, theme = ?, palette = ? WHERE id = ?').run(
-        language,
-        theme,
-        palette,
+      db.prepare('UPDATE users SET language = ? WHERE id = ?').run(
+        request.body.language,
         request.userId,
       );
       return reply.code(204).send();

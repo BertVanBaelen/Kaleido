@@ -1,0 +1,748 @@
+/* Every one-shot animation hangs on a class that is removed after it played: Ionic hides
+   inactive pages with display: none, which would otherwise replay it on the way back. */
+@keyframes w-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes w-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes w-bob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes w-tulip {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes w-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+/* useEntrance puts this on a page's container; its blocks fade up one after another. */
+.is-entering > * {
+  animation: w-rise 750ms cubic-bezier(0.2, 0.7, 0.2, 1) 240ms backwards;
+}
+
+.is-entering > :nth-child(1) {
+  animation-delay: 30ms;
+}
+
+.is-entering > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.is-entering > :nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.is-entering > :nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.is-entering > :nth-child(5) {
+  animation-delay: 150ms;
+}
+
+.is-entering > :nth-child(6) {
+  animation-delay: 180ms;
+}
+
+.is-entering > :nth-child(7) {
+  animation-delay: 210ms;
+}
+
+/* First run has its own entrance, inside a page that is still entering. */
+.is-entering > .first-run {
+  animation: none;
+}
+
+/* Hangs from its own top edge. */
+.w-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: w-sway 9s ease-in-out infinite;
+}
+
+.w-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: w-twinkle 5s ease-in-out infinite;
+}
+
+.w-sparkle {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.w-flowers {
+  position: absolute;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent);
+  mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent);
+}
+
+.w-flowers svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: w-bob 8s ease-in-out infinite;
+}
+
+/* Season weather, falling behind the content and out from under the header. The names are in the
+   order of season.ts's durations and delays. */
+.season-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 32px);
+  mask-image: linear-gradient(transparent, #000 32px);
+}
+
+.w-snow,
+.w-blos,
+.w-leaf {
+  position: absolute;
+  top: 0;
+  animation-iteration-count: infinite;
+}
+
+.w-snow {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #ffffff 38%,
+    rgba(140, 176, 210, 0.95) 62%,
+    rgba(140, 176, 210, 0) 74%
+  );
+  animation-name: w-fall, w-sway-x;
+  animation-timing-function: linear, ease-in-out;
+}
+
+.w-blos {
+  border-radius: 100% 8%;
+  box-shadow: inset 0 0 0 1px rgba(154, 79, 104, 0.2);
+  animation-name: w-fall, w-sway-x, w-spin-z;
+  animation-timing-function: linear, ease-in-out, linear;
+}
+
+.w-leaf {
+  border-radius: 0 100%;
+  animation-name: w-fall, w-sway-x, w-tilt;
+  animation-timing-function: linear, ease-in-out, ease-in-out;
+  animation-direction: normal, normal, alternate;
+}
+
+.w-fly {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f7c948;
+  box-shadow:
+    0 0 8px 3px rgba(247, 201, 72, 0.85),
+    0 0 22px 8px rgba(247, 201, 72, 0.4);
+  pointer-events: none;
+  animation-name: w-flyfloat, w-flick;
+  animation-timing-function: ease-in-out, linear;
+  animation-iteration-count: infinite;
+  animation-direction: alternate, normal;
+}
+
+@keyframes w-fall {
+  0% {
+    opacity: 0;
+    translate: 0 -24px;
+  }
+  7%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 720px;
+  }
+}
+
+@keyframes w-sway-x {
+  0%,
+  100% {
+    transform: translateX(-16px);
+  }
+  50% {
+    transform: translateX(16px);
+  }
+}
+
+@keyframes w-tilt {
+  from {
+    rotate: -50deg;
+  }
+  to {
+    rotate: 50deg;
+  }
+}
+
+@keyframes w-spin-z {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes w-flyfloat {
+  0% {
+    transform: none;
+  }
+  33% {
+    transform: translate(18px, -22px);
+  }
+  66% {
+    transform: translate(-14px, -38px);
+  }
+  100% {
+    transform: translate(10px, -14px);
+  }
+}
+
+@keyframes w-flick {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  10% {
+    opacity: 1;
+  }
+  19% {
+    opacity: 0.35;
+  }
+  32% {
+    opacity: 0.95;
+  }
+  47% {
+    opacity: 0.2;
+  }
+  66% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.4;
+  }
+}
+
+/* Calendar month: beads open from the middle, then a streak of light crosses them. Calendar.tsx
+   removes the class after 2900ms, longer than the last glint (550 + 11 * 80 + 1300). */
+.is-blooming .month-bead {
+  animation: w-bloom 700ms var(--w-spring) calc(60ms + var(--bloom)) backwards;
+}
+
+.is-blooming .month-bead::after {
+  animation: w-glint 1300ms ease-in-out calc(550ms + var(--glint)) backwards;
+}
+
+@keyframes w-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-24deg);
+  }
+}
+
+@keyframes w-glint {
+  to {
+    transform: translateX(130%);
+  }
+}
+
+/* Kaleidoscope turn: away from the arrow, then in from its side. Calendar.tsx has the durations. */
+.to-previous {
+  --turn: -1;
+}
+
+.to-next {
+  --turn: 1;
+}
+
+.is-turning-out {
+  animation: w-turn-out 180ms ease-in forwards;
+}
+
+.is-turning-in {
+  animation: w-turn-in 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes w-turn-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--turn) * -24px)) rotate(calc(var(--turn) * -70deg)) scale(0.45);
+  }
+}
+
+@keyframes w-turn-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--turn) * 24px)) rotate(calc(var(--turn) * 70deg)) scale(0.45);
+  }
+}
+
+/* Today's ring sends out a slow pulse. */
+[aria-current='date'] .month-circle::after {
+  animation: w-ring 3.6s ease-in-out infinite;
+}
+
+@keyframes w-ring {
+  0% {
+    box-shadow:
+      inset 0 0 0 2.5px var(--w-primary),
+      0 0 0 0 rgba(154, 79, 104, 0.35);
+  }
+  60%,
+  100% {
+    box-shadow:
+      inset 0 0 0 2.5px var(--w-primary),
+      0 0 0 8px rgba(154, 79, 104, 0);
+  }
+}
+
+/* A picked status: its colour washes over the card and a ring leaves the bead. Log.tsx ends it. */
+.status-option[data-picked='true']::before {
+  animation: w-wash 900ms ease-out;
+}
+
+.status-option[data-picked='true']::after {
+  animation: w-ripple 700ms ease-out;
+}
+
+@keyframes w-wash {
+  from {
+    clip-path: circle(14px at var(--bead) 50%);
+    opacity: 0.9;
+  }
+  55% {
+    clip-path: circle(110% at var(--bead) 50%);
+    opacity: 0.6;
+  }
+  to {
+    clip-path: circle(110% at var(--bead) 50%);
+    opacity: 0;
+  }
+}
+
+@keyframes w-ripple {
+  from {
+    opacity: 0.8;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+/* The saved toast: a tulip grows, opens and sparkles. TulipToast.tsx has the duration. */
+.tulip-toast-card {
+  animation: w-toast 3400ms cubic-bezier(0.34, 1.3, 0.64, 1) both;
+}
+
+.w-tulip-grow,
+.w-petal-left,
+.w-petal-right,
+.w-petal-middle {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  /* Longhands: the build turns a shorthand without a name into `animation: none`. */
+  animation-duration: 3400ms;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+}
+
+.w-tulip-grow {
+  animation-name: w-tulip-grow;
+  animation-timing-function: cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.w-petal-left {
+  transform-origin: 100% 100%;
+  animation-name: w-petal-left;
+}
+
+.w-petal-right {
+  transform-origin: 0 100%;
+  animation-name: w-petal-right;
+}
+
+.w-petal-middle {
+  animation-name: w-petal-middle;
+}
+
+.w-tulip-sparkle {
+  animation: w-tulip-sparkle 3400ms ease-in-out both;
+}
+
+@keyframes w-toast {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.92);
+  }
+  9%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes w-tulip-grow {
+  0%,
+  6% {
+    opacity: 0;
+    transform: scale(0.12);
+  }
+  14% {
+    opacity: 1;
+  }
+  30% {
+    transform: scale(1.06);
+  }
+  38%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes w-petal-left {
+  0%,
+  22% {
+    transform: rotate(26deg);
+  }
+  38% {
+    transform: rotate(-8deg);
+  }
+  48%,
+  100% {
+    transform: rotate(0);
+  }
+}
+
+@keyframes w-petal-right {
+  0%,
+  22% {
+    transform: rotate(-26deg);
+  }
+  38% {
+    transform: rotate(8deg);
+  }
+  48%,
+  100% {
+    transform: rotate(0);
+  }
+}
+
+@keyframes w-petal-middle {
+  0%,
+  22% {
+    transform: scale(0.93, 0.97);
+  }
+  40% {
+    transform: scale(1.04, 1.03);
+  }
+  50%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes w-tulip-sparkle {
+  0%,
+  36% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  48% {
+    opacity: 1;
+    transform: rotate(45deg);
+  }
+  66%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(100deg);
+  }
+}
+
+/* Jelly press. */
+ion-button,
+ion-tab-button,
+ion-card.category-card,
+button {
+  transition: transform 320ms var(--w-spring);
+}
+
+ion-button:active,
+ion-button.ion-activated,
+ion-tab-button:active,
+ion-card.category-card.ion-activatable:active,
+button:active {
+  transform: scale(0.95);
+}
+
+button.month-day:active {
+  transform: scale(0.84);
+}
+
+/* A day was logged: the tulip opens over the whole screen and closes again, its middle petal draws
+   together into a pearl, and the pearl flies to its day. TulipBloom.tsx has the durations. */
+.tulip-bloom {
+  position: fixed;
+  z-index: 30000;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+
+.tulip-bloom > * {
+  grid-area: 1 / 1;
+}
+
+.tulip-bloom-back {
+  place-self: stretch;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 42%, rgba(255, 232, 176, 0.75), transparent 70%),
+    var(--ion-background-color);
+  transition: opacity 500ms ease;
+  animation: w-appear 200ms ease-out;
+}
+
+/* Four times the flower of the message card. */
+.tulip-bloom-flower {
+  zoom: 4;
+  /* The middle of the middle petal: the tulip draws together there. */
+  transform-origin: 50% 40%;
+}
+
+.tulip-bloom .w-tulip-grow,
+.tulip-bloom .w-petal-left,
+.tulip-bloom .w-petal-right,
+.tulip-bloom .w-petal-middle,
+.tulip-bloom .w-tulip-sparkle {
+  animation-duration: 2800ms;
+}
+
+/* Neither side colour is on the status scale, so the middle petal always stands out. */
+.tulip-bloom .w-petal-left {
+  fill: #cdbfe6;
+  animation-name: w-left-open-close;
+}
+
+.tulip-bloom .w-petal-right {
+  fill: #bfd8e8;
+  animation-name: w-right-open-close;
+}
+
+.tulip-bloom .w-petal-middle {
+  animation-name: w-middle-open-close;
+}
+
+.tulip-bloom-flower .tulip-toast-flower {
+  display: block;
+  margin: 0;
+}
+
+.tulip-bloom-message {
+  margin: 0;
+  padding-inline: 24px;
+  translate: 0 170px;
+  font-family: var(--w-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: opacity 300ms ease;
+}
+
+/* Where the middle petal is. */
+.tulip-bloom-pearl {
+  width: 72px;
+  height: 72px;
+  translate: 0 -26px;
+  opacity: 0;
+}
+
+.tulip-bloom-pearl .w-bead {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tulip-bloom.is-opened .tulip-bloom-flower {
+  animation: w-fold 450ms ease-in forwards;
+}
+
+.tulip-bloom.is-opened .tulip-bloom-pearl {
+  opacity: 1;
+}
+
+.tulip-bloom.is-opened .tulip-bloom-pearl .w-bead {
+  animation: w-pearl 450ms var(--w-spring);
+}
+
+.tulip-bloom.is-flying .tulip-bloom-back,
+.tulip-bloom.is-flying .tulip-bloom-message {
+  opacity: 0;
+}
+
+/* Its bead is still on the way. */
+.is-awaiting .month-bead {
+  visibility: hidden;
+}
+
+@keyframes w-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes w-fold {
+  to {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+/* It starts in the shape of the middle petal. */
+@keyframes w-pearl {
+  from {
+    opacity: 0;
+    transform: scale(0.9, 2.05);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes w-left-open-close {
+  0%,
+  22% {
+    transform: rotate(26deg);
+  }
+  42% {
+    transform: rotate(-8deg);
+  }
+  52%,
+  72% {
+    transform: rotate(0);
+  }
+  96%,
+  100% {
+    transform: rotate(26deg);
+  }
+}
+
+@keyframes w-right-open-close {
+  0%,
+  22% {
+    transform: rotate(-26deg);
+  }
+  42% {
+    transform: rotate(8deg);
+  }
+  52%,
+  72% {
+    transform: rotate(0);
+  }
+  96%,
+  100% {
+    transform: rotate(-26deg);
+  }
+}
+
+@keyframes w-middle-open-close {
+  0%,
+  22% {
+    transform: scale(0.93, 0.97);
+  }
+  44% {
+    transform: scale(1.04, 1.03);
+  }
+  54%,
+  72% {
+    transform: scale(1);
+  }
+  96%,
+  100% {
+    transform: scale(0.93, 0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .season-sky {
+    display: none;
+  }
+
+  /* These parts are in shadow roots, out of reach of the rule above. */
+  ion-toggle {
+    --handle-transition: none;
+  }
+
+  ion-button,
+  ion-segment-button {
+    --transition: none;
+  }
+
+  ion-radio::part(mark),
+  ion-range::part(knob),
+  ion-range::part(knob)::before,
+  ion-range::part(pin),
+  ion-range::part(pin)::before {
+    transition: none !important;
+  }
+
+  ion-button:active,
+  ion-button.ion-activated,
+  ion-tab-button:active,
+  ion-card.category-card.ion-activatable:active,
+  button:active,
+  button.month-day:active {
+    transform: none;
+  }
+}

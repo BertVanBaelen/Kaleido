@@ -1,0 +1,342 @@
+/* Page frame: header, tab bar, footers and overlays. */
+/* The glow runs on from the toolbar into the content: `fullscreen` content starts at the top of the
+   page, so both paint it at the same place. Not on .app-page, because Ionic's iOS transition moves
+   the content and not the page, whose background would cover the other screen. */
+.app-content,
+.app-page ion-toolbar,
+.template-editor ion-toolbar {
+  --background: var(--w-glow), var(--w-page);
+}
+
+.app-page ion-header,
+.template-editor ion-header {
+  box-shadow: none;
+}
+
+.app-page ion-toolbar,
+.template-editor ion-toolbar {
+  --border-style: none;
+  --min-height: 68px;
+  --padding-top: 8px;
+  --padding-start: 20px;
+  --padding-end: 20px;
+}
+
+.app-page ion-title,
+.template-editor ion-title,
+.status-sheet ion-title {
+  padding-inline: 0;
+  font-family: var(--w-serif);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline: 0;
+  color: var(--w-ink);
+  font-family: var(--w-serif);
+  font-size: min(1.125rem, 26px);
+  font-weight: 600;
+}
+
+/* Wider than the avatar, because the button clips the ring otherwise. */
+.app-header ion-button.avatar-link {
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --background-hover: transparent;
+  --background-activated: transparent;
+  --background-focused: var(--w-tint);
+  --border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  margin-inline-end: -6px;
+}
+
+.app-avatar,
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--w-primary);
+  color: #ffffff;
+  font-size: min(0.9375rem, 18px);
+  font-weight: 800;
+}
+
+.app-avatar {
+  box-shadow:
+    0 0 0 3px var(--w-page),
+    0 0 0 4.5px var(--w-gold);
+}
+
+.app-avatar.is-active {
+  box-shadow:
+    0 0 0 3px var(--w-page),
+    0 0 0 5px var(--w-primary);
+}
+
+/* Above the toolbar, which has z-index 10. */
+.app-header .w-sparkle {
+  z-index: 11;
+  margin-top: env(safe-area-inset-top);
+}
+
+.page-shell {
+  box-sizing: border-box;
+  width: min(100%, 608px);
+  margin-inline: auto;
+  padding: 4px 20px 32px;
+}
+
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* In rem, so the button moves below the title when large text leaves the title no room. */
+.page-heading > div {
+  flex: 1 1 11rem;
+}
+
+.page-heading ion-button {
+  flex: 0 0 auto;
+}
+
+/* Tab bar. Ionic's strict containment would clip the scallops. */
+.app-tabs ion-tab-bar {
+  --background: var(--w-surface);
+  --border: 0;
+  position: relative;
+  contain: none;
+  gap: 4px;
+  height: 56px;
+  padding: 8px 12px max(18px, calc(6px + env(safe-area-inset-bottom)));
+  box-shadow: 0 -8px 20px rgba(90, 60, 50, 0.06);
+}
+
+.app-tabs ion-tab-bar::before {
+  position: absolute;
+  top: -9px;
+  right: 0;
+  left: 0;
+  height: 10px;
+  background: radial-gradient(circle at 9px 10px, var(--w-surface) 9px, transparent 9.5px) 0 0 /
+    18px 10px repeat-x;
+  content: '';
+  pointer-events: none;
+}
+
+/* One pill behind the buttons; data-tab moves it, and it fades out when no tab is current. */
+.app-tabs ion-tab-bar::after {
+  position: absolute;
+  z-index: -1;
+  top: 8px;
+  left: 12px;
+  width: calc((100% - 32px) / 3);
+  height: 56px;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--w-primary) 14%, transparent);
+  content: '';
+  transform: translateX(calc(var(--tab, 0) * (100% + 4px)));
+  transition:
+    transform 450ms var(--w-spring),
+    opacity 200ms ease;
+}
+
+.app-tabs ion-tab-bar[data-tab='none']::after {
+  opacity: 0;
+  transition:
+    transform 0s 200ms,
+    opacity 200ms ease;
+}
+
+.app-tabs ion-tab-bar[data-tab='log'] {
+  --tab: 1;
+}
+
+.app-tabs ion-tab-bar[data-tab='categories'] {
+  --tab: 2;
+}
+
+.app-tabs ion-tab-button {
+  --background: transparent;
+  --background-focused: var(--w-tint);
+  --color: var(--w-muted);
+  --color-selected: var(--w-primary);
+  --padding-start: 4px;
+  --padding-end: 4px;
+  min-width: 0;
+  max-width: none;
+  border-radius: 26px;
+  letter-spacing: 0;
+}
+
+.app-tabs ion-tab-button ion-icon {
+  font-size: 22px;
+}
+
+.app-tabs ion-tab-button ion-label {
+  margin-top: 3px;
+  font-size: min(0.75rem, 14px);
+  font-weight: 700;
+}
+
+/* The card fixed above the tab bar on Calendar and Log. Inside a .dock-page, the last thing in the
+   content, it sticks to the bottom; on a page too short for that it scrolls with the rest. The page
+   is measured in rem, so large text counts as a short page too. */
+.app-page {
+  container: page / size;
+}
+
+.dock-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.dock-page > main {
+  flex: 1 0 auto;
+}
+
+.dock-page > .dock-footer {
+  box-sizing: border-box;
+  padding: 4px 12px 20px;
+  background: linear-gradient(transparent, var(--w-page) 1rem);
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+}
+
+@container page (height < 34rem) {
+  .dock-page > .dock-footer {
+    position: static;
+    background: none;
+  }
+}
+
+/* The same while a phone's keyboard is up: Ionic pads the content for it, which would push a sticky
+   dock up over the field. */
+@media (pointer: coarse) {
+  .dock-page:has(ion-textarea.has-focus) > .dock-footer {
+    position: static;
+    background: none;
+  }
+}
+
+.dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  width: min(100%, 36rem);
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+.dock > .pill-segment {
+  width: auto;
+  margin: 10px;
+}
+
+.dock > :not(.pill-segment) {
+  border-top: 1px solid var(--w-line);
+}
+
+.dock .form-error {
+  padding: 10px 16px;
+}
+
+/* A way back and the main action; they stack when large text leaves no room side by side. */
+.footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  box-sizing: border-box;
+  width: min(100%, 608px);
+  margin-inline: auto;
+  padding: 12px 20px max(20px, calc(12px + env(safe-area-inset-bottom)));
+}
+
+.footer-actions ion-button {
+  --padding-start: 20px;
+  --padding-end: 20px;
+}
+
+.footer-actions ion-button:last-child {
+  flex: 1 1 auto;
+}
+
+ion-footer.editor-footer,
+ion-footer.sheet-footer {
+  border-top: 1.5px solid var(--w-line);
+  background: var(--w-page);
+  box-shadow: none;
+}
+
+/* Toasts and alerts. */
+ion-toast {
+  --background: var(--w-surface);
+  --border-color: var(--w-edge);
+  --border-radius: 22px;
+  --border-style: solid;
+  --border-width: 1.5px;
+  --box-shadow: 0 10px 30px rgba(90, 60, 50, 0.2);
+  --color: var(--w-ink);
+  font-weight: 700;
+}
+
+ion-toast::part(message) {
+  overflow-wrap: anywhere;
+}
+
+ion-alert:is(.md, .ios) {
+  --background: var(--w-surface);
+  --max-width: 20rem;
+}
+
+ion-alert:is(.md, .ios) .alert-wrapper {
+  border-radius: 26px;
+  box-shadow: 0 10px 40px rgba(90, 60, 50, 0.2);
+}
+
+ion-alert:is(.md, .ios) .alert-title {
+  color: var(--w-ink);
+  font-family: var(--w-serif);
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+ion-alert:is(.md, .ios) .alert-message {
+  color: var(--w-muted);
+}
+
+ion-alert:is(.md, .ios) .alert-button {
+  min-height: 2.75rem;
+  color: var(--w-primary);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+ion-alert:is(.md, .ios) .alert-button-role-cancel {
+  color: var(--w-ink);
+}
+
+ion-alert:is(.md, .ios) .alert-button-role-destructive {
+  color: var(--w-danger);
+}

@@ -20,7 +20,10 @@ import { useTranslation } from 'react-i18next';
 import { errorKey } from '../api';
 import AppHeader from '../components/AppHeader';
 import ScoreTrack from '../components/ScoreTrack';
+import FlowerField from '../components/whimsy/FlowerField';
+import Sparkles from '../components/whimsy/Sparkles';
 import { loadJournal, moveItem, saveOrder, type JournalCategory } from '../journal';
+import { useEntrance } from '../useEntrance';
 import FirstRun from './FirstRun';
 
 function CategoryCard({ category }: { category: JournalCategory }) {
@@ -49,6 +52,7 @@ export default function Categories() {
   const [error, setError] = useState<string>();
   const [ordering, setOrdering] = useState(false);
   const orderSaves = useRef(Promise.resolve());
+  const entrance = useEntrance();
 
   const load = () => {
     loadJournal().then(
@@ -84,10 +88,10 @@ export default function Categories() {
   };
 
   return (
-    <IonPage className="app-page">
+    <IonPage className="app-page categories-page">
       <AppHeader />
-      <IonContent className="app-content tab-content">
-        <main className="page-shell">
+      <IonContent fullscreen className="app-content">
+        <main className={`page-shell categories-shell ${entrance}`}>
           {categories?.length === 0 ? (
             <FirstRun onCreated={load} />
           ) : (
@@ -110,11 +114,18 @@ export default function Categories() {
                   </IonButton>
                 )}
               </div>
+              <FlowerField className="category-meadow" />
+              <Sparkles
+                spots={[
+                  { left: '77%', top: 84, size: 12 },
+                  { left: '14%', top: 100, size: 10, color: '#BFD8E8' },
+                ]}
+              />
               {categories === undefined && error === undefined && (
                 <IonSpinner className="page-spinner" />
               )}
               {error && (
-                <div className="form-error" role="alert">
+                <div className="form-error w-card" role="alert">
                   <p>{t('categories.loadFailed')}</p>
                   <IonButton fill="clear" onClick={load}>
                     {t('actions.retry')}

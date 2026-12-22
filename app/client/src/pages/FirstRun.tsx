@@ -15,6 +15,7 @@ import { errorKey } from '../api';
 import CategoryForm from '../components/CategoryForm';
 import ScoreTrack from '../components/ScoreTrack';
 import { categoryProblem, saveTemplates, sortStatuses, templates, type Category } from '../journal';
+import { useEntrance } from '../useEntrance';
 
 interface Template {
   category: Category;
@@ -74,6 +75,7 @@ export default function FirstRun({ onCreated }: { onCreated: () => void }) {
   const [draftError, setDraftError] = useState<string>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const entrance = useEntrance();
   const included = items.filter((item) => item.included).map((item) => item.category);
 
   const update = (id: string, change: Partial<Template>) => {
@@ -111,7 +113,7 @@ export default function FirstRun({ onCreated }: { onCreated: () => void }) {
   };
 
   return (
-    <section className="first-run">
+    <section className={`first-run ${entrance}`}>
       <h1 className="page-title">{t('firstRun.title')}</h1>
       <p className="page-subtitle">{t('firstRun.intro')}</p>
       <div className="category-cards">
@@ -157,7 +159,7 @@ export default function FirstRun({ onCreated }: { onCreated: () => void }) {
             <IonTitle>{t('firstRun.editTitle')}</IonTitle>
           </IonToolbar>
         </IonHeader>
-        <IonContent className="app-content">
+        <IonContent fullscreen className="app-content">
           <main className="page-shell editor-shell">
             {draft && <CategoryForm value={draft} onChange={setDraft} />}
           </main>

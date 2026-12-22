@@ -13,6 +13,9 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { ApiError, errorKey, loadSession, post } from '../api';
 import BrandMark from '../components/BrandMark';
+import FlowerField from '../components/whimsy/FlowerField';
+import Sparkles from '../components/whimsy/Sparkles';
+import { useEntrance } from '../useEntrance';
 
 interface Challenge {
   challengeId: string;
@@ -30,6 +33,7 @@ export default function VerifyCode() {
   const [message, setMessage] = useState<{ key: string; error: boolean }>();
   const working = useRef(false);
   const input = useRef<HTMLIonInputElement>(null);
+  const entrance = useEntrance();
 
   // A new code request from the sign-in screen starts over.
   useEffect(() => {
@@ -105,9 +109,15 @@ export default function VerifyCode() {
   };
 
   return (
-    <IonPage className="auth-page">
-      <IonContent fullscreen className="ion-padding">
-        <main className="auth-shell verify-shell">
+    <IonPage className="auth-page verify-page">
+      <IonContent fullscreen>
+        <main className={`auth-shell verify-shell ${entrance}`}>
+          <Sparkles
+            spots={[
+              { left: '77%', top: 70, size: 14 },
+              { left: '85%', top: 120, size: 10, color: '#F2C4CE' },
+            ]}
+          />
           <section className="auth-hero verify-hero" aria-labelledby="verify-title">
             <BrandMark decorative />
             <h1 id="verify-title">{t('verify.title')}</h1>
@@ -120,7 +130,7 @@ export default function VerifyCode() {
             </p>
           </section>
           <form
-            className="auth-card verify-form"
+            className="verify-form"
             onSubmit={submit}
             onPaste={(event) => {
               // Read the whole paste: maxlength would cut "123 456" before the spaces are stripped.
@@ -167,7 +177,7 @@ export default function VerifyCode() {
             {busy && <IonSpinner name="dots" className="ion-margin-top" />}
             <IonButton
               fill="clear"
-              className="auth-link"
+              className="auth-link w-link"
               disabled={busy}
               onClick={() => {
                 void resend();
@@ -175,7 +185,8 @@ export default function VerifyCode() {
             >
               {t('verify.resend')}
             </IonButton>
-            <div className="auth-actions">
+            <FlowerField className="verify-flowers" />
+            <div className="footer-actions auth-actions">
               <IonButton
                 type="button"
                 fill="outline"

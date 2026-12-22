@@ -1,0 +1,126 @@
+.settings-page {
+  --w-glow: var(--w-glow-left);
+}
+
+.settings-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+}
+
+.settings-shell > .page-title {
+  margin-bottom: 4px;
+}
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+
+.profile-avatar {
+  width: 56px;
+  height: 56px;
+  font-size: min(1.375rem, 24px);
+}
+
+.profile-details {
+  min-width: 0;
+}
+
+.profile-details h2 {
+  margin: 0 0 3px;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.profile-details p {
+  margin: 0;
+  color: var(--w-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+ion-list.settings-card {
+  overflow: hidden;
+  padding-block: 0;
+}
+
+.settings-card ion-item {
+  --background: transparent;
+  --inner-padding-end: 16px;
+  --min-height: 68px;
+  --padding-start: 16px;
+}
+
+.row-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-inline-end: 14px;
+  border-radius: 16px;
+  background: var(--w-tint);
+}
+
+.row-icon ion-icon {
+  font-size: 22px;
+}
+
+/* The row's name in bold with its value below it, like the canvas's rows. */
+.settings-card ion-select {
+  --padding-top: 8px;
+  --padding-bottom: 8px;
+  min-height: 68px;
+}
+
+.settings-card ion-select::part(control) {
+  gap: 2px;
+  justify-content: center;
+}
+
+.settings-card ion-select::part(label) {
+  color: var(--w-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  transform: none;
+}
+
+.settings-card ion-select::part(container) {
+  flex: none;
+}
+
+.settings-card ion-select::part(text) {
+  color: var(--w-muted);
+  font-size: 0.8125rem;
+}
+
+.settings-card ion-select::part(icon) {
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  color: var(--w-muted);
+}
+
+/* Fills what is left between the cards and the sign-out buttons, up to its own height. */
+.w-flowers.settings-flowers {
+  position: relative;
+  flex: 1 1 0;
+  max-height: 200px;
+  container-type: size;
+  margin-inline: -20px;
+  opacity: 0.8;
+}
+
+/* On a short phone only a sliver is left, which shows cut-off petals. */
+@container (max-height: 64px) {
+  .w-flowers.settings-flowers svg {
+    display: none;
+  }
+}
+
+.settings-shell > .sign-out {
+  margin-top: auto;
+}

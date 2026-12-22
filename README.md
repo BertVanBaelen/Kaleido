@@ -9,7 +9,7 @@ Kaleido is an installable daily journal for iPhone and Android. The owner record
 | [Architecture and technology](docs/architecture.md) | Stack comparison, HAOS deployment, account security, offline synchronization and operations |
 | [Development phases](docs/development-phases.md)    | Dependencies, release boundaries, exit criteria and outstanding decisions                   |
 
-**Status:** the add-on provides the installable app shell with email-code sign-in, themes and Dutch and English, and the online journal: first-run templates, categories and statuses, logging with category and day notes, and the category calendar. Offline use and reminders are not built yet. Application features follow the [development phases](docs/development-phases.md). The analysis documents distinguish supplied requirements and confirmed choices from proposed rules.
+**Status:** the add-on provides the installable app shell with email-code sign-in, one light look (Whimsy, without dark mode or palettes), Dutch and English, and the online journal: first-run templates, categories and statuses, logging with category and day notes, and the category calendar. Offline use and reminders are not built yet. Application features follow the [development phases](docs/development-phases.md). The analysis documents distinguish supplied requirements and confirmed choices from proposed rules.
 
 | Repository file                    | Purpose                                                       |
 | ---------------------------------- | ------------------------------------------------------------- |

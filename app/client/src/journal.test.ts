@@ -10,8 +10,10 @@ import {
   dayLabel,
   logDate,
   logEntry,
+  mergeDraft,
   monthGrid,
   monthLabel,
+  monthName,
   monthSelection,
   monthSummary,
   moveItem,
@@ -87,12 +89,12 @@ describe('scoreWord', () => {
 });
 
 describe('scoreColor', () => {
-  it('mixes green into amber up to 50 and red into amber above', () => {
-    expect(scoreColor(0)).toBe('color-mix(in oklch, var(--score-good) 100%, var(--score-ok))');
-    expect(scoreColor(25)).toBe('color-mix(in oklch, var(--score-good) 50%, var(--score-ok))');
-    expect(scoreColor(50)).toBe('color-mix(in oklch, var(--score-good) 0%, var(--score-ok))');
-    expect(scoreColor(75)).toBe('color-mix(in oklch, var(--score-bad) 50%, var(--score-ok))');
-    expect(scoreColor(100)).toBe('color-mix(in oklch, var(--score-bad) 100%, var(--score-ok))');
+  it('mixes the two nearest of the five scale stops in sRGB', () => {
+    expect(scoreColor(0)).toBe('color-mix(in srgb, var(--score-2) 0%, var(--score-1))');
+    expect(scoreColor(25)).toBe('color-mix(in srgb, var(--score-3) 0%, var(--score-2))');
+    expect(scoreColor(40)).toBe('color-mix(in srgb, var(--score-3) 60%, var(--score-2))');
+    expect(scoreColor(99)).toBe('color-mix(in srgb, var(--score-5) 96%, var(--score-4))');
+    expect(scoreColor(100)).toBe('color-mix(in srgb, var(--score-5) 100%, var(--score-4))');
   });
 });
 
@@ -189,6 +191,27 @@ describe('dayLabel', () => {
 
   it('adds the year only for another year than today', () => {
     expect(dayLabel('2025-12-16', '2026-01-02', 'nl')).toBe('dinsdag 16 december 2025');
+  });
+});
+
+describe('mergeDraft', () => {
+  const sent = { statusId: 's1', note: 'Late ', dayNote: '' };
+  const stored = { statusId: 's1', note: 'Late', dayNote: 'Rainy' };
+
+  it('takes what the server holds when nothing was entered during the save', () => {
+    expect(mergeDraft({ ...sent }, sent, stored)).toEqual(stored);
+  });
+
+  it('keeps each field that was changed during the save', () => {
+    expect(mergeDraft({ ...sent, note: 'Late again' }, sent, stored)).toEqual({
+      ...stored,
+      note: 'Late again',
+    });
+    expect(mergeDraft({ statusId: 's2', note: '', dayNote: 'Sunny' }, sent, stored)).toEqual({
+      statusId: 's2',
+      note: '',
+      dayNote: 'Sunny',
+    });
   });
 });
 
@@ -300,6 +323,13 @@ describe('monthLabel', () => {
   it('names the month and year in the language', () => {
     expect(monthLabel('2026-12', 'nl')).toBe('december 2026');
     expect(monthLabel('2026-12', 'en')).toBe('December 2026');
+  });
+});
+
+describe('monthName', () => {
+  it('names the month without its year', () => {
+    expect(monthName('2026-12', 'nl')).toBe('december');
+    expect(monthName('2026-03', 'en')).toBe('March');
   });
 });
 

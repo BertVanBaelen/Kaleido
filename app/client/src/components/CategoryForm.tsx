@@ -4,11 +4,10 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonNote,
   IonSegment,
   IonSegmentButton,
 } from '@ionic/react';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   scoreColor,
@@ -69,12 +68,14 @@ export default function CategoryForm({ value, onChange, saved, disabled = false 
       <span
         slot="start"
         className="status-swatch"
-        style={{ background: scoreColor(status.score) }}
+        style={{ '--swatch': scoreColor(status.score) } as CSSProperties}
       />
-      <IonLabel>{status.name}</IonLabel>
-      <IonNote slot="end">
-        {status.retired ? t('status.retired') : t(`score.${scoreWord(status.score)}`)}
-      </IonNote>
+      <IonLabel>
+        <span className="status-name">{status.name}</span>{' '}
+        <span className="status-word">
+          {status.retired ? t('status.retired') : t(`score.${scoreWord(status.score)}`)}
+        </span>
+      </IonLabel>
     </IonItem>
   );
 
@@ -84,7 +85,6 @@ export default function CategoryForm({ value, onChange, saved, disabled = false 
         className="form-field"
         label={t('category.name')}
         labelPlacement="stacked"
-        fill="outline"
         maxlength={60}
         value={value.name}
         disabled={disabled}
@@ -96,7 +96,6 @@ export default function CategoryForm({ value, onChange, saved, disabled = false 
         className="form-field"
         label={t('category.prompt')}
         labelPlacement="stacked"
-        fill="outline"
         maxlength={120}
         value={value.prompt}
         disabled={disabled}

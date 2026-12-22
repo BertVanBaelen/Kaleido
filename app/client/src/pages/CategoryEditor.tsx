@@ -2,11 +2,8 @@ import {
   IonButton,
   IonContent,
   IonFooter,
-  IonHeader,
   IonPage,
   IonSpinner,
-  IonTitle,
-  IonToolbar,
   useIonAlert,
   useIonRouter,
 } from '@ionic/react';
@@ -14,8 +11,10 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { errorKey } from '../api';
+import AppHeader from '../components/AppHeader';
 import CategoryForm from '../components/CategoryForm';
 import { categoryProblem, loadJournal, saveCategory, type Category } from '../journal';
+import { useEntrance } from '../useEntrance';
 
 const blankCategory = (): Category => ({
   id: crypto.randomUUID(),
@@ -38,6 +37,7 @@ export default function CategoryEditor() {
   );
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const entrance = useEntrance();
 
   useEffect(() => {
     if (isNew) return;
@@ -104,13 +104,10 @@ export default function CategoryEditor() {
 
   return (
     <IonPage className="app-page editor-page">
-      <IonHeader className="app-header">
-        <IonToolbar>
-          <IonTitle>{t(isNew ? 'category.new' : 'category.edit')}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent className="app-content">
-        <main className="page-shell editor-shell">
+      <AppHeader brandOnly />
+      <IonContent fullscreen className="app-content">
+        <main className={`page-shell editor-shell ${entrance}`}>
+          <h1 className="page-title">{t(isNew ? 'category.new' : 'category.edit')}</h1>
           {draft === undefined && error === undefined && <IonSpinner className="page-spinner" />}
           {archived && <p className="form-notice">{t('category.archivedNotice')}</p>}
           {draft && (

@@ -37,6 +37,7 @@ function StatusForm({ editing, statuses, onSave, onRemove, onCancel }: FormProps
     ? statuses.map((status) => (status.id === draft.id ? draft : status))
     : [...statuses, draft];
   const order = sortStatuses(listed.filter((status) => !status.retired || status.id === draft.id));
+  const others = order.filter((status) => status.id !== draft.id);
   const word = (value: number) => t(`score.${scoreWord(value)}`);
 
   return (
@@ -52,7 +53,6 @@ function StatusForm({ editing, statuses, onSave, onRemove, onCancel }: FormProps
             className="form-field"
             label={t('status.name')}
             labelPlacement="stacked"
-            fill="outline"
             maxlength={60}
             value={name}
             onIonInput={(event) => {
@@ -65,17 +65,25 @@ function StatusForm({ editing, statuses, onSave, onRemove, onCancel }: FormProps
               {word(score)}
             </span>
           </div>
-          <IonRange
-            className="score-range"
-            aria-label={t('status.score')}
-            min={0}
-            max={100}
-            value={score}
-            style={{ '--knob-background': scoreColor(score) } as CSSProperties}
-            onIonInput={(event) => {
-              setScore(Number(event.detail.value));
-            }}
-          />
+          <div className="score-slider" style={{ '--swatch': scoreColor(score) } as CSSProperties}>
+            {others.map((status) => (
+              <span
+                key={status.id}
+                className="score-mark"
+                style={{ '--score': status.score } as CSSProperties}
+              />
+            ))}
+            <IonRange
+              className="score-range"
+              aria-label={t('status.score')}
+              min={0}
+              max={100}
+              value={score}
+              onIonInput={(event) => {
+                setScore(Number(event.detail.value));
+              }}
+            />
+          </div>
           <div className="score-ends" aria-hidden="true">
             <span>{t('category.good')}</span>
             <span>{t('category.bad')}</span>
@@ -85,11 +93,16 @@ function StatusForm({ editing, statuses, onSave, onRemove, onCancel }: FormProps
             {order.map((status, index) => (
               <li key={status.id} className={status.id === draft.id ? 'is-current' : undefined}>
                 <span className="status-number">{index + 1}</span>
-                <span className="status-swatch" style={{ background: scoreColor(status.score) }} />
-                <span className="status-name">{status.name}</span>
-                {editing.isNew && status.id === draft.id && (
-                  <span className="status-new">{t('status.new')}</span>
-                )}
+                <span
+                  className="status-swatch"
+                  style={{ '--swatch': scoreColor(status.score) } as CSSProperties}
+                />
+                <span className="status-name">
+                  {status.name}{' '}
+                  {editing.isNew && status.id === draft.id && (
+                    <span className="status-new">{t('status.new')}</span>
+                  )}
+                </span>
                 <span className="status-word">{word(status.score)}</span>
               </li>
             ))}

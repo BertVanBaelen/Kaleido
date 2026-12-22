@@ -1,7 +1,6 @@
 import {
   IonButton,
   IonContent,
-  IonFooter,
   IonLabel,
   IonPage,
   IonRadio,
@@ -11,13 +10,18 @@ import {
   IonSpinner,
   IonTextarea,
   useIonAlert,
+  useIonRouter,
   useIonToast,
+  useIonViewDidLeave,
   useIonViewWillEnter,
 } from '@ionic/react';
-import { useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorKey } from '../api';
 import AppHeader from '../components/AppHeader';
+import Crystal from '../components/whimsy/Crystal';
+import Sparkles from '../components/whimsy/Sparkles';
+import TulipToast from '../components/whimsy/TulipToast';
 import {
   addDays,
   dayChange,
@@ -27,6 +31,7 @@ import {
   loadJournal,
   logDate,
   logEntry,
+  mergeDraft,
   saveDay,
   scoreColor,
   scoreWord,
@@ -35,6 +40,9 @@ import {
   type Journal,
   type LogDraft,
 } from '../journal';
+import { sendToCalendar } from '../landing';
+import { useEntrance } from '../useEntrance';
+import { useHeldPlace } from '../useHeldPlace';
 import FirstRun from './FirstRun';
 
 // What the server holds for one category on one date.
@@ -54,15 +62,54 @@ const draftOf = (day: Day): LogDraft => {
   return { statusId: log?.statusId, note: log?.note ?? '', dayNote };
 };
 
+// The day on screen and what is entered for it.
+interface Form {
+  day: Day | undefined;
+  draft: LogDraft;
+}
+
+const unsaved = ({ day, draft }: Form) => {
+  const change = day ? dayChange(day.categoryId, storedOf(day), draft) : {};
+  const needsStatus = draft.statusId === undefined && draft.note.trim() !== '';
+  return { change, needsStatus, dirty: needsStatus || Object.keys(change).length > 0 };
+};
+
+const sameDay = (a: Day | undefined, b: Day | undefined) =>
+  a?.categoryId === b?.categoryId && a?.date === b?.date;
+
 const noteLimit = 2000;
+
+// As long as the ripple in motion.css.
+const rippleMs = 900;
+
+// Around the crystal, which hangs 100px from the right.
+const sparkles = [
+  { left: 'calc(100% - 156px)', top: 12, size: 13, color: '#F2C4CE' },
+  { left: 'calc(100% - 61px)', top: 38, size: 10 },
+  { left: 'calc(100% - 66px)', top: 76, size: 9, color: '#BFD8E8' },
+];
 
 export default function Log() {
   const { t, i18n } = useTranslation();
   const [presentAlert] = useIonAlert();
   const [presentToast] = useIonToast();
+  const router = useIonRouter();
   const [journal, setJournal] = useState<Journal>();
-  const [day, setDay] = useState<Day>();
-  const [draft, setDraft] = useState<LogDraft>({ statusId: undefined, note: '', dayNote: '' });
+  const [form, setForm] = useState<Form>({
+    day: undefined,
+    draft: { statusId: undefined, note: '', dayNote: '' },
+  });
+  const { day, draft } = form;
+  // The form as it is right now, for code that runs after a request or from an older render.
+  const latest = useRef(form);
+  const show = (next: Form) => {
+    latest.current = next;
+    setForm(next);
+  };
+  const edit = (entered: Partial<LogDraft>) => {
+    const { day, draft } = latest.current;
+    show({ day, draft: { ...draft, ...entered } });
+  };
   const [showDayNote, setShowDayNote] = useState(false);
   const [segment, setSegment] = useState('');
   const [loadError, setLoadError] = useState<string>();
@@ -70,12 +117,38 @@ export default function Log() {
   const [busy, setBusy] = useState(false);
   const dayNoteField = useRef<HTMLIonTextareaElement>(null);
   const requests = useRef(0);
+  // Settles when the last save asked for is done; the next one waits for it.
+  const saves = useRef(Promise.resolve(true));
+  // The status whose card ripples, from a pick until the ripple has played.
+  const [picked, setPicked] = useState<{ statusId: string }>();
+  // The toast of the last save; its key makes the next one bloom anew.
+  const [bloom, setBloom] = useState<{ key: number; message: string }>();
+  const endBloom = useCallback(() => {
+    setBloom(undefined);
+  }, []);
+  const entrance = useEntrance();
+  const content = useRef<HTMLIonContentElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
+  const holdDock = useHeldPlace(content, dock);
+
+  useEffect(() => {
+    if (!picked) return;
+    const timer = setTimeout(() => {
+      setPicked(undefined);
+    }, rippleMs);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [picked]);
+
+  // Ionic hides the page, which would restart the ripple when it shows again.
+  useIonViewDidLeave(() => {
+    setPicked(undefined);
+  });
 
   const category = journal?.categories.find((candidate) => candidate.id === day?.categoryId);
   const stored = day && storedOf(day);
-  const change = day && stored ? dayChange(day.categoryId, stored, draft) : {};
-  const dirty = Object.keys(change).length > 0;
-  const needsStatus = draft.statusId === undefined && draft.note.trim() !== '';
+  const { dirty } = unsaved(form);
   // Read by the view-enter handler, which keeps its first closure.
   const view = useRef({
     search: undefined as string | undefined,
@@ -88,17 +161,25 @@ export default function Log() {
   });
   view.current.categoryId = day?.categoryId ?? '';
   view.current.date = day?.date ?? '';
-  view.current.dirty = dirty || needsStatus;
+  view.current.dirty = dirty;
 
-  const open = async (categoryId: string, date: string) => {
+  // `sent` is the draft of a save that reads its day back; `quiet` gives way to unsaved input.
+  const open = async (
+    categoryId: string,
+    date: string,
+    { sent, quiet = false }: { sent?: LogDraft; quiet?: boolean } = {},
+  ) => {
     const request = ++requests.current;
     const days = await loadDays(date, date);
-    if (request !== requests.current) return;
+    if (request !== requests.current || (quiet && unsaved(latest.current).dirty)) return;
     const next = { categoryId, date, days };
-    setDay(next);
+    holdDock();
+    const loaded = draftOf(next);
+    show({ day: next, draft: sent ? mergeDraft(latest.current.draft, sent, loaded) : loaded });
     setSegment(categoryId);
-    setDraft(draftOf(next));
-    setShowDayNote(storedOf(next).dayNote !== '');
+    setShowDayNote((shown) => (sent !== undefined && shown) || loaded.dayNote !== '');
+    // A save of the day that was left may still be running.
+    if (!sent) setBusy(false);
     setError(undefined);
   };
 
@@ -109,15 +190,23 @@ export default function Log() {
     loadJournal()
       .then(async (loaded) => {
         setJournal(loaded);
+        if (keepCategory && unsaved(latest.current).dirty) {
+          setLoadError(undefined);
+          return;
+        }
         const wanted = keepCategory ? view.current.categoryId : params.get('category');
         const target =
           loaded.categories.find((candidate) => candidate.id === wanted) ??
           loaded.categories.find((candidate) => !candidate.archived);
-        if (target) await open(target.id, logDate(params.get('date'), target.defaultDate));
-        else setDay(undefined);
+        if (target) {
+          const date = logDate(params.get('date'), target.defaultDate);
+          await open(target.id, date, { quiet: keepCategory });
+        } else show({ ...latest.current, day: undefined });
         setLoadError(undefined);
       })
       .catch((failure: unknown) => {
+        // The link never opened, so it still counts as new.
+        if (!keepCategory) view.current.search = undefined;
         setLoadError(errorKey(failure));
       });
   };
@@ -139,44 +228,82 @@ export default function Log() {
     if (entry === 'open') load(false);
   });
 
-  const toast = (message: string) =>
-    void presentToast({ message: t(message), duration: 1500, position: 'top' });
-
-  const save = async (): Promise<boolean> => {
-    if (!day) return false;
+  const store = async (asked: Day | undefined, toCalendar: boolean): Promise<boolean> => {
+    const { day, draft } = latest.current;
+    if (!day || !sameDay(day, asked)) return false;
+    const { change, needsStatus, dirty } = unsaved(latest.current);
     if (needsStatus) {
       setError('log.pickStatus');
       return false;
     }
     if (!dirty) return true;
+    const request = requests.current;
+    // A newly chosen status, saved with the button, is shown arriving in the calendar.
+    const chosen =
+      toCalendar && change.log && draft.statusId !== storedOf(day).log?.statusId
+        ? category?.statuses.find((candidate) => candidate.id === draft.statusId)
+        : undefined;
     setBusy(true);
     setError(undefined);
     try {
       await saveDay(day.date, change);
+      const message = change.log
+        ? t('log.loggedToast', { category: category?.name ?? '' })
+        : t('log.saved');
+      // Not when something else was entered or opened while the save ran.
+      const leaves =
+        chosen !== undefined &&
+        latest.current.draft === draft &&
+        request === requests.current &&
+        sameDay(day, latest.current.day) &&
+        window.location.pathname === '/log';
+      if (leaves) {
+        const { categoryId, date } = day;
+        sendToCalendar({ categoryId, date, score: chosen.score, message });
+        router.push('/calendar', 'none');
+      }
+      // Without motion the calendar plays nothing, so the message shows here.
+      if (!leaves || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setBloom((last) => ({ key: (last?.key ?? 0) + 1, message }));
+      }
+      // Another day may have been asked for, or have arrived, meanwhile.
+      if (request === requests.current && sameDay(day, latest.current.day)) {
+        await open(day.categoryId, day.date, { sent: draft }).catch(() => undefined);
+      }
     } catch (failure) {
       setError(errorKey(failure));
       return false;
     } finally {
       setBusy(false);
     }
-    toast('log.saved');
-    await open(day.categoryId, day.date).catch(() => undefined);
     return true;
   };
 
-  const remove = async () => {
+  // Saves one at a time. A second save finds nothing left to do, stores what was entered during the
+  // first, or tries again when that failed.
+  const save = (toCalendar = false): Promise<boolean> => {
+    const asked = latest.current.day;
+    saves.current = saves.current.then(() => store(asked, toCalendar));
+    return saves.current;
+  };
+
+  const remove = async ({ day, draft }: Form) => {
     if (!day) return;
     setBusy(true);
     setError(undefined);
     try {
       await deleteLog(day.date, day.categoryId);
-      const days = {
-        ...day.days,
-        logs: day.days.logs.filter((log) => log.categoryId !== day.categoryId),
-      };
-      setDay({ ...day, days });
-      setDraft({ ...draft, statusId: undefined, note: '' });
-      toast('log.removed');
+      if (sameDay(day, latest.current.day)) {
+        const days = {
+          ...day.days,
+          logs: day.days.logs.filter((log) => log.categoryId !== day.categoryId),
+        };
+        const cleared = { ...draft, statusId: undefined, note: '' };
+        holdDock();
+        show({ day: { ...day, days }, draft: mergeDraft(latest.current.draft, draft, cleared) });
+      }
+      endBloom();
+      void presentToast({ message: t('log.removed'), duration: 1500, position: 'top' });
     } catch (failure) {
       setError(errorKey(failure));
     } finally {
@@ -184,18 +311,39 @@ export default function Log() {
     }
   };
 
-  const confirmRemove = () =>
+  const confirmRemove = () => {
+    // Another day can arrive while the question is open.
+    const asked = latest.current;
     void presentAlert({
       header: t('log.removeConfirm'),
       message: t('log.removeDetail'),
       buttons: [
         { text: t('actions.cancel'), role: 'cancel' },
-        { text: t('log.removeAction'), role: 'destructive', handler: () => void remove() },
+        {
+          text: t('log.removeAction'),
+          role: 'destructive',
+          handler: () => {
+            // In line with the saves, so a later save cannot overtake it.
+            saves.current = saves.current.then(() => remove(asked)).then(() => true);
+          },
+        },
       ],
     });
+  };
 
-  // Asks before unsaved input is dropped: Save stores it first, Cancel keeps it.
-  const confirmUnsaved = (go: () => void, onCancel?: () => void) =>
+  // Saves until nothing entered is left, also what is typed while a save runs.
+  const saveAll = async (): Promise<boolean> => {
+    let sent: LogDraft;
+    do {
+      sent = latest.current.draft;
+      if (!(await save())) return false;
+      // The same draft: saved, but it could not be read back.
+    } while (latest.current.draft !== sent && unsaved(latest.current).dirty);
+    return true;
+  };
+
+  // Asks before unsaved input is dropped: Save stores it first, Cancel or a failed save keeps it.
+  const confirmUnsaved = (go: () => void, onStay?: () => void) =>
     void presentAlert({
       header: t('log.unsaved', { name: category?.name ?? '' }),
       buttons: [
@@ -204,14 +352,15 @@ export default function Log() {
         {
           text: t('actions.save'),
           handler: () => {
-            void save().then((saved) => {
+            void saveAll().then((saved) => {
               if (saved) go();
+              else onStay?.();
             });
           },
         },
       ],
       onDidDismiss: (event: CustomEvent<{ role?: string }>) => {
-        if (event.detail.role === 'cancel' || event.detail.role === 'backdrop') onCancel?.();
+        if (event.detail.role === 'cancel' || event.detail.role === 'backdrop') onStay?.();
       },
     });
   view.current.confirmUnsaved = confirmUnsaved;
@@ -221,19 +370,21 @@ export default function Log() {
     if (!next || !day || !category || categoryId === day.categoryId) return;
     // A date picked in the calendar carries over; otherwise each category opens on its own day.
     const date = explicitDate() === null ? next.defaultDate : logDate(day.date, next.defaultDate);
+    // Back to the pill of the day on screen.
+    const showCategory = () => {
+      setSegment(latest.current.day?.categoryId ?? '');
+    };
     const go = () => {
       open(categoryId, date).catch((failure: unknown) => {
-        setSegment(day.categoryId);
+        showCategory();
         setError(errorKey(failure));
       });
     };
-    if (!dirty && !needsStatus) {
+    if (!dirty) {
       go();
       return;
     }
-    confirmUnsaved(go, () => {
-      setSegment(day.categoryId);
-    });
+    confirmUnsaved(go, showCategory);
   };
 
   const revealDayNote = () => {
@@ -243,6 +394,7 @@ export default function Log() {
     }, 50);
   };
 
+  const firstRun = journal?.categories.length === 0;
   const docked = category !== undefined && day !== undefined;
   const readOnly = category?.archived === true;
   const log = stored?.log;
@@ -258,185 +410,204 @@ export default function Log() {
   const dateText = day && journal ? dayLabel(day.date, journal.today, i18n.language) : '';
 
   return (
-    <IonPage className="app-page">
+    <IonPage className="app-page log-page">
       <AppHeader />
-      <IonContent className={docked ? 'app-content' : 'app-content tab-content'}>
-        <main className="page-shell log-shell">
-          {journal?.categories.length === 0 ? (
-            <FirstRun
-              onCreated={() => {
-                load(false);
-              }}
-            />
-          ) : (
+      {!firstRun && (
+        // The string where it passes over the header; the rest scrolls with the page.
+        <div className="crystal-string">
+          <Crystal />
+        </div>
+      )}
+      <IonContent ref={content} fullscreen className="app-content">
+        <div className="dock-page">
+          {!firstRun && (
             <>
-              <div>
-                <h1 className="page-title">{t('tabs.log')}</h1>
-                {day && (
-                  <p className="page-subtitle">
-                    {relative ? `${relative} · ${dateText}` : dateText}
-                  </p>
-                )}
-              </div>
-              {journal === undefined && loadError === undefined && (
-                <IonSpinner className="page-spinner" />
-              )}
-              {loadError && (
-                <div className="form-error" role="alert">
-                  <p>{t('log.loadFailed')}</p>
-                  <IonButton
-                    fill="clear"
-                    onClick={() => {
-                      load(true);
-                    }}
-                  >
-                    {t('actions.retry')}
-                  </IonButton>
+              <Crystal />
+              <Sparkles spots={sparkles} />
+            </>
+          )}
+          <main className={`page-shell log-shell ${entrance}`}>
+            {firstRun ? (
+              <FirstRun
+                onCreated={() => {
+                  load(false);
+                }}
+              />
+            ) : (
+              <>
+                <div className="log-heading">
+                  <h1 className="page-title">{t('tabs.log')}</h1>
+                  {day && (
+                    <p className="page-subtitle">
+                      {relative ? `${relative} · ${dateText}` : dateText}
+                    </p>
+                  )}
                 </div>
-              )}
-              {journal && journal.categories.length > 0 && !category && !loadError && (
-                <section className="form-notice">
-                  <p>{t('log.noActive')}</p>
-                  <IonButton fill="clear" routerLink="/categories">
-                    {t('log.toCategories')}
-                  </IonButton>
-                </section>
-              )}
-              {category && day && (
-                <div className="log-form">
-                  {readOnly && (
+                {journal === undefined && loadError === undefined && (
+                  <IonSpinner className="page-spinner" />
+                )}
+                {loadError && (
+                  <div className="form-error" role="alert">
+                    <p>{t('log.loadFailed')}</p>
+                    <IonButton
+                      fill="clear"
+                      onClick={() => {
+                        // A link that never opened is tried again, unless that drops unsaved input.
+                        const reopen = !dirty && view.current.search === undefined;
+                        if (reopen) view.current.search = window.location.search;
+                        load(!reopen);
+                      }}
+                    >
+                      {t('actions.retry')}
+                    </IonButton>
+                  </div>
+                )}
+                {journal &&
+                  journal.categories.length > 0 &&
+                  journal.categories.every((candidate) => candidate.archived) &&
+                  !category &&
+                  !loadError && (
                     <section className="form-notice">
-                      <p>{t('log.archived', { name: category.name })}</p>
-                      <IonButton fill="clear" routerLink={`/categories/${category.id}`}>
-                        {t('log.openCategory')}
+                      <p>{t('log.noActive')}</p>
+                      <IonButton fill="clear" routerLink="/categories">
+                        {t('log.toCategories')}
                       </IonButton>
                     </section>
                   )}
-                  <h2 className="log-prompt">{category.prompt || category.name}</h2>
-                  <IonRadioGroup
-                    className="status-options"
-                    value={draft.statusId}
-                    onIonChange={(event) => {
-                      const statusId = event.detail.value as string;
-                      setDraft((current) => ({ ...current, statusId }));
-                      setError(undefined);
-                    }}
-                  >
-                    {options.map((status) => (
-                      <IonRadio
-                        key={status.id}
-                        value={status.id}
-                        className="status-option"
-                        justify="start"
-                        labelPlacement="end"
-                        disabled={readOnly}
-                        style={{ '--swatch': scoreColor(status.score) } as CSSProperties}
-                      >
-                        <span className="status-option-name">{status.name}</span>
-                        <span className="status-option-word">
-                          {t(`score.${scoreWord(status.score)}`)}
-                          {status.retired && ` · ${t('log.retiredStatus')}`}
-                        </span>
-                      </IonRadio>
-                    ))}
-                  </IonRadioGroup>
-                  <IonTextarea
-                    className="form-field"
-                    label={t('log.note', { name: category.name })}
-                    labelPlacement="stacked"
-                    fill="outline"
-                    placeholder={t('log.notePlaceholder')}
-                    value={draft.note}
-                    maxlength={noteLimit}
-                    counter
-                    autoGrow
-                    readonly={readOnly}
-                    disabled={busy}
-                    onIonInput={(event) => {
-                      const note = event.detail.value ?? '';
-                      setDraft((current) => ({ ...current, note }));
-                    }}
-                  />
-                  {showDayNote && (
+                {category && day && (
+                  <div className="log-form">
+                    {readOnly && (
+                      <section className="form-notice">
+                        <p>{t('log.archived', { name: category.name })}</p>
+                        <IonButton fill="clear" routerLink={`/categories/${category.id}`}>
+                          {t('log.openCategory')}
+                        </IonButton>
+                      </section>
+                    )}
+                    <h2 className="log-prompt">{category.prompt || category.name}</h2>
+                    <IonRadioGroup
+                      className="status-options"
+                      value={draft.statusId}
+                      onIonChange={(event) => {
+                        const statusId = event.detail.value as string;
+                        edit({ statusId });
+                        setPicked({ statusId });
+                        setError(undefined);
+                      }}
+                    >
+                      {options.map((status) => (
+                        <IonRadio
+                          key={status.id}
+                          value={status.id}
+                          className="status-option"
+                          // Not a class, which would drop Ionic's own, and never undefined, which it ignores.
+                          data-picked={String(status.id === picked?.statusId)}
+                          justify="start"
+                          labelPlacement="end"
+                          disabled={readOnly || busy}
+                          style={{ '--swatch': scoreColor(status.score) } as CSSProperties}
+                        >
+                          <span className="status-option-name">{status.name}</span>
+                          <span className="status-option-word">
+                            {t(`score.${scoreWord(status.score)}`)}
+                            {status.retired && ` · ${t('log.retiredStatus')}`}
+                          </span>
+                        </IonRadio>
+                      ))}
+                    </IonRadioGroup>
                     <IonTextarea
-                      ref={dayNoteField}
                       className="form-field"
-                      label={t('log.dayNote')}
+                      label={t('log.note', { name: category.name })}
                       labelPlacement="stacked"
-                      fill="outline"
-                      value={draft.dayNote}
+                      placeholder={t('log.notePlaceholder')}
+                      value={draft.note}
                       maxlength={noteLimit}
                       counter
                       autoGrow
-                      disabled={busy}
+                      readonly={readOnly}
                       onIonInput={(event) => {
-                        const dayNote = event.detail.value ?? '';
-                        setDraft((current) => ({ ...current, dayNote }));
+                        edit({ note: event.detail.value ?? '' });
                       }}
                     />
-                  )}
-                  {log && !readOnly && (
-                    <IonButton
-                      className="remove-log"
-                      fill="clear"
-                      color="danger"
-                      expand="block"
-                      disabled={busy}
-                      onClick={confirmRemove}
-                    >
-                      {t('log.remove')}
+                    {showDayNote && (
+                      <IonTextarea
+                        ref={dayNoteField}
+                        className="form-field"
+                        label={t('log.dayNote')}
+                        labelPlacement="stacked"
+                        value={draft.dayNote}
+                        maxlength={noteLimit}
+                        counter
+                        autoGrow
+                        onIonInput={(event) => {
+                          edit({ dayNote: event.detail.value ?? '' });
+                        }}
+                      />
+                    )}
+                    {log && !readOnly && (
+                      <IonButton
+                        className="remove-log"
+                        fill="clear"
+                        color="danger"
+                        expand="block"
+                        disabled={busy}
+                        onClick={confirmRemove}
+                      >
+                        {t('log.remove')}
+                      </IonButton>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </main>
+          {docked && (
+            <div ref={dock} className="dock-footer">
+              <div className="dock">
+                <IonSegment
+                  className="pill-segment"
+                  aria-label={t('tabs.categories')}
+                  value={segment}
+                  scrollable={segmentCategories.length > 3}
+                  onIonChange={(event) => {
+                    const categoryId = String(event.detail.value);
+                    setSegment(categoryId);
+                    select(categoryId);
+                  }}
+                >
+                  {segmentCategories.map((candidate) => (
+                    <IonSegmentButton key={candidate.id} value={candidate.id}>
+                      <IonLabel>{candidate.name}</IonLabel>
+                    </IonSegmentButton>
+                  ))}
+                </IonSegment>
+                {error && (
+                  <p className="form-error" role="alert">
+                    {t(error)}
+                  </p>
+                )}
+                <div className="log-actions">
+                  {showDayNote ? (
+                    <span />
+                  ) : (
+                    <IonButton fill="clear" className="w-link add-day-note" onClick={revealDayNote}>
+                      {t('log.addDayNote')}
                     </IonButton>
                   )}
+                  <IonButton
+                    className="save-log"
+                    disabled={busy || !dirty}
+                    onClick={() => void save(true)}
+                  >
+                    {t('actions.save')}
+                  </IonButton>
                 </div>
-              )}
-            </>
-          )}
-        </main>
-      </IonContent>
-      {docked && (
-        <IonFooter className="dock-footer">
-          <div className="dock">
-            <IonSegment
-              className="pill-segment"
-              aria-label={t('tabs.categories')}
-              value={segment}
-              scrollable={segmentCategories.length > 3}
-              onIonChange={(event) => {
-                const categoryId = String(event.detail.value);
-                setSegment(categoryId);
-                select(categoryId);
-              }}
-            >
-              {segmentCategories.map((candidate) => (
-                <IonSegmentButton key={candidate.id} value={candidate.id}>
-                  <IonLabel>{candidate.name}</IonLabel>
-                </IonSegmentButton>
-              ))}
-            </IonSegment>
-            {error && (
-              <p className="form-error" role="alert">
-                {t(error)}
-              </p>
-            )}
-            <div className="log-actions">
-              {showDayNote ? (
-                <span />
-              ) : (
-                <IonButton fill="clear" className="add-day-note" onClick={revealDayNote}>
-                  {t('log.addDayNote')}
-                </IonButton>
-              )}
-              <IonButton
-                className="save-log"
-                disabled={busy || (!dirty && !needsStatus)}
-                onClick={() => void save()}
-              >
-                {t('actions.save')}
-              </IonButton>
+              </div>
             </div>
-          </div>
-        </IonFooter>
-      )}
+          )}
+        </div>
+      </IonContent>
+      {bloom && <TulipToast key={bloom.key} message={bloom.message} onDone={endBloom} />}
     </IonPage>
   );
 }

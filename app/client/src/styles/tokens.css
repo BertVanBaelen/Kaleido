@@ -1,0 +1,97 @@
+:root {
+  color-scheme: light;
+
+  --w-page: #fbf4ea;
+  --w-surface: #fffcf6;
+  --w-input: #fff9f0;
+  --w-primary: #9a4f68;
+  --w-ink: #46343a;
+  --w-muted: #6f5f64;
+  --w-line: #ebddcb;
+  --w-edge: #e8d8c4;
+  --w-edge-strong: #dcc8ae;
+  --w-danger: #a3263a;
+  --w-shadow: 0 1px 2px rgba(90, 60, 50, 0.06), 0 10px 28px rgba(90, 60, 50, 0.07);
+  --w-shadow-small: 0 1px 2px rgba(90, 60, 50, 0.06);
+  --w-serif: 'Fraunces', Georgia, serif;
+
+  --w-gold: #c99a3e;
+  --w-tint: color-mix(in srgb, var(--w-primary) 12%, transparent);
+  --w-track: rgba(70, 52, 58, 0.06);
+  --w-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Status scale: --score-1 is score 0 (good), --score-5 is score 100 (bad). */
+  --score-1: #a9d0b2;
+  --score-2: #d2e0a6;
+  --score-3: #f6e0a0;
+  --score-4: #f4bc98;
+  --score-5: #e899a8;
+  --score-gradient: linear-gradient(
+    to right,
+    var(--score-1),
+    var(--score-2),
+    var(--score-3),
+    var(--score-4),
+    var(--score-5)
+  );
+
+  /* A bead is this highlight over its colour, plus the inner shadow. */
+  --w-gloss: radial-gradient(
+    circle at 30% 26%,
+    rgba(255, 255, 255, 0.92) 0,
+    rgba(255, 255, 255, 0.92) 8%,
+    rgba(255, 255, 255, 0) 30%
+  );
+  --w-bead-shadow:
+    inset 0 -3px 6px rgba(70, 52, 58, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+
+  /* Warm light in a page's top corner; a page can set its own. */
+  --w-glow: radial-gradient(
+      ellipse 85% 75% at 100% 0,
+      rgba(255, 232, 176, 0.55) 0,
+      rgba(255, 232, 176, 0.2) 45%,
+      rgba(255, 232, 176, 0) 100%
+    )
+    right top / 21rem 24rem no-repeat;
+  --w-glow-left: radial-gradient(
+      ellipse 85% 75% at 0 0,
+      rgba(255, 232, 176, 0.55) 0,
+      rgba(255, 232, 176, 0.2) 45%,
+      rgba(255, 232, 176, 0) 100%
+    )
+    left top / 21rem 24rem no-repeat;
+
+  /* Ionic. Shades are 12% darker, tints 10% lighter. */
+  --ion-font-family: 'Nunito', system-ui, sans-serif;
+  --ion-background-color: var(--w-page);
+  --ion-background-color-rgb: 251, 244, 234;
+  --ion-text-color: var(--w-ink);
+  --ion-text-color-rgb: 70, 52, 58;
+  --ion-border-color: var(--w-line);
+  --ion-item-background: var(--w-surface);
+  --ion-overlay-background-color: var(--w-surface);
+  --ion-backdrop-color: #5a3c32;
+  --ion-backdrop-opacity: 0.45;
+  --ion-toolbar-background: transparent;
+
+  --ion-color-primary: var(--w-primary);
+  --ion-color-primary-rgb: 154, 79, 104;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #88465c;
+  --ion-color-primary-tint: #a46177;
+
+  --ion-color-danger: var(--w-danger);
+  --ion-color-danger-rgb: 163, 38, 58;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #8f2133;
+  --ion-color-danger-tint: #ac3c4e;
+
+  --ion-color-medium: var(--w-muted);
+  --ion-color-medium-rgb: 111, 95, 100;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #625458;
+  --ion-color-medium-tint: #7d6f74;
+}

@@ -1,35 +1,27 @@
 import {
-  getConfig,
-  IonBackButton,
-  IonButtons,
+  IonButton,
   IonContent,
-  IonHeader,
+  IonIcon,
   IonItem,
-  IonLabel,
   IonList,
-  IonListHeader,
   IonPage,
-  IonRadio,
-  IonRadioGroup,
-  IonSegment,
-  IonSegmentButton,
   IonSelect,
   IonSelectOption,
-  IonTitle,
-  IonToolbar,
   useIonAlert,
   useIonRouter,
   useIonToast,
 } from '@ionic/react';
+import { chevronForwardOutline, languageOutline } from 'ionicons/icons';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cachedOwnerEmail, clearOwnerEmail } from '../api';
+import AppHeader from '../components/AppHeader';
+import FlowerField from '../components/whimsy/FlowerField';
 import { emailInitials } from '../identity';
 import { cachedPreferences, savePreferences, type Preferences } from '../preferences';
 import { signOutDisposition } from '../signOut';
+import { useEntrance } from '../useEntrance';
 
-const themes: Preferences['theme'][] = ['system', 'light', 'dark'];
-const palettes: Preferences['palette'][] = ['lavender', 'forest', 'sunset', 'rose'];
 const languages: Preferences['language'][] = ['nl', 'en'];
 
 export default function Settings() {
@@ -41,6 +33,7 @@ export default function Settings() {
   const currentPreferences = useRef(preferences);
   const savedPreferences = useRef(preferences);
   const saveRevision = useRef(0);
+  const entrance = useEntrance();
   const ownerEmail = cachedOwnerEmail() ?? '';
 
   const showError = (key: string) =>
@@ -98,19 +91,10 @@ export default function Settings() {
 
   return (
     <IonPage className="app-page settings-page">
-      <IonHeader className="app-header">
-        <IonToolbar>
-          <IonButtons slot="start">
-            <IonBackButton
-              defaultHref="/calendar"
-              text={getConfig()?.get('mode') === 'ios' ? t('actions.back') : null}
-            />
-          </IonButtons>
-          <IonTitle>{t('settings.title')}</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent className="app-content settings-content">
-        <main className="settings-shell">
+      <AppHeader settingsActive />
+      <IonContent fullscreen className="app-content">
+        <main className={`page-shell settings-shell ${entrance}`}>
+          <h1 className="page-title">{t('settings.title')}</h1>
           <section className="profile-card">
             <span className="profile-avatar" aria-hidden="true">
               {emailInitials(ownerEmail)}
@@ -121,52 +105,14 @@ export default function Settings() {
             </div>
           </section>
           <IonList className="settings-card">
-            <IonListHeader>
-              <IonLabel>{t('settings.appearance')}</IonLabel>
-            </IonListHeader>
-            <IonItem>
-              <IonSegment
-                aria-label={t('settings.theme')}
-                value={preferences.theme}
-                onIonChange={(event) => {
-                  update({ theme: event.detail.value as Preferences['theme'] });
-                }}
-              >
-                {themes.map((theme) => (
-                  <IonSegmentButton key={theme} value={theme}>
-                    <IonLabel>{t(`theme.${theme}`)}</IonLabel>
-                  </IonSegmentButton>
-                ))}
-              </IonSegment>
-            </IonItem>
-          </IonList>
-          <IonList className="settings-card">
-            <IonListHeader>
-              <IonLabel>{t('settings.palette')}</IonLabel>
-            </IonListHeader>
-            <IonRadioGroup
-              value={preferences.palette}
-              onIonChange={(event) => {
-                update({ palette: event.detail.value as Preferences['palette'] });
-              }}
-            >
-              {palettes.map((palette) => (
-                <IonItem key={palette}>
-                  <span
-                    slot="start"
-                    className="palette-swatch"
-                    data-palette={palette}
-                    aria-hidden="true"
-                  />
-                  <IonRadio value={palette}>{t(`palette.${palette}`)}</IonRadio>
-                </IonItem>
-              ))}
-            </IonRadioGroup>
-          </IonList>
-          <IonList className="settings-card">
-            <IonItem>
+            <IonItem lines="none">
+              <span slot="start" className="row-icon" aria-hidden="true">
+                <IonIcon icon={languageOutline} />
+              </span>
               <IonSelect
                 label={t('settings.language')}
+                labelPlacement="stacked"
+                toggleIcon={chevronForwardOutline}
                 okText={t('actions.ok')}
                 cancelText={t('actions.cancel')}
                 value={preferences.language}
@@ -182,34 +128,32 @@ export default function Settings() {
               </IonSelect>
             </IonItem>
           </IonList>
-          <IonList className="settings-card">
-            <IonListHeader>
-              <IonLabel>{t('settings.account')}</IonLabel>
-            </IonListHeader>
-            <IonItem
-              button
-              detail={false}
-              onClick={() => {
-                confirmSignOut('signOut.confirm', 'signOut.action', '/api/auth/sign-out', false);
-              }}
-            >
-              <IonLabel color="danger">{t('signOut.action')}</IonLabel>
-            </IonItem>
-            <IonItem
-              button
-              detail={false}
-              onClick={() => {
-                confirmSignOut(
-                  'signOut.everywhereConfirm',
-                  'signOut.everywhere',
-                  '/api/auth/sign-out-all',
-                  true,
-                );
-              }}
-            >
-              <IonLabel color="danger">{t('signOut.everywhere')}</IonLabel>
-            </IonItem>
-          </IonList>
+          <FlowerField className="settings-flowers" />
+          <IonButton
+            className="sign-out"
+            fill="outline"
+            expand="block"
+            onClick={() => {
+              confirmSignOut('signOut.confirm', 'signOut.action', '/api/auth/sign-out', false);
+            }}
+          >
+            {t('signOut.action')}
+          </IonButton>
+          <IonButton
+            className="w-link"
+            fill="clear"
+            expand="block"
+            onClick={() => {
+              confirmSignOut(
+                'signOut.everywhereConfirm',
+                'signOut.everywhere',
+                '/api/auth/sign-out-all',
+                true,
+              );
+            }}
+          >
+            {t('signOut.everywhere')}
+          </IonButton>
         </main>
       </IonContent>
     </IonPage>

@@ -37,8 +37,6 @@ describe('loadSession', () => {
           JSON.stringify({
             email: 'owner@example.com',
             language: 'nl',
-            theme: 'light',
-            palette: 'lavender',
             timeZone: 'Europe/Brussels',
           }),
           { status: 200 },
@@ -51,16 +49,10 @@ describe('loadSession', () => {
     expect(session).toEqual({
       email: 'owner@example.com',
       language: 'nl',
-      theme: 'light',
-      palette: 'lavender',
       timeZone: 'Europe/Brussels',
     });
     expect(cachedOwnerEmail()).toBe('owner@example.com');
-    expect(applyPreferences).toHaveBeenCalledWith({
-      language: 'nl',
-      theme: 'light',
-      palette: 'lavender',
-    });
+    expect(applyPreferences).toHaveBeenCalledWith({ language: 'nl' });
   });
 
   it('clears the cached owner email after sign-out', async () => {
@@ -71,8 +63,6 @@ describe('loadSession', () => {
           JSON.stringify({
             email: 'owner@example.com',
             language: 'nl',
-            theme: 'light',
-            palette: 'lavender',
           }),
           { status: 200 },
         ),
@@ -90,8 +80,6 @@ describe('loadSession', () => {
       JSON.stringify({
         email: 'owner@example.com',
         language: 'nl',
-        theme: 'light',
-        palette: 'lavender',
         timeZone,
       }),
       { status: 200 },

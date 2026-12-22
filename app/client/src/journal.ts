@@ -18,9 +18,10 @@ export interface Category {
   statuses: Status[];
 }
 
-// As stored: the server adds the date a new log defaults to.
+// As stored: the server adds the date a new log defaults to and the logging streak up to it.
 export interface JournalCategory extends Category {
   defaultDate: string;
+  streak: number;
 }
 
 export interface Journal {
@@ -96,12 +97,11 @@ export function scoreWord(score: number): ScoreWord {
   return 'veryBad';
 }
 
-// 0 is green, 50 amber and 100 red; the label is always shown next to the colour.
+// Mixes the two nearest scale stops (--score-1 is 0, --score-5 is 100, one every 25).
 export function scoreColor(score: number): string {
-  if (score <= 50) {
-    return `color-mix(in oklch, var(--score-good) ${String((50 - score) * 2)}%, var(--score-ok))`;
-  }
-  return `color-mix(in oklch, var(--score-bad) ${String((score - 50) * 2)}%, var(--score-ok))`;
+  const step = Math.min(Math.floor(score / 25), 3);
+  const share = String((score - step * 25) * 4);
+  return `color-mix(in srgb, var(--score-${String(step + 2)}) ${share}%, var(--score-${String(step + 1)}))`;
 }
 
 // The server's order: by score, then creation (new statuses come last in the array).
@@ -180,6 +180,12 @@ export function monthLabel(month: string, language: string): string {
   }).format(utcDate(`${month}-01`));
 }
 
+export function monthName(month: string, language: string): string {
+  return new Intl.DateTimeFormat(language, { month: 'long', timeZone: 'UTC' }).format(
+    utcDate(`${month}-01`),
+  );
+}
+
 // Short weekday names, Monday first, matching monthGrid's columns.
 export function weekdayNames(language: string): string[] {
   const format = new Intl.DateTimeFormat(language, { weekday: 'short', timeZone: 'UTC' });
@@ -255,6 +261,16 @@ export function dayChange(
   const dayNote = text(draft.dayNote);
   if (dayNote !== text(stored.dayNote)) change.dayNote = dayNote;
   return change;
+}
+
+// A form after its day was saved as `sent` and read back as `stored`: what was entered in the
+// meantime stays.
+export function mergeDraft(draft: LogDraft, sent: LogDraft, stored: LogDraft): LogDraft {
+  return {
+    statusId: draft.statusId === sent.statusId ? stored.statusId : draft.statusId,
+    note: draft.note === sent.note ? stored.note : draft.note,
+    dayNote: draft.dayNote === sent.dayNote ? stored.dayNote : draft.dayNote,
+  };
 }
 
 // What the Log page does when its view is entered: a new URL (from the calendar) opens its

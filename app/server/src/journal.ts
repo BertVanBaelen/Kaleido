@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance, FastifyReply, preHandlerAsyncHookHandler } from 'fastify';
-import { type Attribution, defaultDate, isTimeZone, localDate } from './dates.js';
+import { type Attribution, defaultDate, isTimeZone, localDate, streakLength } from './dates.js';
 import { transaction } from './db.js';
 
 export class JournalError extends Error {
@@ -179,21 +179,31 @@ export function journalRoutes(
       `SELECT id, name, score, retired_at FROM status WHERE category_id = ? AND user_id = ?
        ORDER BY score, created_at`,
     );
+    // shortcut: reads every log date of a category on each load; bound the query if that gets slow.
+    const logs = db.prepare('SELECT date FROM log WHERE category_id = ? AND user_id = ?');
+    const streak = (categoryId: string, from: string) => {
+      const rows = logs.all(categoryId, userId) as { date: string }[];
+      return streakLength(new Set(rows.map((row) => row.date)), from);
+    };
     return reply.send({
       today,
-      categories: categories.map(({ archived_at, ...category }) => ({
-        ...category,
-        archived: archived_at !== null,
-        defaultDate: defaultDate(category.attribution, today),
-        statuses: (
-          statuses.all(category.id, userId) as {
-            id: string;
-            name: string;
-            score: number;
-            retired_at: number | null;
-          }[]
-        ).map(({ retired_at, ...status }) => ({ ...status, retired: retired_at !== null })),
-      })),
+      categories: categories.map(({ archived_at, ...category }) => {
+        const from = defaultDate(category.attribution, today);
+        return {
+          ...category,
+          archived: archived_at !== null,
+          defaultDate: from,
+          streak: streak(category.id, from),
+          statuses: (
+            statuses.all(category.id, userId) as {
+              id: string;
+              name: string;
+              score: number;
+              retired_at: number | null;
+            }[]
+          ).map(({ retired_at, ...status }) => ({ ...status, retired: retired_at !== null })),
+        };
+      }),
     });
   });
 

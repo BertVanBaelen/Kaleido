@@ -14,21 +14,21 @@ Deploy the React build and a JSON API together from one **Node.js LTS + TypeScri
 
 ### Proposed stack at a glance
 
-| Layer                | Choice                                                                         | Why                                                                                                                  |
-| -------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| UI components        | Ionic Framework (React)                                                        | Native-looking tabs, sheets, pickers, toasts and page transitions out of the box; minimal custom UI code             |
-| Language and build   | TypeScript, Vite                                                               | One language across client and server; fast builds                                                                   |
-| PWA                  | vite-plugin-pwa (Workbox, `injectManifest`)                                    | Precached shell, offline start, push and notification-click handlers                                                 |
-| Device storage       | Dexie (IndexedDB)                                                              | Local projection and durable outbox for offline logging                                                              |
-| Server               | Node.js LTS, Fastify                                                           | Serves the built PWA and the JSON API from one process                                                               |
-| Database             | SQLite with migrations                                                         | Single file in `/data`, included in HAOS backups; no extra service                                                   |
-| Auth                 | Email code via SMTP, SimpleWebAuthn for passkeys                               | No passwords; maintained WebAuthn verification                                                                       |
-| Notifications        | Web Push with VAPID (`web-push`)                                               | Works on Android and installed iOS 16.4+ PWAs                                                                        |
-| Internationalization | i18next + react-i18next                                                        | Dutch and English in V1; all UI strings in translation files, no hard-coded text                                     |
-| Theming              | Ionic CSS variables and its dark palette                                       | Light/dark (system or manual) and a small set of colour palettes with Lavender as default, without custom components |
-| Email                | Nodemailer over SMTP to a transactional provider (e.g. Brevo, Resend, Mailgun) | Provider stays configurable; requires a verified sender domain (SPF/DKIM)                                            |
-| Tests                | Vitest, Playwright, physical phones                                            | Domain rules, API and UI flows; install, push and passkeys on real devices                                           |
-| Packaging            | Home Assistant add-on, prebuilt `amd64` image                                  | Built by GitHub Actions and published to GHCR; HAOS pulls it, so installs and updates are fast                       |
+| Layer                | Choice                                                                         | Why                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| UI components        | Ionic Framework (React)                                                        | Native-looking tabs, sheets, pickers, toasts and page transitions out of the box; minimal custom UI code         |
+| Language and build   | TypeScript, Vite                                                               | One language across client and server; fast builds                                                               |
+| PWA                  | vite-plugin-pwa (Workbox, `injectManifest`)                                    | Precached shell, offline start, push and notification-click handlers                                             |
+| Device storage       | Dexie (IndexedDB)                                                              | Local projection and durable outbox for offline logging                                                          |
+| Server               | Node.js LTS, Fastify                                                           | Serves the built PWA and the JSON API from one process                                                           |
+| Database             | SQLite with migrations                                                         | Single file in `/data`, included in HAOS backups; no extra service                                               |
+| Auth                 | Email code via SMTP, SimpleWebAuthn for passkeys                               | No passwords; maintained WebAuthn verification                                                                   |
+| Notifications        | Web Push with VAPID (`web-push`)                                               | Works on Android and installed iOS 16.4+ PWAs                                                                    |
+| Internationalization | i18next + react-i18next                                                        | Dutch and English in V1; all UI strings in translation files, no hard-coded text                                 |
+| Theming              | Ionic CSS variables, plain CSS                                                 | One light look, Whimsy, without dark mode or palettes; this replaces the earlier light/dark and palette decision |
+| Email                | Nodemailer over SMTP to a transactional provider (e.g. Brevo, Resend, Mailgun) | Provider stays configurable; requires a verified sender domain (SPF/DKIM)                                        |
+| Tests                | Vitest, Playwright, physical phones                                            | Domain rules, API and UI flows; install, push and passkeys on real devices                                       |
+| Packaging            | Home Assistant add-on, prebuilt `amd64` image                                  | Built by GitHub Actions and published to GHCR; HAOS pulls it, so installs and updates are fast                   |
 
 ### Add-on packaging (proposed repository layout)
 

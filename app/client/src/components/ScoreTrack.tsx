@@ -9,7 +9,7 @@ export default function ScoreTrack({ scores }: { scores: number[] }) {
         <span
           key={index}
           className="score-dot"
-          style={{ '--score': score, background: scoreColor(score) } as CSSProperties}
+          style={{ '--score': score, '--swatch': scoreColor(score) } as CSSProperties}
         />
       ))}
     </div>
