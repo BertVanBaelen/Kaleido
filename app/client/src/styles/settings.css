@@ -107,7 +107,7 @@ ion-list.settings-card {
 /* Fills what is left between the cards and the sign-out buttons, up to its own height. */
 .w-flowers.settings-flowers {
   position: relative;
-  flex: 1 0 64px;
+  flex: 1 1 0;
   max-height: 200px;
   margin-inline: -20px;
   opacity: 0.8;

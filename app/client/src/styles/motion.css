@@ -553,7 +553,8 @@ button.month-day:active {
   ion-button.ion-activated,
   ion-tab-button:active,
   ion-card.category-card.ion-activatable:active,
-  button:active {
+  button:active,
+  button.month-day:active {
     transform: none;
   }
 }

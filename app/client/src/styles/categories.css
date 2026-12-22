@@ -358,12 +358,12 @@ ion-modal.template-editor ion-toolbar.ios {
 .score-slider {
   --inset: 16px;
   position: relative;
-  height: 42px;
+  height: 44px;
 }
 
 .score-slider::before {
   position: absolute;
-  inset: 12px 0;
+  inset: 13px 0;
   border-radius: 999px;
   background: var(--score-gradient);
   box-shadow: inset 0 0 0 1px var(--w-line);
@@ -395,7 +395,7 @@ ion-modal.template-editor ion-toolbar.ios {
 ion-range.score-range {
   --bar-background: transparent;
   --bar-background-active: transparent;
-  --height: 42px;
+  --height: 44px;
   --knob-background: var(--w-gloss), var(--swatch);
   --knob-box-shadow: var(--w-bead-shadow), 0 0 0 4px #ffffff, 0 2px 6px 4px rgba(0, 0, 0, 0.3);
   --knob-size: 24px;

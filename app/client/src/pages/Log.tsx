@@ -202,6 +202,8 @@ export default function Log() {
         setLoadError(undefined);
       })
       .catch((failure: unknown) => {
+        // The link never opened, so it still counts as new.
+        if (!keepCategory) view.current.search = undefined;
         setLoadError(errorKey(failure));
       });
   };
@@ -427,21 +429,28 @@ export default function Log() {
                     <IonButton
                       fill="clear"
                       onClick={() => {
-                        load(true);
+                        // A link that never opened is tried again, unless that drops unsaved input.
+                        const reopen = !dirty && view.current.search === undefined;
+                        if (reopen) view.current.search = window.location.search;
+                        load(!reopen);
                       }}
                     >
                       {t('actions.retry')}
                     </IonButton>
                   </div>
                 )}
-                {journal && journal.categories.length > 0 && !category && !loadError && (
-                  <section className="form-notice">
-                    <p>{t('log.noActive')}</p>
-                    <IonButton fill="clear" routerLink="/categories">
-                      {t('log.toCategories')}
-                    </IonButton>
-                  </section>
-                )}
+                {journal &&
+                  journal.categories.length > 0 &&
+                  journal.categories.every((candidate) => candidate.archived) &&
+                  !category &&
+                  !loadError && (
+                    <section className="form-notice">
+                      <p>{t('log.noActive')}</p>
+                      <IonButton fill="clear" routerLink="/categories">
+                        {t('log.toCategories')}
+                      </IonButton>
+                    </section>
+                  )}
                 {category && day && (
                   <div className="log-form">
                     {readOnly && (
