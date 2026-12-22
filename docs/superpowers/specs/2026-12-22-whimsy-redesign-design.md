@@ -52,16 +52,16 @@ differ.
 
 **Colours** (only these; no dark variant, `color-scheme: light`):
 
-| Use | Value |
-| --- | --- |
-| Page background | `#FBF4EA` |
-| Surface (cards, sheets, tab bar) | `#FFFCF6` |
-| Input background | `#FFF9F0` |
-| Primary | `#9A4F68`, white text on it |
-| Text / muted text | `#46343A` / `#6F5F64` |
-| Divider / card edge / strong edge | `#EBDDCB` / `#E8D8C4` / `#DCC8AE` |
-| Status scale, good to bad | `#A9D0B2` `#D2E0A6` `#F6E0A0` `#F4BC98` `#E899A8` |
-| Errors and destructive actions (not on the canvas) | `#A3263A` |
+| Use                                                | Value                                             |
+| -------------------------------------------------- | ------------------------------------------------- |
+| Page background                                    | `#FBF4EA`                                         |
+| Surface (cards, sheets, tab bar)                   | `#FFFCF6`                                         |
+| Input background                                   | `#FFF9F0`                                         |
+| Primary                                            | `#9A4F68`, white text on it                       |
+| Text / muted text                                  | `#46343A` / `#6F5F64`                             |
+| Divider / card edge / strong edge                  | `#EBDDCB` / `#E8D8C4` / `#DCC8AE`                 |
+| Status scale, good to bad                          | `#A9D0B2` `#D2E0A6` `#F6E0A0` `#F4BC98` `#E899A8` |
+| Errors and destructive actions (not on the canvas) | `#A3263A`                                         |
 
 The table is the interface's colours; illustrations and the avatar's gold ring keep their canvas colours.
 
@@ -84,19 +84,19 @@ follow the new background.
 
 ## Screens
 
-| Screen | Change |
-| --- | --- |
-| Header | Tulip mark and "Kaleido" in Fraunces; avatar with a gold ring. The category editor shows the mark and name without the avatar, so a half-filled form is not left by accident. |
-| Tab bar | Full-width surface with a scalloped top edge; the active tab has a tinted pill. |
-| Sign in | Garland with hanging stars, large tulip, italic tagline, row of beads, flower field, email card. No passkey or sign-up. |
-| Code | Tulip, "Check je mail", six cells, resend link, Back and Sign in at the bottom, sparkles and flowers. |
-| Calendar | Category title, month and days logged, streak line; month card with round beads; summary card with bar and the existing legend (the canvas omits it; kept so colour is not the only cue); bottom card with category pills, selected day and month arrows. Season weather behind. |
-| Log | Title and date, hanging crystal, italic question, option cards with beads (chosen one gets a primary edge, tint and a tick in the bead), notes, bottom card with category pills and Save. |
-| Categories | Flower meadow, cards with serif name, prompt, count and bead track, "+ New category", order mode and archive restyled. |
-| Category editor | Serif title, fields, the Today/Yesterday choice (not on the canvas, kept), statuses card with bead track and ranked rows, footer Cancel / Save. |
-| Status sheet | Rounded sheet with handle, name, score chip, gradient slider with a bead thumb and dots for the other statuses, ranked comparison with the new one marked, Cancel / Add. |
-| First run | Template cards in the category card style. |
-| Settings | As on the canvas: the normal header (avatar ringed in primary), the tab bar with no tab selected, no back button. Profile card (initials and email), Language row (not on the canvas, kept), sign out and sign out everywhere. Appearance is removed. |
+| Screen          | Change                                                                                                                                                                                                                                                                           |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header          | Tulip mark and "Kaleido" in Fraunces; avatar with a gold ring. The category editor shows the mark and name without the avatar, so a half-filled form is not left by accident.                                                                                                    |
+| Tab bar         | Full-width surface with a scalloped top edge; the active tab has a tinted pill.                                                                                                                                                                                                  |
+| Sign in         | Garland with hanging stars, large tulip, italic tagline, row of beads, flower field, email card. No passkey or sign-up.                                                                                                                                                          |
+| Code            | Tulip, "Check je mail", six cells, resend link, Back and Sign in at the bottom, sparkles and flowers.                                                                                                                                                                            |
+| Calendar        | Category title, month and days logged, streak line; month card with round beads; summary card with bar and the existing legend (the canvas omits it; kept so colour is not the only cue); bottom card with category pills, selected day and month arrows. Season weather behind. |
+| Log             | Title and date, hanging crystal, italic question, option cards with beads (chosen one gets a primary edge, tint and a tick in the bead), notes, bottom card with category pills and Save.                                                                                        |
+| Categories      | Flower meadow, cards with serif name, prompt, count and bead track, "+ New category", order mode and archive restyled.                                                                                                                                                           |
+| Category editor | Serif title, fields, the Today/Yesterday choice (not on the canvas, kept), statuses card with bead track and ranked rows, footer Cancel / Save.                                                                                                                                  |
+| Status sheet    | Rounded sheet with handle, name, score chip, gradient slider with a bead thumb and dots for the other statuses, ranked comparison with the new one marked, Cancel / Add.                                                                                                         |
+| First run       | Template cards in the category card style.                                                                                                                                                                                                                                       |
+| Settings        | As on the canvas: the normal header (avatar ringed in primary), the tab bar with no tab selected, no back button. Profile card (initials and email), Language row (not on the canvas, kept), sign out and sign out everywhere. Appearance is removed.                            |
 
 All text stays translated in Dutch and English. The canvas is the reference for layout and decoration,
 not for sample data or wording; existing wording stays unless a new element needs text.
@@ -106,19 +106,19 @@ not for sample data or wording; existing wording stays unless a new element need
 CSS and inline SVG only, no animation library. With reduced motion on, everything stands still in its
 final state and the weather particles are hidden.
 
-| Name | When | What happens |
-| --- | --- | --- |
-| Rise in | A screen is entered | Its blocks fade up 14 px, slightly staggered. |
-| Calendar bloom | Month data arrives | Day beads open from the middle of the grid outwards. |
-| Glass glint | Right after the bloom | A light streak crosses the beads, top left to bottom right. |
-| Kaleidoscope turn | Previous or next month | The old grid turns away, the new one turns in. |
-| Season weather | Calendar, by the month shown | Dec to Feb snow, Mar to May blossom, Jun to Aug fireflies, Sep to Nov leaves, plus a matching corner glow. Behind the content. |
-| Tulip bloom | A log is saved | The "saved" toast has a tulip that grows and opens with petals and sparkles. Replaces the plain toast and never blocks. |
-| Jelly press | Any button or bead is pressed | Squash and spring back. |
-| Sliding tab | Tab change | The pill slides to the new tab with a small overshoot. |
-| Status ripple | A status is picked | A ring ripples from its bead and a wash of its colour crosses the card. |
-| Streak fireflies | Calendar, streak of 2 or more | "5 days in a row" with fireflies around it, one per day up to 14. |
-| Idle life | Always | Stars twinkle, crystal and flowers sway, today's ring pulses. |
+| Name              | When                          | What happens                                                                                                                   |
+| ----------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Rise in           | A screen is entered           | Its blocks fade up 14 px, slightly staggered.                                                                                  |
+| Calendar bloom    | Month data arrives            | Day beads open from the middle of the grid outwards.                                                                           |
+| Glass glint       | Right after the bloom         | A light streak crosses the beads, top left to bottom right.                                                                    |
+| Kaleidoscope turn | Previous or next month        | The old grid turns away, the new one turns in.                                                                                 |
+| Season weather    | Calendar, by the month shown  | Dec to Feb snow, Mar to May blossom, Jun to Aug fireflies, Sep to Nov leaves, plus a matching corner glow. Behind the content. |
+| Tulip bloom       | A log is saved                | The "saved" toast has a tulip that grows and opens with petals and sparkles. Replaces the plain toast and never blocks.        |
+| Jelly press       | Any button or bead is pressed | Squash and spring back.                                                                                                        |
+| Sliding tab       | Tab change                    | The pill slides to the new tab with a small overshoot.                                                                         |
+| Status ripple     | A status is picked            | A ring ripples from its bead and a wash of its colour crosses the card.                                                        |
+| Streak fireflies  | Calendar, streak of 2 or more | "5 days in a row" with fireflies around it, one per day up to 14.                                                              |
+| Idle life         | Always                        | Stars twinkle, crystal and flowers sway, today's ring pulses.                                                                  |
 
 **Streak:** for one category, the number of consecutive calendar days with a log, counting back from the
 date a new log defaults to (today or yesterday). If that date has no log yet, count back from the day
