@@ -263,6 +263,16 @@ export function dayChange(
   return change;
 }
 
+// A form after its day was saved as `sent` and read back as `stored`: what was entered in the
+// meantime stays.
+export function mergeDraft(draft: LogDraft, sent: LogDraft, stored: LogDraft): LogDraft {
+  return {
+    statusId: draft.statusId === sent.statusId ? stored.statusId : draft.statusId,
+    note: draft.note === sent.note ? stored.note : draft.note,
+    dayNote: draft.dayNote === sent.dayNote ? stored.dayNote : draft.dayNote,
+  };
+}
+
 // What the Log page does when its view is entered: a new URL (from the calendar) opens its
 // day, but unsaved input is kept on the same URL or day, and otherwise asked about first.
 export function logEntry(

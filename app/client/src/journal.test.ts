@@ -10,6 +10,7 @@ import {
   dayLabel,
   logDate,
   logEntry,
+  mergeDraft,
   monthGrid,
   monthLabel,
   monthName,
@@ -190,6 +191,27 @@ describe('dayLabel', () => {
 
   it('adds the year only for another year than today', () => {
     expect(dayLabel('2025-12-16', '2026-01-02', 'nl')).toBe('dinsdag 16 december 2025');
+  });
+});
+
+describe('mergeDraft', () => {
+  const sent = { statusId: 's1', note: 'Late ', dayNote: '' };
+  const stored = { statusId: 's1', note: 'Late', dayNote: 'Rainy' };
+
+  it('takes what the server holds when nothing was entered during the save', () => {
+    expect(mergeDraft({ ...sent }, sent, stored)).toEqual(stored);
+  });
+
+  it('keeps each field that was changed during the save', () => {
+    expect(mergeDraft({ ...sent, note: 'Late again' }, sent, stored)).toEqual({
+      ...stored,
+      note: 'Late again',
+    });
+    expect(mergeDraft({ statusId: 's2', note: '', dayNote: 'Sunny' }, sent, stored)).toEqual({
+      statusId: 's2',
+      note: '',
+      dayNote: 'Sunny',
+    });
   });
 });
 

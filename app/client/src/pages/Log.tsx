@@ -30,6 +30,7 @@ import {
   loadJournal,
   logDate,
   logEntry,
+  mergeDraft,
   saveDay,
   scoreColor,
   scoreWord,
@@ -59,6 +60,21 @@ const draftOf = (day: Day): LogDraft => {
   return { statusId: log?.statusId, note: log?.note ?? '', dayNote };
 };
 
+// The day on screen and what is entered for it.
+interface Form {
+  day: Day | undefined;
+  draft: LogDraft;
+}
+
+const unsaved = ({ day, draft }: Form) => {
+  const change = day ? dayChange(day.categoryId, storedOf(day), draft) : {};
+  const needsStatus = draft.statusId === undefined && draft.note.trim() !== '';
+  return { change, needsStatus, dirty: needsStatus || Object.keys(change).length > 0 };
+};
+
+const sameDay = (a: Day | undefined, b: Day | undefined) =>
+  a?.categoryId === b?.categoryId && a?.date === b?.date;
+
 const noteLimit = 2000;
 
 // As long as the ripple in motion.css.
@@ -76,8 +92,21 @@ export default function Log() {
   const [presentAlert] = useIonAlert();
   const [presentToast] = useIonToast();
   const [journal, setJournal] = useState<Journal>();
-  const [day, setDay] = useState<Day>();
-  const [draft, setDraft] = useState<LogDraft>({ statusId: undefined, note: '', dayNote: '' });
+  const [form, setForm] = useState<Form>({
+    day: undefined,
+    draft: { statusId: undefined, note: '', dayNote: '' },
+  });
+  const { day, draft } = form;
+  // The form as it is right now, for code that runs after a request or from an older render.
+  const latest = useRef(form);
+  const show = (next: Form) => {
+    latest.current = next;
+    setForm(next);
+  };
+  const edit = (entered: Partial<LogDraft>) => {
+    const { day, draft } = latest.current;
+    show({ day, draft: { ...draft, ...entered } });
+  };
   const [showDayNote, setShowDayNote] = useState(false);
   const [segment, setSegment] = useState('');
   const [loadError, setLoadError] = useState<string>();
@@ -85,6 +114,8 @@ export default function Log() {
   const [busy, setBusy] = useState(false);
   const dayNoteField = useRef<HTMLIonTextareaElement>(null);
   const requests = useRef(0);
+  // Settles when the last save asked for is done; the next one waits for it.
+  const saves = useRef(Promise.resolve(true));
   // The status whose card ripples, from a pick until the ripple has played.
   const [picked, setPicked] = useState<{ statusId: string }>();
   // The toast of the last save; its key makes the next one bloom anew.
@@ -114,9 +145,7 @@ export default function Log() {
 
   const category = journal?.categories.find((candidate) => candidate.id === day?.categoryId);
   const stored = day && storedOf(day);
-  const change = day && stored ? dayChange(day.categoryId, stored, draft) : {};
-  const dirty = Object.keys(change).length > 0;
-  const needsStatus = draft.statusId === undefined && draft.note.trim() !== '';
+  const { dirty } = unsaved(form);
   // Read by the view-enter handler, which keeps its first closure.
   const view = useRef({
     search: undefined as string | undefined,
@@ -129,18 +158,25 @@ export default function Log() {
   });
   view.current.categoryId = day?.categoryId ?? '';
   view.current.date = day?.date ?? '';
-  view.current.dirty = dirty || needsStatus;
+  view.current.dirty = dirty;
 
-  const open = async (categoryId: string, date: string) => {
+  // `sent` is the draft of a save that reads its day back; `quiet` gives way to unsaved input.
+  const open = async (
+    categoryId: string,
+    date: string,
+    { sent, quiet = false }: { sent?: LogDraft; quiet?: boolean } = {},
+  ) => {
     const request = ++requests.current;
     const days = await loadDays(date, date);
-    if (request !== requests.current) return;
+    if (request !== requests.current || (quiet && unsaved(latest.current).dirty)) return;
     const next = { categoryId, date, days };
     holdDock();
-    setDay(next);
+    const loaded = draftOf(next);
+    show({ day: next, draft: sent ? mergeDraft(latest.current.draft, sent, loaded) : loaded });
     setSegment(categoryId);
-    setDraft(draftOf(next));
-    setShowDayNote(storedOf(next).dayNote !== '');
+    setShowDayNote((shown) => (sent !== undefined && shown) || loaded.dayNote !== '');
+    // A save of the day that was left may still be running.
+    if (!sent) setBusy(false);
     setError(undefined);
   };
 
@@ -151,12 +187,18 @@ export default function Log() {
     loadJournal()
       .then(async (loaded) => {
         setJournal(loaded);
+        if (keepCategory && unsaved(latest.current).dirty) {
+          setLoadError(undefined);
+          return;
+        }
         const wanted = keepCategory ? view.current.categoryId : params.get('category');
         const target =
           loaded.categories.find((candidate) => candidate.id === wanted) ??
           loaded.categories.find((candidate) => !candidate.archived);
-        if (target) await open(target.id, logDate(params.get('date'), target.defaultDate));
-        else setDay(undefined);
+        if (target) {
+          const date = logDate(params.get('date'), target.defaultDate);
+          await open(target.id, date, { quiet: keepCategory });
+        } else show({ ...latest.current, day: undefined });
         setLoadError(undefined);
       })
       .catch((failure: unknown) => {
@@ -181,44 +223,61 @@ export default function Log() {
     if (entry === 'open') load(false);
   });
 
-  const save = async (): Promise<boolean> => {
-    if (!day || busy) return false;
+  const store = async (asked: Day | undefined): Promise<boolean> => {
+    const { day, draft } = latest.current;
+    if (!day || !sameDay(day, asked)) return false;
+    const { change, needsStatus, dirty } = unsaved(latest.current);
     if (needsStatus) {
       setError('log.pickStatus');
       return false;
     }
     if (!dirty) return true;
+    const request = requests.current;
     setBusy(true);
     setError(undefined);
     try {
       await saveDay(day.date, change);
+      const message = change.log
+        ? t('log.loggedToast', { category: category?.name ?? '' })
+        : t('log.saved');
+      setBloom((last) => ({ key: (last?.key ?? 0) + 1, message }));
+      // Another day may have been opened meanwhile.
+      if (request === requests.current) {
+        await open(day.categoryId, day.date, { sent: draft }).catch(() => undefined);
+      }
     } catch (failure) {
       setError(errorKey(failure));
       return false;
     } finally {
       setBusy(false);
     }
-    const message = change.log
-      ? t('log.loggedToast', { category: category?.name ?? '' })
-      : t('log.saved');
-    setBloom((last) => ({ key: (last?.key ?? 0) + 1, message }));
-    await open(day.categoryId, day.date).catch(() => undefined);
     return true;
   };
 
+  // Saves one at a time. A second save finds nothing left to do, stores what was entered during the
+  // first, or tries again when that failed.
+  const save = (): Promise<boolean> => {
+    const asked = latest.current.day;
+    saves.current = saves.current.then(() => store(asked));
+    return saves.current;
+  };
+
   const remove = async () => {
+    const { day, draft } = latest.current;
     if (!day) return;
     setBusy(true);
     setError(undefined);
     try {
       await deleteLog(day.date, day.categoryId);
-      const days = {
-        ...day.days,
-        logs: day.days.logs.filter((log) => log.categoryId !== day.categoryId),
-      };
-      holdDock();
-      setDay({ ...day, days });
-      setDraft({ ...draft, statusId: undefined, note: '' });
+      if (sameDay(day, latest.current.day)) {
+        const days = {
+          ...day.days,
+          logs: day.days.logs.filter((log) => log.categoryId !== day.categoryId),
+        };
+        const cleared = { ...draft, statusId: undefined, note: '' };
+        holdDock();
+        show({ day: { ...day, days }, draft: mergeDraft(latest.current.draft, draft, cleared) });
+      }
       endBloom();
       void presentToast({ message: t('log.removed'), duration: 1500, position: 'top' });
     } catch (failure) {
@@ -238,8 +297,19 @@ export default function Log() {
       ],
     });
 
-  // Asks before unsaved input is dropped: Save stores it first, Cancel keeps it.
-  const confirmUnsaved = (go: () => void, onCancel?: () => void) =>
+  // Saves until nothing entered is left, also what is typed while a save runs.
+  const saveAll = async (): Promise<boolean> => {
+    let sent: LogDraft;
+    do {
+      sent = latest.current.draft;
+      if (!(await save())) return false;
+      // The same draft: saved, but it could not be read back.
+    } while (latest.current.draft !== sent && unsaved(latest.current).dirty);
+    return true;
+  };
+
+  // Asks before unsaved input is dropped: Save stores it first, Cancel or a failed save keeps it.
+  const confirmUnsaved = (go: () => void, onStay?: () => void) =>
     void presentAlert({
       header: t('log.unsaved', { name: category?.name ?? '' }),
       buttons: [
@@ -248,14 +318,15 @@ export default function Log() {
         {
           text: t('actions.save'),
           handler: () => {
-            void save().then((saved) => {
+            void saveAll().then((saved) => {
               if (saved) go();
+              else onStay?.();
             });
           },
         },
       ],
       onDidDismiss: (event: CustomEvent<{ role?: string }>) => {
-        if (event.detail.role === 'cancel' || event.detail.role === 'backdrop') onCancel?.();
+        if (event.detail.role === 'cancel' || event.detail.role === 'backdrop') onStay?.();
       },
     });
   view.current.confirmUnsaved = confirmUnsaved;
@@ -265,19 +336,21 @@ export default function Log() {
     if (!next || !day || !category || categoryId === day.categoryId) return;
     // A date picked in the calendar carries over; otherwise each category opens on its own day.
     const date = explicitDate() === null ? next.defaultDate : logDate(day.date, next.defaultDate);
+    // Back to the pill of the day on screen.
+    const showCategory = () => {
+      setSegment(latest.current.day?.categoryId ?? '');
+    };
     const go = () => {
       open(categoryId, date).catch((failure: unknown) => {
-        setSegment(day.categoryId);
+        showCategory();
         setError(errorKey(failure));
       });
     };
-    if (!dirty && !needsStatus) {
+    if (!dirty) {
       go();
       return;
     }
-    confirmUnsaved(go, () => {
-      setSegment(day.categoryId);
-    });
+    confirmUnsaved(go, showCategory);
   };
 
   const revealDayNote = () => {
@@ -376,7 +449,7 @@ export default function Log() {
                       value={draft.statusId}
                       onIonChange={(event) => {
                         const statusId = event.detail.value as string;
-                        setDraft((current) => ({ ...current, statusId }));
+                        edit({ statusId });
                         setPicked({ statusId });
                         setError(undefined);
                       }}
@@ -390,7 +463,7 @@ export default function Log() {
                           data-picked={String(status.id === picked?.statusId)}
                           justify="start"
                           labelPlacement="end"
-                          disabled={readOnly}
+                          disabled={readOnly || busy}
                           style={{ '--swatch': scoreColor(status.score) } as CSSProperties}
                         >
                           <span className="status-option-name">{status.name}</span>
@@ -411,10 +484,8 @@ export default function Log() {
                       counter
                       autoGrow
                       readonly={readOnly}
-                      disabled={busy}
                       onIonInput={(event) => {
-                        const note = event.detail.value ?? '';
-                        setDraft((current) => ({ ...current, note }));
+                        edit({ note: event.detail.value ?? '' });
                       }}
                     />
                     {showDayNote && (
@@ -427,10 +498,8 @@ export default function Log() {
                         maxlength={noteLimit}
                         counter
                         autoGrow
-                        disabled={busy}
                         onIonInput={(event) => {
-                          const dayNote = event.detail.value ?? '';
-                          setDraft((current) => ({ ...current, dayNote }));
+                          edit({ dayNote: event.detail.value ?? '' });
                         }}
                       />
                     )}
@@ -486,7 +555,7 @@ export default function Log() {
                   )}
                   <IonButton
                     className="save-log"
-                    disabled={busy || (!dirty && !needsStatus)}
+                    disabled={busy || !dirty}
                     onClick={() => void save()}
                   >
                     {t('actions.save')}
