@@ -241,8 +241,8 @@ export default function Log() {
         ? t('log.loggedToast', { category: category?.name ?? '' })
         : t('log.saved');
       setBloom((last) => ({ key: (last?.key ?? 0) + 1, message }));
-      // Another day may have been opened meanwhile.
-      if (request === requests.current) {
+      // Another day may have been asked for, or have arrived, meanwhile.
+      if (request === requests.current && sameDay(day, latest.current.day)) {
         await open(day.categoryId, day.date, { sent: draft }).catch(() => undefined);
       }
     } catch (failure) {
@@ -262,8 +262,7 @@ export default function Log() {
     return saves.current;
   };
 
-  const remove = async () => {
-    const { day, draft } = latest.current;
+  const remove = async ({ day, draft }: Form) => {
     if (!day) return;
     setBusy(true);
     setError(undefined);
@@ -287,15 +286,25 @@ export default function Log() {
     }
   };
 
-  const confirmRemove = () =>
+  const confirmRemove = () => {
+    // Another day can arrive while the question is open.
+    const asked = latest.current;
     void presentAlert({
       header: t('log.removeConfirm'),
       message: t('log.removeDetail'),
       buttons: [
         { text: t('actions.cancel'), role: 'cancel' },
-        { text: t('log.removeAction'), role: 'destructive', handler: () => void remove() },
+        {
+          text: t('log.removeAction'),
+          role: 'destructive',
+          handler: () => {
+            // In line with the saves, so a later save cannot overtake it.
+            saves.current = saves.current.then(() => remove(asked)).then(() => true);
+          },
+        },
       ],
     });
+  };
 
   // Saves until nothing entered is left, also what is typed while a save runs.
   const saveAll = async (): Promise<boolean> => {
