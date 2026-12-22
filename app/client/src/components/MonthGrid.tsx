@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dayLabel, monthGrid, monthLabel, scoreColor, weekdayNames, type Log } from '../journal';
-import { sparklePath } from './whimsy/Sparkles';
 
 interface Props {
   month: string;
@@ -98,11 +97,6 @@ export default function MonthGrid({
                   />
                 )}
                 <span className="month-number">{Number(date.slice(8))}</span>
-                {notes.has(date) && (
-                  <svg className="month-star" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={sparklePath} fill="currentColor" />
-                  </svg>
-                )}
               </span>
             </button>
           );

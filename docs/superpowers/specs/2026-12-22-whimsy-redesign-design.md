@@ -106,19 +106,19 @@ not for sample data or wording; existing wording stays unless a new element need
 CSS and inline SVG only, no animation library. With reduced motion on, everything stands still in its
 final state and the weather particles are hidden.
 
-| Name              | When                          | What happens                                                                                                                                                                       |
-| ----------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rise in           | A screen is entered           | Its blocks fade up 14 px, slightly staggered.                                                                                                                                      |
-| Calendar bloom    | Month data arrives            | Day beads open from the middle of the grid outwards.                                                                                                                               |
-| Glass glint       | Right after the bloom         | A light streak crosses the beads, top left to bottom right.                                                                                                                        |
-| Kaleidoscope turn | Previous or next month        | The old grid turns away, the new one turns in.                                                                                                                                     |
-| Season weather    | Calendar, by the month shown  | Dec to Feb snow, Mar to May blossom, Jun to Aug fireflies, Sep to Nov leaves, plus a matching corner glow. Behind the content.                                                     |
-| Tulip bloom       | A status is chosen and saved  | Full screen: the tulip opens with its middle petal in the status colour, closes, and that petal draws together into a pearl that flies to the day on the calendar. A tap skips it. |
-| Jelly press       | Any button or bead is pressed | Squash and spring back.                                                                                                                                                            |
-| Sliding tab       | Tab change                    | The pill slides to the new tab with a small overshoot.                                                                                                                             |
-| Status ripple     | A status is picked            | A ring ripples from its bead and a wash of its colour crosses the card.                                                                                                            |
-| Streak fireflies  | Calendar, streak of 2 or more | "5 days in a row" with fireflies around it, one per day up to 14.                                                                                                                  |
-| Idle life         | Always                        | Stars twinkle, crystal and flowers sway, today's ring pulses.                                                                                                                      |
+| Name              | When                          | What happens                                                                                                                                                                                                                                   |
+| ----------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rise in           | A screen is entered           | Its blocks fade up 14 px, slightly staggered.                                                                                                                                                                                                  |
+| Calendar bloom    | Month data arrives            | Day beads open from the middle of the grid outwards.                                                                                                                                                                                           |
+| Glass glint       | Right after the bloom         | A light streak crosses the beads, top left to bottom right.                                                                                                                                                                                    |
+| Kaleidoscope turn | Previous or next month        | The old grid turns away, the new one turns in.                                                                                                                                                                                                 |
+| Season weather    | Calendar, by the month shown  | Dec to Feb snow, Mar to May blossom, Jun to Aug fireflies, Sep to Nov leaves, plus a matching corner glow. Behind the content.                                                                                                                 |
+| Tulip bloom       | A status is chosen and saved  | Full screen: the tulip opens with its middle petal in the status colour, closes (the side petals are lilac and blue, never a status colour), and that petal draws together into a pearl that flies to the day on the calendar. A tap skips it. |
+| Jelly press       | Any button or bead is pressed | Squash and spring back.                                                                                                                                                                                                                        |
+| Sliding tab       | Tab change                    | The pill slides to the new tab with a small overshoot.                                                                                                                                                                                         |
+| Status ripple     | A status is picked            | A ring ripples from its bead and a wash of its colour crosses the card.                                                                                                                                                                        |
+| Streak fireflies  | Calendar, streak of 2 or more | "5 days in a row" with fireflies around it, one per day up to 14.                                                                                                                                                                              |
+| Idle life         | Always                        | Stars twinkle, crystal and flowers sway, today's ring pulses.                                                                                                                                                                                  |
 
 **Streak:** for one category, the number of consecutive calendar days with a log, counting back from the
 date a new log defaults to (today or yesterday). If that date has no log yet, count back from the day
@@ -134,8 +134,7 @@ category with the journal.
 - **Short screens and large text:** the bottom card on Calendar and Log stays fixed. When the screen is
   too short for it (small phone, keyboard open, large text), it scrolls with the page instead. Save is
   always reachable.
-- **Note star:** as on the canvas, a calendar day with a note (the shown category's note or the day note)
-  has a small star, and its screen-reader label says so.
+- **Note:** a calendar day has no note marker. The screen-reader label says a day has a note.
 - **After saving:** choosing a status and pressing Save ends on the Calendar, at that category and
   month, with the day selected. A save of only a note, or one asked for by the "unsaved changes"
   question, stays put with the small tulip message. With reduced motion the Calendar opens without the

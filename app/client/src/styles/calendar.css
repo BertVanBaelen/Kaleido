@@ -153,14 +153,6 @@ button.month-day:disabled {
   position: relative;
 }
 
-.month-star {
-  position: absolute;
-  top: 12%;
-  right: 12%;
-  width: 9px;
-  height: 9px;
-}
-
 [aria-current='date'] .month-circle::after {
   position: absolute;
   inset: -1.5px;

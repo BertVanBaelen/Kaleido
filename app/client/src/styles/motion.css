@@ -561,11 +561,14 @@ button.month-day:active {
   animation-duration: 2800ms;
 }
 
+/* Neither side colour is on the status scale, so the middle petal always stands out. */
 .tulip-bloom .w-petal-left {
+  fill: #cdbfe6;
   animation-name: w-left-open-close;
 }
 
 .tulip-bloom .w-petal-right {
+  fill: #bfd8e8;
   animation-name: w-right-open-close;
 }
 
