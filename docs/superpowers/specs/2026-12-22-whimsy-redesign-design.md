@@ -113,7 +113,7 @@ final state and the weather particles are hidden.
 | Glass glint       | Right after the bloom         | A light streak crosses the beads, top left to bottom right.                                                                    |
 | Kaleidoscope turn | Previous or next month        | The old grid turns away, the new one turns in.                                                                                 |
 | Season weather    | Calendar, by the month shown  | Dec to Feb snow, Mar to May blossom, Jun to Aug fireflies, Sep to Nov leaves, plus a matching corner glow. Behind the content. |
-| Tulip bloom       | A log is saved                | The "saved" toast has a tulip that grows and opens with petals and sparkles. Replaces the plain toast and never blocks.        |
+| Tulip bloom       | A status is chosen and saved  | Full screen: the tulip opens, folds into a pearl, and the pearl flies to that day on the calendar. A tap skips it.             |
 | Jelly press       | Any button or bead is pressed | Squash and spring back.                                                                                                        |
 | Sliding tab       | Tab change                    | The pill slides to the new tab with a small overshoot.                                                                         |
 | Status ripple     | A status is picked            | A ring ripples from its bead and a wash of its colour crosses the card.                                                        |
@@ -136,8 +136,10 @@ category with the journal.
   always reachable.
 - **Note star:** as on the canvas, a calendar day with a note (the shown category's note or the day note)
   has a small star, and its screen-reader label says so.
-- **Saved toast:** "Sleep logged" (the category's name) with the tulip; a save of only the day note says
-  "Saved" as today. No streak line in the toast.
+- **After saving:** choosing a status and pressing Save ends on the Calendar, at that category and
+  month, with the day selected. A save of only a note, or one asked for by the "unsaved changes"
+  question, stays put with the small tulip message. With reduced motion the Calendar opens without the
+  animation and shows that message.
 - **Colour and status:** as today and on the canvas, a calendar day shows its status by colour. The name
   is in the selected-day card, the legend and the screen-reader label. The Whimsy scale is pale
   (about 1.3 to 2.1:1 on the card surface) and is kept as designed.

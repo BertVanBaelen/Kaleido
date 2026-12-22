@@ -10,6 +10,7 @@ import {
   IonSpinner,
   IonTextarea,
   useIonAlert,
+  useIonRouter,
   useIonToast,
   useIonViewDidLeave,
   useIonViewWillEnter,
@@ -39,6 +40,7 @@ import {
   type Journal,
   type LogDraft,
 } from '../journal';
+import { sendToCalendar } from '../landing';
 import { useEntrance } from '../useEntrance';
 import { useHeldPlace } from '../useHeldPlace';
 import FirstRun from './FirstRun';
@@ -91,6 +93,7 @@ export default function Log() {
   const { t, i18n } = useTranslation();
   const [presentAlert] = useIonAlert();
   const [presentToast] = useIonToast();
+  const router = useIonRouter();
   const [journal, setJournal] = useState<Journal>();
   const [form, setForm] = useState<Form>({
     day: undefined,
@@ -225,7 +228,7 @@ export default function Log() {
     if (entry === 'open') load(false);
   });
 
-  const store = async (asked: Day | undefined): Promise<boolean> => {
+  const store = async (asked: Day | undefined, toCalendar: boolean): Promise<boolean> => {
     const { day, draft } = latest.current;
     if (!day || !sameDay(day, asked)) return false;
     const { change, needsStatus, dirty } = unsaved(latest.current);
@@ -235,6 +238,11 @@ export default function Log() {
     }
     if (!dirty) return true;
     const request = requests.current;
+    // A newly chosen status, saved with the button, is shown arriving in the calendar.
+    const chosen =
+      toCalendar && change.log && draft.statusId !== storedOf(day).log?.statusId
+        ? category?.statuses.find((candidate) => candidate.id === draft.statusId)
+        : undefined;
     setBusy(true);
     setError(undefined);
     try {
@@ -242,7 +250,22 @@ export default function Log() {
       const message = change.log
         ? t('log.loggedToast', { category: category?.name ?? '' })
         : t('log.saved');
-      setBloom((last) => ({ key: (last?.key ?? 0) + 1, message }));
+      // Not when something else was entered or opened while the save ran.
+      const leaves =
+        chosen !== undefined &&
+        latest.current.draft === draft &&
+        request === requests.current &&
+        sameDay(day, latest.current.day) &&
+        window.location.pathname === '/log';
+      if (leaves) {
+        const { categoryId, date } = day;
+        sendToCalendar({ categoryId, date, score: chosen.score, message });
+        router.push('/calendar', 'none');
+      }
+      // Without motion the calendar plays nothing, so the message shows here.
+      if (!leaves || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setBloom((last) => ({ key: (last?.key ?? 0) + 1, message }));
+      }
       // Another day may have been asked for, or have arrived, meanwhile.
       if (request === requests.current && sameDay(day, latest.current.day)) {
         await open(day.categoryId, day.date, { sent: draft }).catch(() => undefined);
@@ -258,9 +281,9 @@ export default function Log() {
 
   // Saves one at a time. A second save finds nothing left to do, stores what was entered during the
   // first, or tries again when that failed.
-  const save = (): Promise<boolean> => {
+  const save = (toCalendar = false): Promise<boolean> => {
     const asked = latest.current.day;
-    saves.current = saves.current.then(() => store(asked));
+    saves.current = saves.current.then(() => store(asked, toCalendar));
     return saves.current;
   };
 
@@ -574,7 +597,7 @@ export default function Log() {
                   <IonButton
                     className="save-log"
                     disabled={busy || !dirty}
-                    onClick={() => void save()}
+                    onClick={() => void save(true)}
                   >
                     {t('actions.save')}
                   </IonButton>

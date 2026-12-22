@@ -16,6 +16,8 @@ interface Props {
   selected: string | undefined;
   onSelect: (date: string) => void;
   blooming: boolean;
+  // The day whose pearl is still on its way.
+  awaiting?: string | undefined;
   // The month change being shown: this grid turns away, or it turns in.
   turn: { to: 'next' | 'previous'; phase: 'out' | 'in' } | undefined;
 }
@@ -30,6 +32,7 @@ export default function MonthGrid({
   selected,
   onSelect,
   blooming,
+  awaiting,
   turn,
 }: Props) {
   const { t, i18n } = useTranslation();
@@ -65,7 +68,10 @@ export default function MonthGrid({
             <button
               key={date}
               type="button"
-              className={log ? 'month-day is-logged' : 'month-day'}
+              className={
+                log ? `month-day is-logged${date === awaiting ? ' is-awaiting' : ''}` : 'month-day'
+              }
+              data-date={date}
               // A log after the default date only exists when attribution changed; keep it visible.
               disabled={date > lastDate && !log}
               aria-label={notes.has(date) ? `${label}, ${t('calendar.hasNote')}` : label}

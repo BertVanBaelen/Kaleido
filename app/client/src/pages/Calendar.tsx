@@ -17,6 +17,7 @@ import { errorKey } from '../api';
 import AppHeader from '../components/AppHeader';
 import MonthGrid from '../components/MonthGrid';
 import SeasonSky from '../components/whimsy/SeasonSky';
+import TulipBloom from '../components/whimsy/TulipBloom';
 import {
   addDays,
   addMonths,
@@ -32,6 +33,7 @@ import {
   type Journal,
   type Log,
 } from '../journal';
+import { takeLanding, type Landing } from '../landing';
 import { particles, seasonOf } from '../season';
 import { useEntrance } from '../useEntrance';
 import { useHeldPlace } from '../useHeldPlace';
@@ -62,6 +64,8 @@ export default function Calendar() {
   const [turn, setTurn] = useState<{ to: 'next' | 'previous'; leaving?: Leaving }>();
   // The view whose bloom has played; the shown view blooms while it is another one.
   const [bloomed, setBloomed] = useState<string>();
+  // A status that Log just saved, on its way into the grid.
+  const [landing, setLanding] = useState<Landing>();
   const entrance = useEntrance();
   const requests = useRef(0);
   const content = useRef<HTMLIonContentElement>(null);
@@ -110,7 +114,14 @@ export default function Calendar() {
   useIonViewDidLeave(() => {
     setTurn(undefined);
     setBloomed(view.current.bloom);
+    setLanding(undefined);
   });
+
+  // The month does not bloom after a pearl has landed in it.
+  const land = () => {
+    setBloomed(view.current.bloom);
+    setLanding(undefined);
+  };
 
   const fetchMonth = (next: string) => {
     const request = ++requests.current;
@@ -130,6 +141,12 @@ export default function Calendar() {
 
   const load = () => {
     setLoadError(undefined);
+    const arriving = takeLanding();
+    if (arriving) {
+      setTurn(undefined);
+      // Without motion the day is just shown; Log gives the message.
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setLanding(arriving);
+    }
     loadJournal().then(
       (journalLoaded) => {
         // Read now: the month may have changed since the request.
@@ -137,14 +154,17 @@ export default function Calendar() {
         setJournal(journalLoaded);
         const { categories } = journalLoaded;
         const category =
-          categories.find((candidate) => candidate.id === current.categoryId) ??
+          categories.find(
+            (candidate) => candidate.id === (arriving?.categoryId ?? current.categoryId),
+          ) ??
           categories.find((candidate) => !candidate.archived) ??
           categories[0];
         if (!category) return;
-        const next = current.month || category.defaultDate.slice(0, 7);
+        const next =
+          arriving?.date.slice(0, 7) ?? (current.month || category.defaultDate.slice(0, 7));
         setCategoryId(category.id);
         setMonth(next);
-        setSelected(monthSelection(next, category.defaultDate, current.selected));
+        setSelected(arriving?.date ?? monthSelection(next, category.defaultDate, current.selected));
         fetchMonth(next);
       },
       (failure: unknown) => {
@@ -258,7 +278,8 @@ export default function Calendar() {
                         today={journal.today}
                         lastDate={category.defaultDate}
                         onSelect={setSelected}
-                        blooming={bloom !== undefined && bloom !== bloomed}
+                        blooming={!landing && bloom !== undefined && bloom !== bloomed}
+                        awaiting={landing?.date}
                         turn={turn && { to: turn.to, phase: leaving ? 'out' : 'in' }}
                       />
                     </section>
@@ -391,6 +412,20 @@ export default function Calendar() {
           )}
         </div>
       </IonContent>
+      {landing && (
+        <TulipBloom
+          message={landing.message}
+          color={scoreColor(landing.score)}
+          ready={
+            categoryId === landing.categoryId &&
+            (logs?.some(({ date }) => date === landing.date) ?? false)
+          }
+          target={() =>
+            content.current?.querySelector(`[data-date="${landing.date}"] .month-circle`)
+          }
+          onDone={land}
+        />
+      )}
     </IonPage>
   );
 }

@@ -519,6 +519,106 @@ button.month-day:active {
   transform: scale(0.84);
 }
 
+/* A day was logged: the tulip opens over the whole screen, folds into a pearl, and the pearl flies to
+   its day. TulipBloom.tsx has the durations. */
+.tulip-bloom {
+  position: fixed;
+  z-index: 30000;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+
+.tulip-bloom > * {
+  grid-area: 1 / 1;
+}
+
+.tulip-bloom-back {
+  place-self: stretch;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 42%, rgba(255, 232, 176, 0.75), transparent 70%),
+    var(--ion-background-color);
+  transition: opacity 500ms ease;
+  animation: w-appear 200ms ease-out;
+}
+
+/* Four times the flower of the message card. */
+.tulip-bloom-flower {
+  zoom: 4;
+}
+
+.tulip-bloom-flower .tulip-toast-flower {
+  display: block;
+  margin: 0;
+}
+
+.tulip-bloom-message {
+  margin: 0;
+  padding-inline: 24px;
+  translate: 0 170px;
+  font-family: var(--w-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: opacity 300ms ease;
+}
+
+.tulip-bloom-pearl {
+  width: 96px;
+  height: 96px;
+  opacity: 0;
+}
+
+.tulip-bloom-pearl .w-bead {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tulip-bloom.is-opened .tulip-bloom-flower {
+  animation: w-fold 450ms ease-in forwards;
+}
+
+.tulip-bloom.is-opened .tulip-bloom-pearl {
+  opacity: 1;
+}
+
+.tulip-bloom.is-opened .tulip-bloom-pearl .w-bead {
+  animation: w-pearl 450ms var(--w-spring);
+}
+
+.tulip-bloom.is-flying .tulip-bloom-back,
+.tulip-bloom.is-flying .tulip-bloom-message {
+  opacity: 0;
+}
+
+/* Its bead is still on the way. */
+.is-awaiting .month-bead {
+  visibility: hidden;
+}
+
+@keyframes w-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes w-fold {
+  to {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+}
+
+@keyframes w-pearl {
+  from {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
