@@ -288,12 +288,30 @@ ion-segment.pill-segment {
   --indicator-height: 100%;
   --padding-start: 0.25rem;
   --padding-end: 0.25rem;
-  min-width: 0;
+  min-width: 44px;
   min-height: 44px;
   font-size: 0.9375rem;
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
+}
+
+/* Up to three names that do not fit side by side (large text) wrap to a next row instead of being
+   cut off. With more, the segment scrolls. */
+ion-segment.pill-segment:not(.segment-scrollable) {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.pill-segment:not(.segment-scrollable) ion-segment-button {
+  flex: 1 1 0;
+  min-width: auto;
+  max-width: 100%;
+}
+
+/* A very long name is shortened, so that its pill still fits on the screen. */
+.pill-segment.segment-scrollable ion-segment-button {
+  max-width: min(70vw, 20rem);
 }
 
 .pill-segment ion-segment-button::part(indicator) {

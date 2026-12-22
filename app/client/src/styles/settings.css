@@ -109,8 +109,16 @@ ion-list.settings-card {
   position: relative;
   flex: 1 1 0;
   max-height: 200px;
+  container-type: size;
   margin-inline: -20px;
   opacity: 0.8;
+}
+
+/* On a short phone only a sliver is left, which shows cut-off petals. */
+@container (max-height: 64px) {
+  .w-flowers.settings-flowers svg {
+    display: none;
+  }
 }
 
 .settings-shell > .sign-out {

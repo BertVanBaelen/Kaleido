@@ -226,7 +226,7 @@ ion-input.verify-code-input {
 
 /* With the keyboard open only a sliver is left, which shows cut-off petals. */
 @container (max-height: 64px) {
-  .verify-flowers svg {
+  .w-flowers.verify-flowers svg {
     display: none;
   }
 }
