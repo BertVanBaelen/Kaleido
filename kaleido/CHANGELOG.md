@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/BertVanBaelen/Kaleido/compare/v0.3.0...v0.4.0) (2026-12-22)
+
+
+### Features
+
+* redesign every screen in the Whimsy style ([#12](https://github.com/BertVanBaelen/Kaleido/issues/12)) ([8d71758](https://github.com/BertVanBaelen/Kaleido/commit/8d7175881f9c12f439f707eb471a1a6900a92a12))
+
 ## [0.3.0](https://github.com/BertVanBaelen/Kaleido/compare/v0.2.0...v0.3.0) (2026-12-18)
 
 
