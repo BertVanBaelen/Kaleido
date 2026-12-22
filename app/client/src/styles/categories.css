@@ -1,21 +1,64 @@
 /* Categories list, first run, category editor and status sheet. */
+.categories-page {
+  --w-glow: var(--w-glow-left);
+}
+
+.categories-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* A strip of meadow always shows; the rest of it lies behind the cards, which sit at the bottom. */
+.w-flowers.category-meadow {
+  position: relative;
+  flex: none;
+  height: 200px;
+  margin: 0 -20px -120px;
+  opacity: 0.9;
+}
+
+.categories-shell > .page-spinner {
+  margin-block: auto;
+}
+
+.categories-shell > .category-cards,
+.categories-shell > .order-list {
+  margin-top: auto;
+}
+
+.categories-shell > .form-error {
+  position: relative;
+  padding: 16px;
+}
+
 .category-cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-  margin-top: 1.25rem;
+  gap: 12px;
+}
+
+.first-run .category-cards {
+  margin-top: 20px;
 }
 
 ion-card.category-card {
   margin: 0;
-  padding: 1rem 1rem 0.9rem;
+  padding: 16px;
 }
 
 .category-card-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0 16px;
+}
+
+/* The basis in rem moves the count to its own line when large text leaves the name no room. */
+.category-card-heading h2 {
+  flex: 1 1 7rem;
 }
 
 .category-card h2,
@@ -36,15 +79,21 @@ ion-card.category-card {
 }
 
 .category-card p {
-  margin: 0.25rem 0 0;
+  margin: 2px 0 0;
   color: var(--w-muted);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
 .category-card.is-archived {
+  border-style: dashed;
+  background: transparent;
   box-shadow: none;
-  opacity: 0.65;
+}
+
+.category-card.is-archived .score-track {
+  opacity: 0.55;
 }
 
 /* First run: template cards that can be skipped or adjusted before saving. */
@@ -57,30 +106,48 @@ ion-card.category-card {
   opacity: 0.5;
 }
 
+/* The canvas's switch, in both modes. */
 .category-card-heading ion-toggle {
+  --border-radius: 16px;
+  --handle-background: #ffffff;
+  --handle-background-checked: #ffffff;
+  --handle-height: 26px;
+  --handle-width: 26px;
+  --handle-max-height: none;
+  --handle-spacing: 3px;
+  --track-background: rgba(70, 52, 58, 0.45);
+  --track-background-checked: var(--w-primary);
   flex: 0 0 auto;
 }
 
+.category-card-heading ion-toggle::part(track) {
+  width: 52px;
+  height: 32px;
+}
+
 .category-card p.template-statuses {
-  margin-top: 0.6rem;
+  margin-top: 10px;
   font-size: 0.85rem;
   font-weight: 700;
 }
 
+.category-card-heading:has(ion-toggle) {
+  align-items: center;
+}
+
 .template-edit {
-  margin: 0.4rem 0 0 -0.6rem;
+  margin: 4px 0 -8px -14px;
 }
 
 .start-empty {
-  margin-top: 0.5rem;
+  margin-top: 8px;
 }
 
 .new-category {
-  margin-top: 1.25rem;
+  margin-top: 20px;
 }
 
 ion-list.order-list {
-  margin-top: 1.25rem;
   overflow: hidden;
 }
 
@@ -90,13 +157,13 @@ ion-list.order-list {
   font-weight: 700;
 }
 
-.order-list ion-label,
-.status-item ion-label {
+.order-list ion-label {
   overflow-wrap: anywhere;
 }
 
-.order-list ion-item:last-child,
-.status-item:last-child {
+/* Long enough to outrank the list's own line style. */
+ion-list.order-list ion-item.item:last-child,
+ion-list.status-list ion-item.status-item:last-child {
   --border-width: 0;
   --inner-border-width: 0;
 }
@@ -105,20 +172,24 @@ ion-list.order-list {
 .sheet-shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+  gap: 14px;
+}
+
+.category-form {
+  margin-top: 16px;
 }
 
 .sheet-shell {
   box-sizing: border-box;
-  width: min(100%, 34rem);
+  width: min(100%, 544px);
   margin-inline: auto;
-  padding: 0.5rem 1.25rem 1.5rem;
+  padding: 4px 20px 24px;
 }
 
 .form-group {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.5rem;
+  gap: 8px;
 }
 
 .form-label,
@@ -128,37 +199,44 @@ ion-list.order-list {
 }
 
 .form-card {
-  padding: 1rem;
+  padding: 16px;
 }
 
 .form-card-heading {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 16px;
+}
+
+.form-card .score-track {
+  --bar: 16px;
+  --dot: 20px;
+  margin: 20px 0 12px;
 }
 
 .form-card .form-hint {
-  margin-top: 0.75rem;
+  margin-top: 12px;
 }
 
 .score-ends {
   display: flex;
   justify-content: space-between;
   color: var(--w-muted);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 
 .status-number {
-  min-width: 1.25rem;
+  flex: 0 0 auto;
+  min-width: 18px;
   color: var(--w-muted);
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 800;
   text-align: center;
 }
 
 ion-list.status-list {
-  margin: 0.5rem -1rem 0.75rem;
+  margin: 8px 0 10px;
   padding: 0;
   background: transparent;
 }
@@ -166,29 +244,51 @@ ion-list.status-list {
 .status-item {
   --background: transparent;
   --border-color: var(--w-line);
-  --padding-start: 1rem;
-  --inner-padding-end: 1rem;
+  --inner-padding-end: 0;
+  --min-height: 56px;
+  --padding-start: 0;
+  font-size: 1rem;
   font-weight: 700;
 }
 
+.status-item .status-swatch {
+  width: 28px;
+  height: 28px;
+}
+
+.status-list .status-item ion-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
+
 .status-item [slot='start'] {
-  margin-inline-end: 0.75rem;
+  margin-inline-end: 12px;
 }
 
 .status-item.is-retired {
-  opacity: 0.6;
+  --color: var(--w-muted);
 }
 
-.status-item.is-retired ion-label {
+.status-item.is-retired .status-swatch {
+  opacity: 0.55;
+}
+
+.status-item.is-retired .status-name {
   text-decoration: line-through;
 }
 
+.editor-shell .form-notice {
+  margin: 16px 0 0;
+}
+
 .archive-button {
-  margin-top: 1rem;
+  margin-top: 16px;
 }
 
 .editor-footer .form-error {
-  width: min(100%, 38rem);
+  width: min(100%, 608px);
   box-sizing: border-box;
   margin-inline: auto;
   padding-bottom: 0;
@@ -202,6 +302,8 @@ ion-modal.status-sheet {
 }
 
 ion-modal.status-sheet::part(handle) {
+  top: 12px;
+  width: 40px;
   background: rgba(70, 52, 58, 0.22);
 }
 
@@ -209,10 +311,30 @@ ion-modal.status-sheet::part(handle) {
   --background: transparent;
 }
 
+/* iOS centres a title over the whole bar, and pads a modal's bar once more. */
+.status-sheet ion-title,
+.template-editor ion-title {
+  position: static;
+  text-align: start;
+}
+
+ion-modal.status-sheet ion-toolbar.ios,
+ion-modal.template-editor ion-toolbar.ios {
+  padding: 0;
+}
+
+.status-sheet ion-title {
+  font-size: 1.3125rem;
+}
+
 .status-sheet ion-toolbar {
+  --background: transparent;
   --border-style: none;
-  --padding-start: 1.25rem;
-  --padding-end: 1.25rem;
+  --min-height: 32px;
+  --padding-top: 24px;
+  --padding-bottom: 8px;
+  --padding-start: 20px;
+  --padding-end: 20px;
 }
 
 .status-sheet .sheet-header {
@@ -227,21 +349,66 @@ ion-modal.status-sheet::part(handle) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 16px;
+}
+
+/* The knob travels between two points one inset from the ends, so the bar and the marks of the other
+   statuses are drawn here, outside the range. */
+.score-slider {
+  --inset: 16px;
+  position: relative;
+  height: 42px;
+}
+
+.score-slider::before {
+  position: absolute;
+  inset: 12px 0;
+  border-radius: 999px;
+  background: var(--score-gradient);
+  box-shadow: inset 0 0 0 1px var(--w-line);
+  content: '';
+}
+
+/* The slider is as tall as a finger; its captions sit closer to the bar. */
+.sheet-shell .score-heading {
+  margin-bottom: -8px;
+}
+
+.sheet-shell .score-ends {
+  margin-top: -12px;
+}
+
+.score-mark {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--score) / 100);
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--w-ink);
+  border-radius: 50%;
+  background: var(--w-surface);
+  transform: translate(-50%, -50%);
 }
 
 ion-range.score-range {
-  --bar-background: var(--score-gradient);
+  --bar-background: transparent;
   --bar-background-active: transparent;
-  --bar-height: 0.75rem;
-  --bar-border-radius: 999px;
-  --knob-size: 1.75rem;
-  --knob-box-shadow: 0 0 0 3px var(--w-surface), 0 2px 6px rgba(0, 0, 0, 0.25);
-  padding-block: 0;
+  --height: 42px;
+  --knob-background: var(--w-gloss), var(--swatch);
+  --knob-box-shadow: var(--w-bead-shadow), 0 0 0 4px #ffffff, 0 2px 6px 4px rgba(0, 0, 0, 0.3);
+  --knob-size: 24px;
+  margin-inline: var(--inset);
+  padding: 0;
+}
+
+/* Android draws a resting knob at two thirds. */
+ion-range.score-range::part(knob) {
+  transform: none;
 }
 
 .sheet-subtitle {
-  margin: 0.5rem 0 0;
+  margin: 8px 0 0;
   font-family: var(--w-serif);
   font-size: 1.0625rem;
   font-weight: 600;
@@ -250,7 +417,7 @@ ion-range.score-range {
 .status-order {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.25rem;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -258,12 +425,19 @@ ion-range.score-range {
 
 .status-order li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.65rem;
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
+  gap: 0 12px;
+  min-height: 44px;
+  padding: 0 8px;
   border-radius: 16px;
+  font-size: 0.9375rem;
   font-weight: 700;
+}
+
+.status-order .status-swatch {
+  width: 22px;
+  height: 22px;
 }
 
 .status-order li.is-current {
@@ -271,21 +445,25 @@ ion-range.score-range {
 }
 
 .status-name {
-  flex: 1 1 auto;
+  flex: 1 1 5rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .status-new {
-  padding: 0.15rem 0.5rem;
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--w-primary);
   color: #ffffff;
-  font-size: 0.7rem;
+  font-size: 0.6875rem;
   font-weight: 800;
 }
 
+/* On its own line when large text leaves the name no room. */
 .status-word {
+  margin-inline-start: auto;
   color: var(--w-muted);
   font-size: 0.8125rem;
   font-weight: 400;

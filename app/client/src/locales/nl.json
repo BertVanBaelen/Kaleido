@@ -17,7 +17,6 @@
     "open": "Instellingen openen",
     "profile": "Jouw Kaleido-account",
     "language": "Taal",
-    "account": "Account",
     "saveFailed": "Je instellingen konden niet worden bewaard. Controleer je verbinding en probeer opnieuw.",
     "signOutFailed": "Afmelden is mislukt. Controleer je verbinding en probeer opnieuw."
   },
@@ -37,6 +36,7 @@
     "tagline": "Je dagen in kleur.",
     "intro": "Vul je e-mailadres in en we sturen je een aanmeldcode.",
     "email": "E-mailadres",
+    "emailPlaceholder": "naam@voorbeeld.be",
     "submit": "Verder met e-mail"
   },
   "verify": {

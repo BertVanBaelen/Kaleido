@@ -51,7 +51,7 @@ button {
   margin: 0;
   color: var(--w-ink);
   font-family: var(--w-serif);
-  font-size: 2.125rem;
+  font-size: min(2.125rem, 12vw);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -70,6 +70,15 @@ button {
   font-family: var(--w-serif);
   font-size: 1.0625rem;
   font-weight: 600;
+}
+
+/* Read out, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* Surfaces. The element names keep these above Ionic's own card and list styles. */
@@ -110,7 +119,7 @@ ion-radio.status-option::part(container) {
 /* Buttons. */
 ion-button {
   --border-radius: 22px;
-  min-height: 2.75rem;
+  min-height: 44px;
   margin: 0;
   font-size: 0.9375rem;
   font-weight: 700;
@@ -123,7 +132,7 @@ ion-button.w-primary {
   --background: var(--w-primary);
   --box-shadow: var(--w-shadow-small);
   --color: #ffffff;
-  min-height: 3rem;
+  min-height: 48px;
 }
 
 ion-button.button-outline,
@@ -134,32 +143,88 @@ ion-button.w-ghost {
   --border-width: 1.5px;
   --box-shadow: none;
   --color: var(--w-ink);
-  min-height: 3rem;
+  min-height: 48px;
 }
 
 ion-button.button-small {
-  min-height: 2.75rem;
+  min-height: 44px;
 }
 
-/* Fields. The state classes keep the colours above Ionic's outline style. */
-ion-input.form-field,
+/* A page's main actions. */
+.auth-card ion-button,
+.footer-actions ion-button,
+ion-button.new-category,
+ion-button.sign-out {
+  min-height: 54px;
+  font-size: 1rem;
+}
+
+/* A text button. */
+ion-button.w-link {
+  --color: var(--w-ink);
+  font-size: 0.9375rem;
+  text-decoration: underline;
+}
+
+/* Input fields: the label above, the box around the input itself, the same in both modes. The long
+   selectors outrank Ionic's own rules for a stacked label. */
+ion-input.form-field {
+  --highlight-height: 0;
+  --placeholder-color: var(--w-muted);
+  --placeholder-opacity: 1;
+  min-height: 0;
+  font-size: 1rem;
+}
+
+ion-input.form-field .input-control {
+  gap: 6px;
+}
+
+ion-input.form-field.label-floating .input-wrapper .input-control .label-text-wrapper {
+  max-width: 100%;
+  color: var(--w-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  transform: none;
+}
+
+ion-input.form-field .label-text {
+  white-space: normal;
+}
+
+ion-input.form-field .native-wrapper {
+  min-height: 52px;
+  border: 1.5px solid var(--w-edge-strong);
+  border-radius: 16px;
+  background: var(--w-input);
+}
+
+ion-input.form-field.has-focus .native-wrapper {
+  border-color: var(--w-primary);
+  box-shadow: 0 0 0 1px var(--w-primary);
+}
+
+ion-input.form-field .native-input {
+  height: auto;
+  padding-inline: 14px;
+  border-radius: inherit;
+}
+
+/* Text areas. The state classes keep the colours above Ionic's outline style. */
 ion-textarea.form-field {
   --background: var(--w-input);
 }
 
-ion-input.form-field.input-fill-outline:not(.ion-invalid),
 ion-textarea.form-field.textarea-fill-outline:not(.ion-invalid) {
   --border-radius: 16px;
 }
 
-ion-input.form-field.input-fill-outline:not(.has-focus):not(.ion-invalid),
 ion-textarea.form-field.textarea-fill-outline:not(.has-focus):not(.ion-invalid) {
   --border-color: var(--w-edge-strong);
   --border-width: 1.5px;
 }
 
 /* iOS has no outline fill, so the rounded field draws its own edge. */
-ion-input.form-field.ios,
 ion-textarea.form-field.ios {
   --border-width: 0;
   --padding-start: 1rem;
@@ -170,7 +235,6 @@ ion-textarea.form-field.ios {
   border-radius: 16px;
 }
 
-ion-input.form-field.ios.has-focus,
 ion-textarea.form-field.ios.has-focus {
   border-color: var(--w-primary);
 }
@@ -194,7 +258,7 @@ ion-segment.pill-segment {
   --padding-start: 0.25rem;
   --padding-end: 0.25rem;
   min-width: 0;
-  min-height: 2.75rem;
+  min-height: 44px;
   font-size: 0.9375rem;
   font-weight: 700;
   letter-spacing: 0;
@@ -246,23 +310,25 @@ ion-segment.pill-segment {
   font-weight: 700;
 }
 
-/* Scores. */
+/* Scores. A track sets the size of its bar and its beads. */
 .score-track {
+  --bar: 10px;
+  --dot: 12px;
   position: relative;
-  height: 0.75rem;
-  margin: 0.9rem 0 0.4rem;
+  height: var(--bar);
+  margin: 18px 0 6px;
   border-radius: 999px;
   background: var(--score-gradient);
   box-shadow: inset 0 0 0 1px var(--w-line);
 }
 
 .score-dot {
+  --inset: calc(var(--dot) / 2 + 3px);
   position: absolute;
   top: 50%;
-  left: calc(0.75rem + (100% - 1.5rem) * var(--score) / 100);
-  width: 1.1rem;
-  height: 1.1rem;
-  box-sizing: border-box;
+  left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--score) / 100);
+  width: var(--dot);
+  height: var(--dot);
   box-shadow:
     var(--w-bead-shadow),
     0 0 0 3px var(--w-surface),
@@ -271,7 +337,7 @@ ion-segment.pill-segment {
 }
 
 .score-chip {
-  padding: 0.3rem 0.75rem;
+  padding: 5px 12px;
   border-radius: 22px;
   color: var(--w-ink);
   font-size: 0.875rem;

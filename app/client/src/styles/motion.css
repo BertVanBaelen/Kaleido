@@ -25,6 +25,26 @@
   }
 }
 
+@keyframes w-tulip {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes w-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
 /* useEntrance puts this on a page's container; its blocks fade up one after another. */
 .is-entering > * {
   animation: w-rise 750ms cubic-bezier(0.2, 0.7, 0.2, 1) 240ms backwards;
@@ -58,6 +78,18 @@
   animation-delay: 210ms;
 }
 
+/* First run has its own entrance, inside a page that is still entering. */
+.is-entering > .first-run {
+  animation: none;
+}
+
+/* Hangs from its own top edge. */
+.w-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: w-sway 9s ease-in-out infinite;
+}
+
 .w-twinkle {
   transform-box: fill-box;
   transform-origin: center;
@@ -89,12 +121,16 @@
 
 /* Jelly press. */
 ion-button,
+ion-tab-button,
+ion-card.category-card,
 button {
   transition: transform 320ms var(--w-spring);
 }
 
 ion-button:active,
 ion-button.ion-activated,
+ion-tab-button:active,
+ion-card.category-card.ion-activatable:active,
 button:active {
   transform: scale(0.95);
 }
@@ -111,8 +147,15 @@ button.month-day:active {
     transition: none !important;
   }
 
+  /* Its handle is in a shadow root, out of reach of the rule above. */
+  ion-toggle {
+    --handle-transition: none;
+  }
+
   ion-button:active,
   ion-button.ion-activated,
+  ion-tab-button:active,
+  ion-card.category-card.ion-activatable:active,
   button:active {
     transform: none;
   }

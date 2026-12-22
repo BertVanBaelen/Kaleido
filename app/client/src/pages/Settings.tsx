@@ -1,9 +1,9 @@
 import {
+  IonButton,
   IonContent,
+  IonIcon,
   IonItem,
-  IonLabel,
   IonList,
-  IonListHeader,
   IonPage,
   IonSelect,
   IonSelectOption,
@@ -11,13 +11,16 @@ import {
   useIonRouter,
   useIonToast,
 } from '@ionic/react';
+import { chevronForwardOutline, languageOutline } from 'ionicons/icons';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cachedOwnerEmail, clearOwnerEmail } from '../api';
 import AppHeader from '../components/AppHeader';
+import FlowerField from '../components/whimsy/FlowerField';
 import { emailInitials } from '../identity';
 import { cachedPreferences, savePreferences, type Preferences } from '../preferences';
 import { signOutDisposition } from '../signOut';
+import { useEntrance } from '../useEntrance';
 
 const languages: Preferences['language'][] = ['nl', 'en'];
 
@@ -30,6 +33,7 @@ export default function Settings() {
   const currentPreferences = useRef(preferences);
   const savedPreferences = useRef(preferences);
   const saveRevision = useRef(0);
+  const entrance = useEntrance();
   const ownerEmail = cachedOwnerEmail() ?? '';
 
   const showError = (key: string) =>
@@ -89,7 +93,7 @@ export default function Settings() {
     <IonPage className="app-page settings-page">
       <AppHeader settingsActive />
       <IonContent fullscreen className="app-content">
-        <main className="page-shell settings-shell">
+        <main className={`page-shell settings-shell ${entrance}`}>
           <h1 className="page-title">{t('settings.title')}</h1>
           <section className="profile-card">
             <span className="profile-avatar" aria-hidden="true">
@@ -101,9 +105,14 @@ export default function Settings() {
             </div>
           </section>
           <IonList className="settings-card">
-            <IonItem>
+            <IonItem lines="none">
+              <span slot="start" className="row-icon" aria-hidden="true">
+                <IonIcon icon={languageOutline} />
+              </span>
               <IonSelect
                 label={t('settings.language')}
+                labelPlacement="stacked"
+                toggleIcon={chevronForwardOutline}
                 okText={t('actions.ok')}
                 cancelText={t('actions.cancel')}
                 value={preferences.language}
@@ -119,34 +128,32 @@ export default function Settings() {
               </IonSelect>
             </IonItem>
           </IonList>
-          <IonList className="settings-card">
-            <IonListHeader>
-              <IonLabel>{t('settings.account')}</IonLabel>
-            </IonListHeader>
-            <IonItem
-              button
-              detail={false}
-              onClick={() => {
-                confirmSignOut('signOut.confirm', 'signOut.action', '/api/auth/sign-out', false);
-              }}
-            >
-              <IonLabel color="danger">{t('signOut.action')}</IonLabel>
-            </IonItem>
-            <IonItem
-              button
-              detail={false}
-              onClick={() => {
-                confirmSignOut(
-                  'signOut.everywhereConfirm',
-                  'signOut.everywhere',
-                  '/api/auth/sign-out-all',
-                  true,
-                );
-              }}
-            >
-              <IonLabel color="danger">{t('signOut.everywhere')}</IonLabel>
-            </IonItem>
-          </IonList>
+          <FlowerField className="settings-flowers" />
+          <IonButton
+            className="sign-out"
+            fill="outline"
+            expand="block"
+            onClick={() => {
+              confirmSignOut('signOut.confirm', 'signOut.action', '/api/auth/sign-out', false);
+            }}
+          >
+            {t('signOut.action')}
+          </IonButton>
+          <IonButton
+            className="w-link"
+            fill="clear"
+            expand="block"
+            onClick={() => {
+              confirmSignOut(
+                'signOut.everywhereConfirm',
+                'signOut.everywhere',
+                '/api/auth/sign-out-all',
+                true,
+              );
+            }}
+          >
+            {t('signOut.everywhere')}
+          </IonButton>
         </main>
       </IonContent>
     </IonPage>

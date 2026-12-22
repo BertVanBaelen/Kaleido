@@ -17,7 +17,6 @@
     "open": "Open settings",
     "profile": "Your Kaleido account",
     "language": "Language",
-    "account": "Account",
     "saveFailed": "Your settings could not be saved. Check your connection and try again.",
     "signOutFailed": "Signing out failed. Check your connection and try again."
   },
@@ -37,6 +36,7 @@
     "tagline": "Your days in colour.",
     "intro": "Enter your email address and we'll send you a sign-in code.",
     "email": "Email address",
+    "emailPlaceholder": "name@example.com",
     "submit": "Continue with email"
   },
   "verify": {
