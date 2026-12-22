@@ -39,6 +39,7 @@ ion-card.category-card {
   margin: 0.25rem 0 0;
   color: var(--w-muted);
   font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
 .category-card.is-archived {
@@ -89,6 +90,11 @@ ion-list.order-list {
   font-weight: 700;
 }
 
+.order-list ion-label,
+.status-item ion-label {
+  overflow-wrap: anywhere;
+}
+
 .order-list ion-item:last-child,
 .status-item:last-child {
   --border-width: 0;
@@ -98,11 +104,11 @@ ion-list.order-list {
 .category-form,
 .sheet-shell {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
 .sheet-shell {
-  grid-template-columns: minmax(0, 1fr);
   box-sizing: border-box;
   width: min(100%, 34rem);
   margin-inline: auto;
