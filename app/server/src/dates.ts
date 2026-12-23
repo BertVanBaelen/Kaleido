@@ -13,15 +13,31 @@ export function defaultDate(attribution: Attribution, today: string): string {
   return attribution === 'yesterday' ? addDays(today, -1) : today;
 }
 
-// Consecutive logged days ending at `from`; an unlogged `from` is still open, so it breaks nothing.
-export function streakLength(logged: ReadonlySet<string>, from: string): number {
-  let date = logged.has(from) ? from : addDays(from, -1);
-  let length = 0;
-  while (logged.has(date)) {
-    length++;
-    date = addDays(date, -1);
+const minute = 60_000;
+const day = 24 * 60 * minute;
+
+// The moment a local date and HH:MM occur. A time the clock skips becomes the first minute after the
+// gap, a repeated one its first occurrence.
+export function instantOf(date: string, time: string, timeZone: string): number {
+  const format = new Intl.DateTimeFormat('sv-SE', {
+    timeZone,
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
+  const offsetAt = (at: number) => Date.parse(`${format.format(at).replace(' ', 'T')}Z`) - at;
+  const wall = Date.parse(`${date}T${time}Z`);
+  const before = offsetAt(wall - day);
+  const matches = [before, offsetAt(wall + day)]
+    .map((offset) => wall - offset)
+    .filter((at) => at + offsetAt(at) === wall);
+  if (matches.length > 0) return Math.min(...matches);
+  let [low, high] = [wall - day, wall + day];
+  while (high - low > minute) {
+    const middle = low + Math.floor((high - low) / minute / 2) * minute;
+    if (offsetAt(middle) === before) low = middle;
+    else high = middle;
   }
-  return length;
+  return high;
 }
 
 export function isTimeZone(timeZone: string): boolean {

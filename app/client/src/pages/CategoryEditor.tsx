@@ -2,18 +2,27 @@ import {
   IonButton,
   IonContent,
   IonFooter,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
   IonPage,
   IonSpinner,
   useIonAlert,
   useIonRouter,
 } from '@ionic/react';
+import { chevronForwardOutline, notificationsOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { errorKey } from '../api';
 import AppHeader from '../components/AppHeader';
 import CategoryForm from '../components/CategoryForm';
-import { categoryProblem, loadJournal, saveCategory, type Category } from '../journal';
+import ReminderSheet from '../components/ReminderSheet';
+import { categoryProblem, type Category, type Reminder } from '../journal';
+import { loadJournal, saveCategory, saveReminder, sync } from '../offline';
+import { enablePush } from '../push';
+import { daysText } from '../reminders';
 import { useEntrance } from '../useEntrance';
 
 const blankCategory = (): Category => ({
@@ -28,7 +37,7 @@ const blankCategory = (): Category => ({
 export default function CategoryEditor() {
   const { id = 'new' } = useParams();
   const isNew = id === 'new';
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useIonRouter();
   const [presentAlert] = useIonAlert();
   const [stored, setStored] = useState<Category>();
@@ -37,24 +46,30 @@ export default function CategoryEditor() {
   );
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [reminder, setReminder] = useState<Reminder | null>(null);
+  const [settingReminder, setSettingReminder] = useState(false);
   const entrance = useEntrance();
 
   useEffect(() => {
     if (isNew) return;
-    loadJournal().then(
-      ({ categories }) => {
-        const category = categories.find((candidate) => candidate.id === id);
-        if (!category) {
-          setError('errors.notFound');
-          return;
-        }
-        setStored(category);
-        setDraft(category);
-      },
-      (loadError: unknown) => {
-        setError(errorKey(loadError));
-      },
-    );
+    // Saving replaces the whole category, so start from the newest one.
+    sync()
+      .then(loadJournal)
+      .then(
+        ({ categories }) => {
+          const category = categories.find((candidate) => candidate.id === id);
+          if (!category) {
+            setError('errors.notFound');
+            return;
+          }
+          setStored(category);
+          setDraft(category);
+          setReminder(category.reminder);
+        },
+        (loadError: unknown) => {
+          setError(errorKey(loadError));
+        },
+      );
   }, [id, isNew]);
 
   const leave = () => {
@@ -83,6 +98,14 @@ export default function CategoryEditor() {
     } finally {
       setBusy(false);
     }
+  };
+
+  // Saved apart from the form, whose unsaved edits stay as they are.
+  const storeReminder = async (next: Reminder) => {
+    // Asks for permission within the tap. The Reminders page explains it when this device cannot.
+    if (!reminder?.enabled) void enablePush().catch(() => undefined);
+    await saveReminder(id, next);
+    setReminder(next);
   };
 
   // Archiving keeps the stored version; unsaved edits are discarded.
@@ -119,6 +142,33 @@ export default function CategoryEditor() {
             />
           )}
           {stored && !archived && (
+            <IonList className="settings-card">
+              <IonItem
+                className="reminder-row"
+                button
+                detail
+                detailIcon={chevronForwardOutline}
+                lines="none"
+                disabled={busy}
+                onClick={() => {
+                  setSettingReminder(true);
+                }}
+              >
+                <span slot="start" className="row-icon" aria-hidden="true">
+                  <IonIcon icon={notificationsOutline} />
+                </span>
+                <IonLabel>
+                  <span>{t('reminders.row')}</span>
+                  <span>
+                    {reminder?.enabled
+                      ? `${reminder.time} · ${daysText(reminder.days, i18n.language, t)}`
+                      : t('reminders.off')}
+                  </span>
+                </IonLabel>
+              </IonItem>
+            </IonList>
+          )}
+          {stored && !archived && (
             <IonButton
               className="archive-button"
               fill="clear"
@@ -134,6 +184,13 @@ export default function CategoryEditor() {
           )}
         </main>
       </IonContent>
+      <ReminderSheet
+        category={stored && settingReminder ? { ...stored, reminder } : undefined}
+        onSave={storeReminder}
+        onClose={() => {
+          setSettingReminder(false);
+        }}
+      />
       <IonFooter className="editor-footer">
         {error && (
           <p className="form-error" role="alert">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, defaultDate, localDate, streakLength } from './dates.js';
+import { addDays, defaultDate, instantOf, localDate } from './dates.js';
 
 describe('dates', () => {
   it('uses the calendar date in the given time zone', () => {
@@ -18,21 +18,28 @@ describe('dates', () => {
   });
 });
 
-describe('streakLength', () => {
-  const streak = (dates: string[], from = '2026-12-22') => streakLength(new Set(dates), from);
+describe('instantOf', () => {
+  const brussels = (date: string, time: string) =>
+    new Date(instantOf(date, time, 'Europe/Brussels')).toISOString();
 
-  it('counts consecutive logged days back from the date', () => {
-    expect(streak([])).toBe(0);
-    expect(streak(['2026-12-22', '2026-12-21'])).toBe(2);
-    expect(streak(['2026-12-22', '2026-12-20'])).toBe(1);
+  it('follows summer and winter time', () => {
+    expect(brussels('2026-12-14', '21:00')).toBe('2026-12-14T20:00:00.000Z');
+    expect(brussels('2026-07-14', '21:00')).toBe('2026-07-14T19:00:00.000Z');
+    expect(brussels('2027-03-28', '21:00')).toBe('2027-03-28T19:00:00.000Z');
+    expect(new Date(instantOf('2026-12-14', '21:00', 'UTC')).toISOString()).toBe(
+      '2026-12-14T21:00:00.000Z',
+    );
   });
 
-  it('keeps the streak while the date itself is still open', () => {
-    expect(streak(['2026-12-21', '2026-12-20'])).toBe(2);
-    expect(streak(['2026-12-20'])).toBe(0);
+  it('moves a skipped time to the first minute after the gap', () => {
+    expect(brussels('2027-03-28', '02:30')).toBe('2027-03-28T01:00:00.000Z');
+    // Lord Howe Island moves by half an hour.
+    expect(new Date(instantOf('2026-10-04', '02:15', 'Australia/Lord_Howe')).toISOString()).toBe(
+      '2026-10-03T15:30:00.000Z',
+    );
   });
 
-  it('runs across New Year', () => {
-    expect(streak(['2027-01-01', '2026-12-31'], '2027-01-01')).toBe(2);
+  it('takes the first of a repeated time', () => {
+    expect(brussels('2026-10-25', '02:30')).toBe('2026-10-25T00:30:00.000Z');
   });
 });

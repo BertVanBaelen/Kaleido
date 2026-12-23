@@ -1,9 +1,11 @@
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createApp } from './app.js';
 import { loadOptions } from './config.js';
 import { openDatabase, provisionOwner } from './db.js';
-import { writeFileSync } from 'node:fs';
 import { codeMessage, type SendCode } from './mailer.js';
+import { createPush } from './push.js';
+import { sendDueReminders } from './reminders.js';
 
 const port = Number(process.env.PORT ?? 8099);
 const options = loadOptions(process.env.KALEIDO_OPTIONS_FILE ?? '/data/options.json');
@@ -29,8 +31,18 @@ const server = createApp({ db, options, mailer });
 await server.listen({ port, host: '0.0.0.0' });
 console.log(`Kaleido listening on port ${String(port)}`);
 
+const push = options.publicUrl && createPush(db, options.publicUrl);
+const reminders =
+  push &&
+  setInterval(() => {
+    sendDueReminders(db, Date.now(), push).catch((error: unknown) => {
+      console.error('Could not check the reminders:', error);
+    });
+  }, 30_000);
+
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.on(signal, () => {
+    clearInterval(reminders);
     void server
       .close()
       .then(() => {

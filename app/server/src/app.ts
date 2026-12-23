@@ -8,7 +8,9 @@ import { dayRoutes } from './days.js';
 import { journalRoutes } from './journal.js';
 import type { Options } from './config.js';
 import { createMailer, type SendCode } from './mailer.js';
+import { reminderRoutes } from './reminders.js';
 import { sessionGuard, sessionRoutes } from './session.js';
+import { syncRoutes } from './sync.js';
 
 const isApi = (url: string) => /^\/api(?:[/?]|$)/.test(url);
 
@@ -57,6 +59,8 @@ export function createApp({
   app.register(sessionRoutes, { prefix: '/api', db, requireSession });
   app.register(journalRoutes, { prefix: '/api', db, now, requireSession });
   app.register(dayRoutes, { prefix: '/api', db, now, requireSession });
+  app.register(syncRoutes, { prefix: '/api', db, requireSession });
+  app.register(reminderRoutes, { prefix: '/api', db, now, requireSession });
 
   app.get('/health', (_request, reply) => {
     reply.header('cache-control', 'no-store');

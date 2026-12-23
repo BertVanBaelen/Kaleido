@@ -14,7 +14,8 @@ import { useTranslation } from 'react-i18next';
 import { errorKey } from '../api';
 import CategoryForm from '../components/CategoryForm';
 import ScoreTrack from '../components/ScoreTrack';
-import { categoryProblem, saveTemplates, sortStatuses, templates, type Category } from '../journal';
+import { categoryProblem, sortStatuses, templates, type Category } from '../journal';
+import { saveTemplates } from '../offline';
 import { useEntrance } from '../useEntrance';
 
 interface Template {

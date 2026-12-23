@@ -1,0 +1,114 @@
+/* What waits, conflicts or failed to sync. In front of the crystal that hangs on Log. */
+.sync-notice {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-bottom: 12px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--w-primary) 12%, var(--w-page));
+  font-weight: 700;
+}
+
+.sync-notice p {
+  flex: 1 1 11rem;
+  margin: 0;
+  padding: 6px 0;
+  line-height: 1.4;
+}
+
+.sync-notice ion-button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  margin: 0;
+}
+
+/* Most sends are done before this shows. */
+.sync-notice.is-sending {
+  overflow: hidden;
+  animation: sync-late 1ms linear 1s backwards;
+}
+
+@keyframes sync-late {
+  from {
+    height: 0;
+    margin: 0;
+    padding-block: 0;
+    opacity: 0;
+  }
+}
+
+.calendar-unsent {
+  margin: 4px 0 0;
+  color: var(--w-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.conflict-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  border: 1.5px solid var(--w-line);
+  border-radius: 22px;
+}
+
+.conflict-card :is(h3, h4, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.conflict-card h3 {
+  font-family: var(--w-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.conflict-card h3 span {
+  display: block;
+  color: var(--w-muted);
+  font-family: var(--ion-font-family);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.conflict-version {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--w-input);
+}
+
+.conflict-version h4 {
+  color: var(--w-muted);
+  font-family: var(--ion-font-family);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.conflict-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.conflict-note {
+  white-space: pre-wrap;
+}
+
+.conflict-note:empty {
+  display: none;
+}
+
+.conflict-actions {
+  display: grid;
+  gap: 4px;
+}

@@ -94,6 +94,7 @@ describe('sessions', () => {
     expect(response.statusCode).toBe(200);
     expect(response.headers['cache-control']).toBe('no-store');
     expect(response.json()).toEqual({
+      id: 1,
       email: owner,
       language: null,
       timeZone: null,
@@ -125,7 +126,9 @@ describe('sessions', () => {
     const { signIn, getSession, clock } = start();
     const token = await signIn();
     clock.now += 30 * day + 1;
-    expect((await getSession(token)).statusCode).toBe(401);
+    const response = await getSession(token);
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual({ error: 'unauthenticated' });
   });
 
   it('rejects every session when sign-in is not configured', async () => {
@@ -163,7 +166,8 @@ describe('sessions', () => {
     const second = await signIn();
     expect((await post('/api/auth/sign-out-all', first)).statusCode).toBe(204);
     expect((await getSession(first)).statusCode).toBe(401);
-    expect((await getSession(second)).statusCode).toBe(401);
+    // Tells the other device to drop its copy of the journal, which an expired session does not.
+    expect((await getSession(second)).json()).toEqual({ error: 'revoked' });
   });
 
   it('saves preferences', async () => {
@@ -172,6 +176,7 @@ describe('sessions', () => {
     const preferences = { language: 'nl' };
     expect((await putPreferences(token, preferences)).statusCode).toBe(204);
     expect((await getSession(token)).json()).toEqual({
+      id: 1,
       email: owner,
       ...preferences,
       timeZone: null,
@@ -189,6 +194,7 @@ describe('sessions', () => {
     });
     expect(response.statusCode).toBe(204);
     expect((await getSession(token)).json()).toEqual({
+      id: 1,
       email: owner,
       language: 'en',
       timeZone: null,

@@ -16,14 +16,13 @@ import { useTranslation } from 'react-i18next';
 import { errorKey } from '../api';
 import AppHeader from '../components/AppHeader';
 import MonthGrid from '../components/MonthGrid';
+import SyncNotice from '../components/SyncNotice';
 import SeasonSky from '../components/whimsy/SeasonSky';
 import TulipBloom from '../components/whimsy/TulipBloom';
 import {
   addDays,
   addMonths,
   dayLabel,
-  loadDays,
-  loadJournal,
   monthLabel,
   monthName,
   monthSelection,
@@ -34,9 +33,11 @@ import {
   type Log,
 } from '../journal';
 import { takeLanding, type Landing } from '../landing';
+import { loadDays, loadJournal } from '../offline';
 import { particles, seasonOf } from '../season';
 import { useEntrance } from '../useEntrance';
 import { useHeldPlace } from '../useHeldPlace';
+import { useSynced } from '../useSynced';
 import FirstRun from './FirstRun';
 
 // The grid of a month that is turning away.
@@ -68,6 +69,8 @@ export default function Calendar() {
   const [landing, setLanding] = useState<Landing>();
   const entrance = useEntrance();
   const requests = useRef(0);
+  // The month asked for last, which a render may not have caught up with.
+  const wanted = useRef('');
   const content = useRef<HTMLIonContentElement>(null);
   const arrows = useRef<HTMLDivElement>(null);
   const holdArrows = useHeldPlace(content, arrows);
@@ -125,6 +128,7 @@ export default function Calendar() {
 
   const fetchMonth = (next: string) => {
     const request = ++requests.current;
+    wanted.current = next;
     loadDays(`${next}-01`, addDays(`${addMonths(next, 1)}-01`, -1)).then(
       (days) => {
         if (request !== requests.current) return;
@@ -175,6 +179,20 @@ export default function Calendar() {
 
   // Logs may have changed on the Log tab, so every visit reloads the shown month.
   useIonViewWillEnter(load);
+  // A sync changes what is shown, never where the owner is.
+  useSynced(() => {
+    if (!view.current.categoryId) {
+      load();
+      return;
+    }
+    loadJournal().then(
+      (journalLoaded) => {
+        setJournal(journalLoaded);
+        fetchMonth(wanted.current);
+      },
+      () => undefined,
+    );
+  });
 
   const showMonth = (next: string) => {
     if (!category) return;
@@ -204,6 +222,11 @@ export default function Calendar() {
   ]);
   const log = logs?.find((candidate) => candidate.date === selected);
   const dayNote = days?.dayNotes.find((note) => note.date === selected)?.note;
+  const unsent = days?.unsent.filter(
+    (change) =>
+      change.date === selected &&
+      (change.categoryId === undefined || change.categoryId === categoryId),
+  );
   const summary = monthSummary(logs ?? []);
   const label = month ? monthLabel(month, i18n.language) : '';
   // Archived categories stay here, after the active ones, so their history remains visible.
@@ -239,6 +262,7 @@ export default function Calendar() {
               <FirstRun onCreated={load} />
             ) : (
               <>
+                <SyncNotice />
                 <div className="calendar-heading">
                   <h1 className="page-title">{category ? category.name : t('tabs.calendar')}</h1>
                   {category && (
@@ -375,6 +399,15 @@ export default function Calendar() {
                         <p className="calendar-note">
                           <span>{t('calendar.dayNote')}</span>
                           {dayNote}
+                        </p>
+                      )}
+                      {unsent && unsent.length > 0 && (
+                        <p className="calendar-unsent">
+                          {t(
+                            unsent.some((change) => change.blocked)
+                              ? 'sync.dayBlocked'
+                              : 'sync.dayWaiting',
+                          )}
                         </p>
                       )}
                     </div>

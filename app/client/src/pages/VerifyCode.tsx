@@ -15,6 +15,8 @@ import { ApiError, errorKey, loadSession, post } from '../api';
 import BrandMark from '../components/BrandMark';
 import FlowerField from '../components/whimsy/FlowerField';
 import Sparkles from '../components/whimsy/Sparkles';
+import { takePath } from '../landing';
+import { refreshPush } from '../push';
 import { useEntrance } from '../useEntrance';
 
 interface Challenge {
@@ -75,7 +77,8 @@ export default function VerifyCode() {
       }
       await post('/api/auth/verify', { challengeId: challenge.challengeId, code: value });
       await loadSession();
-      router.push('/calendar', 'root', 'replace');
+      void refreshPush();
+      router.push(takePath(), 'root', 'replace');
     });
 
   const resend = () =>

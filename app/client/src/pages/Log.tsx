@@ -17,8 +17,10 @@ import {
 } from '@ionic/react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { errorKey } from '../api';
 import AppHeader from '../components/AppHeader';
+import SyncNotice from '../components/SyncNotice';
 import Crystal from '../components/whimsy/Crystal';
 import Sparkles from '../components/whimsy/Sparkles';
 import TulipToast from '../components/whimsy/TulipToast';
@@ -26,13 +28,9 @@ import {
   addDays,
   dayChange,
   dayLabel,
-  deleteLog,
-  loadDays,
-  loadJournal,
   logDate,
   logEntry,
   mergeDraft,
-  saveDay,
   scoreColor,
   scoreWord,
   statusOptions,
@@ -41,11 +39,13 @@ import {
   type LogDraft,
 } from '../journal';
 import { sendToCalendar } from '../landing';
+import { deleteLog, loadDays, loadJournal, saveDay, sync } from '../offline';
 import { useEntrance } from '../useEntrance';
 import { useHeldPlace } from '../useHeldPlace';
+import { useSynced } from '../useSynced';
 import FirstRun from './FirstRun';
 
-// What the server holds for one category on one date.
+// What is stored for one category on one date.
 interface Day {
   categoryId: string;
   date: string;
@@ -94,6 +94,7 @@ export default function Log() {
   const [presentAlert] = useIonAlert();
   const [presentToast] = useIonToast();
   const router = useIonRouter();
+  const { pathname, search } = useLocation();
   const [journal, setJournal] = useState<Journal>();
   const [form, setForm] = useState<Form>({
     day: undefined,
@@ -141,8 +142,10 @@ export default function Log() {
     };
   }, [picked]);
 
+  const shown = useRef(false);
   // Ionic hides the page, which would restart the ripple when it shows again.
   useIonViewDidLeave(() => {
+    shown.current = false;
     setPicked(undefined);
   });
 
@@ -183,23 +186,46 @@ export default function Log() {
     setError(undefined);
   };
 
-  const explicitDate = () => new URLSearchParams(window.location.search).get('date');
+  // Whether the link's date was simply the day to log. Then the page moves along to the next day.
+  const onDefaultDate = useRef(false);
+  const explicitDate = () =>
+    onDefaultDate.current ? null : new URLSearchParams(window.location.search).get('date');
 
   const load = (keepCategory: boolean) => {
     const params = new URLSearchParams(window.location.search);
+    const wanted = () => (keepCategory ? latest.current.day?.categoryId : params.get('category'));
+    const request = requests.current;
+    const { draft } = latest.current;
     loadJournal()
-      .then(async (loaded) => {
+      .then(async (stored) => {
+        // A reminder can open a category this device has not heard of yet.
+        const known = stored.categories.some((candidate) => candidate.id === wanted());
+        const loaded = known || !wanted() ? stored : await sync().then(loadJournal);
+        // Another day was asked for meanwhile, which is newer than this refresh.
+        if (keepCategory && request !== requests.current) return;
+        // Something was entered while this link waited for the sync.
+        if (!keepCategory && latest.current.draft !== draft && unsaved(latest.current).dirty) {
+          view.current.confirmUnsaved(() => {
+            load(false);
+          });
+          return;
+        }
         setJournal(loaded);
+        const found = loaded.categories.find((candidate) => candidate.id === wanted());
+        if (!keepCategory && wanted() && !found && loaded.categories.length > 0) {
+          // The link never opened, so it still counts as new.
+          view.current.search = undefined;
+          setLoadError('log.unknownCategory');
+          return;
+        }
         if (keepCategory && unsaved(latest.current).dirty) {
           setLoadError(undefined);
           return;
         }
-        const wanted = keepCategory ? view.current.categoryId : params.get('category');
-        const target =
-          loaded.categories.find((candidate) => candidate.id === wanted) ??
-          loaded.categories.find((candidate) => !candidate.archived);
+        const target = found ?? loaded.categories.find((candidate) => !candidate.archived);
         if (target) {
-          const date = logDate(params.get('date'), target.defaultDate);
+          if (!keepCategory) onDefaultDate.current = params.get('date') === target.defaultDate;
+          const date = logDate(explicitDate(), target.defaultDate);
           await open(target.id, date, { quiet: keepCategory });
         } else show({ ...latest.current, day: undefined });
         setLoadError(undefined);
@@ -211,7 +237,7 @@ export default function Log() {
       });
   };
 
-  useIonViewWillEnter(() => {
+  const enter = () => {
     const { search } = window.location;
     const { categoryId, date, dirty } = view.current;
     const entry = logEntry(view.current.search, search, { categoryId, date, dirty });
@@ -226,6 +252,17 @@ export default function Log() {
     view.current.search = search;
     if (entry === 'refresh') load(true);
     if (entry === 'open') load(false);
+  };
+  useIonViewWillEnter(() => {
+    shown.current = true;
+    enter();
+  });
+  // A tapped reminder can change the link while this page is already open.
+  useEffect(() => {
+    if (shown.current && pathname === '/log' && search && search !== view.current.search) enter();
+  }, [pathname, search]);
+  useSynced(() => {
+    load(latest.current.day !== undefined);
   });
 
   const store = async (asked: Day | undefined, toCalendar: boolean): Promise<boolean> => {
@@ -246,7 +283,7 @@ export default function Log() {
     setBusy(true);
     setError(undefined);
     try {
-      await saveDay(day.date, change);
+      await saveDay(day.date, change, day.days);
       const message = change.log
         ? t('log.loggedToast', { category: category?.name ?? '' })
         : t('log.saved');
@@ -292,7 +329,7 @@ export default function Log() {
     setBusy(true);
     setError(undefined);
     try {
-      await deleteLog(day.date, day.categoryId);
+      await deleteLog(day.date, day.categoryId, day.days);
       if (sameDay(day, latest.current.day)) {
         const days = {
           ...day.days,
@@ -435,6 +472,12 @@ export default function Log() {
               />
             ) : (
               <>
+                <SyncNotice
+                  leave={(go) => {
+                    if (dirty) confirmUnsaved(go);
+                    else go();
+                  }}
+                />
                 <div className="log-heading">
                   <h1 className="page-title">{t('tabs.log')}</h1>
                   {day && (
@@ -448,7 +491,7 @@ export default function Log() {
                 )}
                 {loadError && (
                   <div className="form-error" role="alert">
-                    <p>{t('log.loadFailed')}</p>
+                    <p>{t(loadError === 'log.unknownCategory' ? loadError : 'log.loadFailed')}</p>
                     <IonButton
                       fill="clear"
                       onClick={() => {

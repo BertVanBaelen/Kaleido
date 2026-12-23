@@ -5,7 +5,8 @@
     "back": "Terug",
     "save": "Bewaren",
     "done": "Klaar",
-    "retry": "Opnieuw proberen"
+    "retry": "Opnieuw proberen",
+    "later": "Later"
   },
   "tabs": {
     "calendar": "Kalender",
@@ -29,7 +30,12 @@
     "confirm": "Afmelden op dit toestel?",
     "everywhere": "Overal afmelden",
     "everywhereConfirm": "Afmelden op al je toestellen?",
-    "reauthenticateForEverywhere": "Meld je opnieuw aan voordat je op al je toestellen kunt afmelden."
+    "reauthenticateForEverywhere": "Meld je opnieuw aan voordat je op al je toestellen kunt afmelden.",
+    "unsent_one": "{{count}} wijziging is nog niet verstuurd",
+    "unsent_other": "{{count}} wijzigingen zijn nog niet verstuurd",
+    "discard": "Verwijderen en afmelden",
+    "unsentDetail_one": "Die staat alleen op dit toestel. Als je je afmeldt, wordt ze verwijderd.",
+    "unsentDetail_other": "Die staan alleen op dit toestel. Als je je afmeldt, worden ze verwijderd."
   },
   "signIn": {
     "title": "Aanmelden",
@@ -130,7 +136,8 @@
     "noActive": "Al je categorieën zijn gearchiveerd. Zet er een terug of maak een nieuwe.",
     "toCategories": "Naar categorieën",
     "loadFailed": "Deze dag kon niet geladen worden.",
-    "retiredStatus": "Niet meer in gebruik"
+    "retiredStatus": "Niet meer in gebruik",
+    "unknownCategory": "Deze categorie staat nog niet op dit toestel."
   },
   "calendar": {
     "logged_one": "{{count}} dag gelogd",
@@ -148,6 +155,67 @@
     "next": "Volgende maand",
     "nothingLogged": "Deze maand is er nog niets gelogd.",
     "loadFailed": "Deze maand kon niet geladen worden."
+  },
+  "reminders": {
+    "title": "Meldingen",
+    "intro": "Kies per categorie wanneer je een herinnering krijgt.",
+    "summary": "{{active}} van {{total}} actief",
+    "row": "Herinnering",
+    "off": "Uit",
+    "sheetTitle": "{{name}} · melding",
+    "toggle": "Melding voor {{name}}",
+    "change": "Melding voor {{name}} aanpassen: {{time}}, {{days}}",
+    "hourLater": "Uur later",
+    "hourEarlier": "Uur vroeger",
+    "minuteLater": "Vijf minuten later",
+    "minuteEarlier": "Vijf minuten vroeger",
+    "days": "Dagen",
+    "everyDay": "Elke dag",
+    "weekdays": "Werkdagen",
+    "weekend": "Weekend",
+    "never": "Nooit",
+    "smart": "Slim melden",
+    "smartDetail": "Geen melding als je die categorie al hebt ingevuld.",
+    "timeZone": "Tijden volgens {{timeZone}}.",
+    "loadFailed": "Je meldingen konden niet worden geladen.",
+    "noCategories": "Je hebt nog geen actieve categorieën om een melding voor te krijgen.",
+    "allow": "Meldingen op dit toestel aanzetten",
+    "device": {
+      "ask": "Dit toestel toont nog geen meldingen. Je zet ze per toestel aan.",
+      "blocked": "Meldingen van Kaleido zijn geblokkeerd op dit toestel. Sta ze toe in de instellingen van je telefoon.",
+      "install": "Op een iPhone of iPad werken meldingen pas als Kaleido op je beginscherm staat. Tik op Deel en dan op Zet op beginscherm, en open Kaleido van daaruit.",
+      "unsupported": "Deze browser kan geen meldingen tonen. Loggen werkt gewoon zoals altijd."
+    }
+  },
+  "sync": {
+    "offline": "Geen verbinding. Je kunt gewoon verder loggen.",
+    "offlineWaiting_one": "Geen verbinding. {{count}} wijziging wacht om verstuurd te worden.",
+    "offlineWaiting_other": "Geen verbinding. {{count}} wijzigingen wachten om verstuurd te worden.",
+    "sending": "Je wijzigingen worden verstuurd…",
+    "expired": "Meld je opnieuw aan om te synchroniseren. Je kunt gewoon verder loggen.",
+    "signIn": "Aanmelden",
+    "blocked_one": "{{count}} wijziging wacht op je keuze.",
+    "blocked_other": "{{count}} wijzigingen wachten op je keuze.",
+    "review": "Bekijken",
+    "dayWaiting": "Nog niet verstuurd",
+    "dayBlocked": "Wacht op je keuze"
+  },
+  "conflict": {
+    "title": "Jouw keuze",
+    "changedElsewhere": "Deze dag is ook op een ander toestel gewijzigd. Welke versie wil je houden?",
+    "refused": "Deze wijziging kon niet bewaard worden.",
+    "mine": "Op dit toestel",
+    "theirs": "Al bewaard",
+    "nothing": "Niets gelogd",
+    "noNote": "Geen notitie",
+    "keepMine": "Versie van dit toestel houden",
+    "keepTheirs": "Bewaarde versie houden",
+    "change": "Aanpassen",
+    "discard": "Wijziging verwijderen"
+  },
+  "update": {
+    "ready": "Er is een nieuwe versie van Kaleido. Bewaar eerst wat je aan het invullen bent.",
+    "apply": "Vernieuwen"
   },
   "templates": {
     "sleep": {

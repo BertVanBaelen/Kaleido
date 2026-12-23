@@ -45,9 +45,13 @@ export function sessionGuard(
     const hash = token === undefined ? '' : hashSecret(token);
     const session = db
       .prepare(
-        'SELECT expires_at, user_id FROM session WHERE token_hash = ? AND revoked_at IS NULL AND user_id IS NOT NULL',
+        'SELECT expires_at, user_id, revoked_at FROM session WHERE token_hash = ? AND user_id IS NOT NULL',
       )
-      .get(hash) as { expires_at: number; user_id: number } | undefined;
+      .get(hash) as { expires_at: number; user_id: number; revoked_at: number | null } | undefined;
+    // Signed out on purpose, unlike an expired session: the device then drops its copy of the journal.
+    if (enabled && session !== undefined && session.revoked_at !== null) {
+      return reply.code(401).send({ error: 'revoked' });
+    }
     if (!enabled || token === undefined || session === undefined || session.expires_at <= time) {
       return reply.code(401).send({ error: 'unauthenticated' });
     }
@@ -73,7 +77,7 @@ export function sessionRoutes(
 
   app.get('/session', async (request, reply) => {
     const owner = db
-      .prepare(`SELECT email, language, time_zone AS timeZone FROM users WHERE id = ?`)
+      .prepare(`SELECT id, email, language, time_zone AS timeZone FROM users WHERE id = ?`)
       .get(request.userId);
     if (owner === undefined) {
       return reply.code(401).send({ error: 'unauthenticated' });
