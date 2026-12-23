@@ -3,6 +3,7 @@ import {
   IonContent,
   IonIcon,
   IonItem,
+  IonLabel,
   IonList,
   IonPage,
   IonSelect,
@@ -10,17 +11,21 @@ import {
   useIonAlert,
   useIonRouter,
   useIonToast,
+  useIonViewWillEnter,
 } from '@ionic/react';
-import { chevronForwardOutline, languageOutline } from 'ionicons/icons';
+import { chevronForwardOutline, languageOutline, notificationsOutline } from 'ionicons/icons';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cachedOwnerEmail, clearOwnerEmail } from '../api';
 import AppHeader from '../components/AppHeader';
 import FlowerField from '../components/whimsy/FlowerField';
 import { emailInitials } from '../identity';
+import { forgetJournal, loadJournal, sync, syncStatus } from '../offline';
 import { cachedPreferences, savePreferences, type Preferences } from '../preferences';
+import { disablePush } from '../push';
 import { signOutDisposition } from '../signOut';
 import { useEntrance } from '../useEntrance';
+import { useSynced } from '../useSynced';
 
 const languages: Preferences['language'][] = ['nl', 'en'];
 
@@ -33,8 +38,22 @@ export default function Settings() {
   const currentPreferences = useRef(preferences);
   const savedPreferences = useRef(preferences);
   const saveRevision = useRef(0);
+  const [reminders, setReminders] = useState<{ active: number; total: number }>();
   const entrance = useEntrance();
   const ownerEmail = cachedOwnerEmail() ?? '';
+
+  const countReminders = () => {
+    loadJournal().then(
+      (journal) => {
+        const categories = journal.categories.filter((category) => !category.archived);
+        const active = categories.filter((category) => category.reminder?.enabled).length;
+        setReminders({ active, total: categories.length });
+      },
+      () => undefined,
+    );
+  };
+  useIonViewWillEnter(countReminders);
+  useSynced(countReminders);
 
   const showError = (key: string) =>
     void presentToast({ message: t(key), duration: 4000, position: 'top', color: 'danger' });
@@ -59,6 +78,27 @@ export default function Settings() {
   };
 
   const signOut = async (path: string, everywhere: boolean) => {
+    await sync();
+    const { waiting, blocked } = syncStatus();
+    if (waiting + blocked === 0) {
+      await endSession(path, everywhere);
+      return;
+    }
+    void presentAlert({
+      header: t('signOut.unsent', { count: waiting + blocked }),
+      message: t('signOut.unsentDetail', { count: waiting + blocked }),
+      buttons: [
+        { text: t('actions.cancel'), role: 'cancel' },
+        {
+          text: t('signOut.discard'),
+          role: 'destructive',
+          handler: () => void endSession(path, everywhere),
+        },
+      ],
+    });
+  };
+
+  const endSession = async (path: string, everywhere: boolean) => {
     const response = await fetch(path, { method: 'POST', credentials: 'same-origin' }).catch(
       () => undefined,
     );
@@ -73,6 +113,8 @@ export default function Settings() {
       return;
     }
     clearOwnerEmail();
+    await forgetJournal();
+    await disablePush();
     router.push('/sign-in', 'root', 'replace');
   };
 
@@ -81,12 +123,12 @@ export default function Settings() {
       header: t(header),
       buttons: [
         { text: t('actions.cancel'), role: 'cancel' },
-        {
-          text: t(action),
-          role: 'destructive',
-          handler: () => void signOut(path, everywhere),
-        },
+        { text: t(action), role: 'destructive' },
       ],
+      // Not in the button's handler: a second question is ignored until this one is gone.
+      onDidDismiss: (event: CustomEvent<{ role?: string }>) => {
+        if (event.detail.role === 'destructive') void signOut(path, everywhere);
+      },
     });
 
   return (
@@ -105,6 +147,22 @@ export default function Settings() {
             </div>
           </section>
           <IonList className="settings-card">
+            <IonItem
+              className="reminder-row"
+              button
+              detail
+              detailIcon={chevronForwardOutline}
+              lines="full"
+              routerLink="/reminders"
+            >
+              <span slot="start" className="row-icon" aria-hidden="true">
+                <IonIcon icon={notificationsOutline} />
+              </span>
+              <IonLabel>
+                <span>{t('reminders.title')}</span>
+                {reminders && <span>{t('reminders.summary', reminders)}</span>}
+              </IonLabel>
+            </IonItem>
             <IonItem lines="none">
               <span slot="start" className="row-icon" aria-hidden="true">
                 <IonIcon icon={languageOutline} />

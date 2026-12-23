@@ -1,8 +1,9 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
-import { openDatabase, provisionOwner } from './db.js';
+import { migrations, openDatabase, provisionOwner } from './db.js';
 import { createSession, hashSecret } from './session.js';
 
 function addSession(db: ReturnType<typeof openDatabase>, tokenHash: string): void {
@@ -21,7 +22,7 @@ function revokedSessions(db: ReturnType<typeof openDatabase>): number {
 describe('database', () => {
   it('migrates an empty database to the latest version', () => {
     const db = openDatabase(':memory:');
-    expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 2 });
+    expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 3 });
     expect(db.prepare('PRAGMA foreign_keys').get()).toEqual({ foreign_keys: 1 });
     const tables = db
       .prepare("SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name")
@@ -32,7 +33,13 @@ describe('database', () => {
       'day_note',
       'email_challenge',
       'log',
+      'mutation',
+      'push_subscription',
+      'reminder',
+      'reminder_dispatch',
       'session',
+      'setting',
+      'sqlite_sequence',
       'status',
       'users',
     ]);
@@ -50,7 +57,7 @@ describe('database', () => {
       first.close();
 
       const second = openDatabase(path);
-      expect(second.prepare('PRAGMA user_version').get()).toEqual({ user_version: 2 });
+      expect(second.prepare('PRAGMA user_version').get()).toEqual({ user_version: 3 });
       expect(second.prepare('SELECT id, email, theme, palette FROM users').all()).toEqual([
         { id: 1, email: 'owner@example.com', theme: 'system', palette: 'lavender' },
       ]);
@@ -60,6 +67,42 @@ describe('database', () => {
           .get(hashSecret(token)),
       ).toEqual({ revoked_at: null });
       second.close();
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+
+  it('gives a journal from before syncing its first version', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kaleido-db-'));
+    try {
+      const path = join(dir, 'kaleido.db');
+      const old = new DatabaseSync(path);
+      migrations.slice(0, 2).forEach((migration) => {
+        old.exec(migration);
+      });
+      old.exec(`
+        PRAGMA user_version = 2;
+        INSERT INTO users (id, email) VALUES (1, 'owner@example.com');
+        INSERT INTO category (id, user_id, name, prompt, attribution, position, created_at)
+          VALUES ('c', 1, 'Sleep', '', 'today', 0, 0);
+        INSERT INTO status (id, user_id, category_id, name, score, created_at)
+          VALUES ('s', 1, 'c', 'Good', 0, 0);
+        INSERT INTO log (id, user_id, category_id, date, status_id, status_name, score, note, created_at, updated_at)
+          VALUES ('l', 1, 'c', '2026-12-13', 's', 'Good', 0, 'Kept', 0, 0);
+        INSERT INTO day_note (user_id, date, note, updated_at) VALUES (1, '2026-12-13', 'Kept too', 0);
+      `);
+      old.close();
+
+      const db = openDatabase(path);
+      const { id } = db.prepare('SELECT id FROM mutation').get() as { id: string };
+      expect(id).toMatch(/^[0-9a-f]{32}$/);
+      expect(
+        db.prepare('SELECT note, mutation.id, deleted_at FROM log JOIN mutation USING (rev)').get(),
+      ).toEqual({ note: 'Kept', id, deleted_at: null });
+      expect(
+        db.prepare('SELECT note, mutation.id FROM day_note JOIN mutation USING (rev)').get(),
+      ).toEqual({ note: 'Kept too', id });
+      db.close();
     } finally {
       rmSync(dir, { recursive: true });
     }

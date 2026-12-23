@@ -20,10 +20,13 @@ import { useTranslation } from 'react-i18next';
 import { errorKey } from '../api';
 import AppHeader from '../components/AppHeader';
 import ScoreTrack from '../components/ScoreTrack';
+import SyncNotice from '../components/SyncNotice';
 import FlowerField from '../components/whimsy/FlowerField';
 import Sparkles from '../components/whimsy/Sparkles';
-import { loadJournal, moveItem, saveOrder, type JournalCategory } from '../journal';
+import { moveItem, type JournalCategory } from '../journal';
+import { loadJournal, saveOrder } from '../offline';
 import { useEntrance } from '../useEntrance';
+import { useSynced } from '../useSynced';
 import FirstRun from './FirstRun';
 
 function CategoryCard({ category }: { category: JournalCategory }) {
@@ -66,6 +69,9 @@ export default function Categories() {
     );
   };
   useIonViewWillEnter(load);
+  useSynced(() => {
+    if (!ordering) load();
+  });
 
   const active = categories?.filter((category) => !category.archived) ?? [];
   const archived = categories?.filter((category) => category.archived) ?? [];
@@ -96,6 +102,7 @@ export default function Categories() {
             <FirstRun onCreated={load} />
           ) : (
             <>
+              <SyncNotice />
               <div className="page-heading">
                 <div>
                   <h1 className="page-title">{t('tabs.categories')}</h1>

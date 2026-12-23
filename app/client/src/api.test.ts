@@ -1,3 +1,4 @@
+import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const applyPreferences = vi.hoisted(() => vi.fn());
@@ -35,6 +36,7 @@ describe('loadSession', () => {
       vi.fn().mockResolvedValue(
         new Response(
           JSON.stringify({
+            id: 1,
             email: 'owner@example.com',
             language: 'nl',
             timeZone: 'Europe/Brussels',
@@ -47,6 +49,7 @@ describe('loadSession', () => {
     const session = await loadSession();
 
     expect(session).toEqual({
+      id: 1,
       email: 'owner@example.com',
       language: 'nl',
       timeZone: 'Europe/Brussels',
@@ -61,6 +64,7 @@ describe('loadSession', () => {
       vi.fn().mockResolvedValue(
         new Response(
           JSON.stringify({
+            id: 1,
             email: 'owner@example.com',
             language: 'nl',
           }),
@@ -78,6 +82,7 @@ describe('loadSession', () => {
   const sessionWithZone = (timeZone: string | null) =>
     new Response(
       JSON.stringify({
+        id: 1,
         email: 'owner@example.com',
         language: 'nl',
         timeZone,

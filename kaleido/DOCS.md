@@ -2,7 +2,7 @@
 
 Personal daily journal, installed on your phone as an app (PWA). This add-on serves both the app and its API.
 
-> Development preview: the journal works online (categories, logging and the calendar); offline use and reminders come later.
+> Development preview: logging works offline and on several devices, with a reminder per category. Export, account deletion and Kaleido's own daily backups come later.
 
 ## Installation
 
@@ -37,6 +37,10 @@ Set `smtp_host`, `smtp_port` and `smtp_from` together; the add-on refuses to sta
 Sign-in works only when `public_url`, `owner_email` and the SMTP options (at least `smtp_host`, `smtp_port` and `smtp_from`) are all set. Until then the sign-in screen shows that sign-in is not configured. Changing `owner_email` signs out all devices; the new address keeps the same journal.
 
 Any SMTP provider works. Send from a domain you control and publish SPF and DKIM records for it as your provider describes, so sign-in emails are not marked as spam. Use an app password or a sending-only credential where your provider supports one.
+
+## Reminders
+
+Turn on notifications on each device under **Settings → Reminders**. On an iPhone or iPad this needs iOS 16.4 or later and Kaleido on the home screen. The add-on sends reminders itself, through the push service of the phone's browser, so Home Assistant must be running and have internet access at that time. A reminder that could not be sent within half an hour is dropped.
 
 ## Data and backups
 

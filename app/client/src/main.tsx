@@ -11,11 +11,14 @@ import './styles/calendar.css';
 import './styles/log.css';
 import './styles/categories.css';
 import './styles/settings.css';
+import './styles/reminders.css';
+import './styles/sync.css';
 import './styles/motion.css';
 import { setupIonicReact } from '@ionic/react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { applyUpdate } from './appUpdate';
 import { applyPreferences, cachedPreferences } from './preferences';
 
 // Apply the cached language before the first render to avoid a flash.
@@ -26,15 +29,14 @@ setupIonicReact({
   animated: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 });
 
-const root = document.getElementById('root');
-if (root) {
+const render = () => {
+  const root = document.getElementById('root');
+  if (!root) return;
   createRoot(root).render(
     <StrictMode>
       <App />
     </StrictMode>,
   );
-}
-
-if ('serviceWorker' in navigator) {
-  void navigator.serviceWorker.register('/sw.js');
-}
+};
+// An update that arrived last time goes first, while nothing is typed yet.
+applyUpdate().then(render, render);

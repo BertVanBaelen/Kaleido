@@ -21,6 +21,7 @@ import {
   scoreWord,
   sortStatuses,
   statusOptions,
+  streakLength,
   templates,
   weekdayNames,
   type Category,
@@ -382,5 +383,24 @@ describe('monthSelection', () => {
     expect(monthSelection('2026-12', '2026-12-16', '2026-12-03')).toBe('2026-12-03');
     expect(monthSelection('2026-12', '2026-12-16', '2026-12-17')).toBe('2026-12-16');
     expect(monthSelection('2026-12', '2026-12-16', '2026-11-03')).toBe('2026-12-16');
+  });
+});
+
+describe('streakLength', () => {
+  const streak = (dates: string[], from = '2026-12-22') => streakLength(new Set(dates), from);
+
+  it('counts consecutive logged days back from the date', () => {
+    expect(streak([])).toBe(0);
+    expect(streak(['2026-12-22', '2026-12-21'])).toBe(2);
+    expect(streak(['2026-12-22', '2026-12-20'])).toBe(1);
+  });
+
+  it('keeps the streak while the date itself is still open', () => {
+    expect(streak(['2026-12-21', '2026-12-20'])).toBe(2);
+    expect(streak(['2026-12-20'])).toBe(0);
+  });
+
+  it('runs across New Year', () => {
+    expect(streak(['2027-01-01', '2026-12-31'], '2027-01-01')).toBe(2);
   });
 });

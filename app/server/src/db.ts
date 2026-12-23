@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-const migrations = [
+export const migrations = [
   `
   CREATE TABLE owner (
     id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -80,6 +80,49 @@ const migrations = [
     note TEXT NOT NULL,
     updated_at INTEGER NOT NULL,
     PRIMARY KEY (user_id, date)
+  );
+  `,
+  // The first mutation owns everything stored before devices synced. Its ID is random, so a device
+  // that knew another database starts over.
+  `
+  CREATE TABLE mutation (
+    rev INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL UNIQUE,
+    user_id INTEGER REFERENCES users (id),
+    created_at INTEGER NOT NULL
+  );
+  INSERT INTO mutation (rev, id, created_at) VALUES (1, lower(hex(randomblob(16))), 0);
+  ALTER TABLE log ADD COLUMN rev INTEGER NOT NULL DEFAULT 1;
+  ALTER TABLE log ADD COLUMN deleted_at INTEGER;
+  ALTER TABLE day_note ADD COLUMN rev INTEGER NOT NULL DEFAULT 1;
+  CREATE INDEX log_feed ON log (user_id, rev);
+  CREATE INDEX day_note_feed ON day_note (user_id, rev);
+  ALTER TABLE users ADD COLUMN smart_reminders INTEGER NOT NULL DEFAULT 1;
+  CREATE TABLE reminder (
+    category_id TEXT PRIMARY KEY REFERENCES category (id),
+    time TEXT NOT NULL,
+    days TEXT NOT NULL,
+    enabled INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE TABLE push_subscription (
+    endpoint TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id),
+    session_hash TEXT NOT NULL REFERENCES session (token_hash),
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE TABLE reminder_dispatch (
+    category_id TEXT NOT NULL REFERENCES category (id),
+    occurrence TEXT NOT NULL,
+    endpoint TEXT NOT NULL,
+    sent_at INTEGER NOT NULL,
+    PRIMARY KEY (category_id, occurrence, endpoint)
+  );
+  CREATE TABLE setting (
+    name TEXT PRIMARY KEY,
+    value TEXT NOT NULL
   );
   `,
 ];

@@ -1,19 +1,26 @@
 import { phoneLanguage } from './i18n';
 import { applyPreferences, type Preferences } from './preferences';
+import { rememberSession, transact, type Part } from './store';
 
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code?: string,
+    // The parts of a day's change that the server refused.
+    readonly parts?: Part[],
   ) {
     super(`Request failed with ${String(status)}${code ? ` (${code})` : ''}`);
   }
 }
 
 export interface Session extends Preferences {
+  id: number;
   email: string;
   timeZone: string | null;
 }
+
+// A connection that hangs counts as none.
+const timeLimit = 20_000;
 
 let ownerEmail: string | undefined;
 
@@ -22,10 +29,15 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (init.body !== undefined) {
     headers.set('content-type', 'application/json');
   }
-  const response = await fetch(path, { ...init, headers, credentials: 'same-origin' });
+  const response = await fetch(path, {
+    signal: AbortSignal.timeout(timeLimit),
+    ...init,
+    headers,
+    credentials: 'same-origin',
+  });
   if (!response.ok) {
-    const body = (await response.json().catch(() => ({}))) as { error?: string };
-    throw new ApiError(response.status, body.error);
+    const body = (await response.json().catch(() => ({}))) as { error?: string; parts?: Part[] };
+    throw new ApiError(response.status, body.error, body.parts);
   }
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
@@ -41,12 +53,19 @@ export function clearOwnerEmail(): void {
   ownerEmail = undefined;
 }
 
+// The session this device was last signed in with; lets the app open without a connection.
+export async function storedSession(): Promise<Session | undefined> {
+  const session = await transact('readonly', (tx) => tx.meta('session'));
+  ownerEmail = session?.email;
+  return session;
+}
+
 export async function loadSession(): Promise<Session> {
   // A new owner has no language yet (null): follow the phone.
-  const { email, language, timeZone } = await api<
+  const { id, email, language, timeZone } = await api<
     Omit<Session, 'language'> & { language: Preferences['language'] | null }
   >('/api/session');
-  const session = { email, language: language ?? phoneLanguage(), timeZone: timeZone ?? null };
+  const session = { id, email, language: language ?? phoneLanguage(), timeZone: timeZone ?? null };
   ownerEmail = email;
   applyPreferences({ language: session.language });
   if (session.timeZone === null) {
@@ -57,6 +76,7 @@ export async function loadSession(): Promise<Session> {
       body: JSON.stringify({ timeZone: session.timeZone }),
     }).catch(() => undefined);
   }
+  await rememberSession(session);
   return session;
 }
 

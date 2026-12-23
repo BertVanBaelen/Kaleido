@@ -1,12 +1,14 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance, FastifyReply, preHandlerAsyncHookHandler } from 'fastify';
-import { type Attribution, defaultDate, isTimeZone, localDate, streakLength } from './dates.js';
+import { type Attribution, isTimeZone, localDate } from './dates.js';
 import { transaction } from './db.js';
 
 export class JournalError extends Error {
   constructor(
     readonly code: string,
     readonly status = 400,
+    // The parts of a day's change that were refused.
+    readonly parts?: ('log' | 'dayNote')[],
   ) {
     super(code);
   }
@@ -14,7 +16,8 @@ export class JournalError extends Error {
 
 export function sendError(reply: FastifyReply, error: unknown) {
   if (error instanceof JournalError) {
-    return reply.code(error.status).send({ error: error.code });
+    const { code, parts, status } = error;
+    return reply.code(status).send({ error: code, ...(parts && { parts }) });
   }
   throw error;
 }
@@ -160,52 +163,6 @@ export function journalRoutes(
   done: () => void,
 ): void {
   app.addHook('preHandler', requireSession);
-
-  app.get('/journal', async (request, reply) => {
-    const { userId } = request;
-    const today = userToday(db, userId, now());
-    const categories = db
-      .prepare(
-        `SELECT id, name, prompt, attribution, archived_at FROM category WHERE user_id = ? ORDER BY position, created_at`,
-      )
-      .all(userId) as {
-      id: string;
-      name: string;
-      prompt: string;
-      attribution: Attribution;
-      archived_at: number | null;
-    }[];
-    const statuses = db.prepare(
-      `SELECT id, name, score, retired_at FROM status WHERE category_id = ? AND user_id = ?
-       ORDER BY score, created_at`,
-    );
-    // shortcut: reads every log date of a category on each load; bound the query if that gets slow.
-    const logs = db.prepare('SELECT date FROM log WHERE category_id = ? AND user_id = ?');
-    const streak = (categoryId: string, from: string) => {
-      const rows = logs.all(categoryId, userId) as { date: string }[];
-      return streakLength(new Set(rows.map((row) => row.date)), from);
-    };
-    return reply.send({
-      today,
-      categories: categories.map(({ archived_at, ...category }) => {
-        const from = defaultDate(category.attribution, today);
-        return {
-          ...category,
-          archived: archived_at !== null,
-          defaultDate: from,
-          streak: streak(category.id, from),
-          statuses: (
-            statuses.all(category.id, userId) as {
-              id: string;
-              name: string;
-              score: number;
-              retired_at: number | null;
-            }[]
-          ).map(({ retired_at, ...status }) => ({ ...status, retired: retired_at !== null })),
-        };
-      }),
-    });
-  });
 
   app.put<{ Params: { id: string }; Body: CategoryBody }>(
     '/categories/:id',

@@ -5,6 +5,7 @@ import { Route, useLocation } from 'react-router-dom';
 import Calendar from './Calendar';
 import Categories from './Categories';
 import Log from './Log';
+import Reminders from './Reminders';
 import Settings from './Settings';
 
 type Tab = 'calendar' | 'log' | 'categories';
@@ -27,6 +28,7 @@ export default function Tabs() {
         <Route path="log" element={<Log />} />
         <Route path="categories" element={<Categories />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="reminders" element={<Reminders />} />
       </IonRouterOutlet>
       <IonTabBar slot="bottom" data-tab={current}>
         {tabs.map(({ tab, icon }) => (

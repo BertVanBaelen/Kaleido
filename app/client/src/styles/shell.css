@@ -297,6 +297,18 @@ ion-toast {
   font-weight: 700;
 }
 
+ion-toast::part(button) {
+  min-height: 2.75rem;
+  color: var(--w-primary);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+ion-toast::part(cancel) {
+  color: var(--w-ink);
+}
+
 ion-toast::part(message) {
   overflow-wrap: anywhere;
 }

@@ -1,5 +1,3 @@
-import { api } from './api';
-
 export type Attribution = 'today' | 'yesterday';
 
 export interface Status {
@@ -18,14 +16,24 @@ export interface Category {
   statuses: Status[];
 }
 
-// As stored: the server adds the date a new log defaults to and the logging streak up to it.
+// At a local HH:MM on the days marked 1 in seven digits, Monday first.
+export interface Reminder {
+  time: string;
+  days: string;
+  enabled: boolean;
+}
+
+// With the date a new log defaults to and the logging streak up to it.
 export interface JournalCategory extends Category {
   defaultDate: string;
   streak: number;
+  reminder: Reminder | null;
 }
 
 export interface Journal {
   today: string;
+  timeZone: string;
+  smartReminders: boolean;
   categories: JournalCategory[];
 }
 
@@ -44,9 +52,18 @@ export interface DayNote {
   note: string;
 }
 
+// A change the server does not have yet, to a category's log or (without one) to the day note.
+export interface Unsent {
+  date: string;
+  categoryId?: string;
+  blocked: boolean;
+}
+
+// The records carry the version that a change to them is made on; see offline.ts.
 export interface Days {
-  logs: Log[];
-  dayNotes: DayNote[];
+  logs: (Log & { version: string })[];
+  dayNotes: (DayNote & { version: string })[];
+  unsent: Unsent[];
 }
 
 export interface DayChange {
@@ -55,39 +72,6 @@ export interface DayChange {
 }
 
 export type ScoreWord = 'veryGood' | 'good' | 'fair' | 'bad' | 'veryBad';
-
-const put = (path: string, body: unknown) =>
-  api<undefined>(path, { method: 'PUT', body: JSON.stringify(body) });
-
-const categoryBody = ({ name, prompt, attribution, archived, statuses }: Category) => ({
-  name,
-  prompt,
-  attribution,
-  archived,
-  statuses: statuses.map(({ id, name, score, retired }) => ({ id, name, score, retired })),
-});
-
-export const loadJournal = () => api<Journal>('/api/journal');
-
-export const saveCategory = (category: Category) =>
-  put(`/api/categories/${category.id}`, categoryBody(category));
-
-export const saveTemplates = (categories: Category[]) =>
-  api<undefined>('/api/templates', {
-    method: 'POST',
-    body: JSON.stringify({
-      categories: categories.map((category) => ({ id: category.id, ...categoryBody(category) })),
-    }),
-  });
-
-export const saveOrder = (ids: string[]) => put('/api/categories/order', { ids });
-
-export const loadDays = (from: string, to: string) => api<Days>(`/api/days?from=${from}&to=${to}`);
-
-export const saveDay = (date: string, change: DayChange) => put(`/api/days/${date}`, change);
-
-export const deleteLog = (date: string, categoryId: string) =>
-  api<undefined>(`/api/days/${date}/logs/${categoryId}`, { method: 'DELETE' });
 
 export function scoreWord(score: number): ScoreWord {
   if (score < 20) return 'veryGood';
@@ -158,6 +142,24 @@ export function addDays(date: string, days: number): string {
   const result = utcDate(date);
   result.setUTCDate(result.getUTCDate() + days);
   return result.toISOString().slice(0, 10);
+}
+
+export function localDate(timeZone: string, now: number): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone }).format(now);
+}
+
+export const defaultDate = (attribution: Attribution, today: string): string =>
+  attribution === 'yesterday' ? addDays(today, -1) : today;
+
+// Consecutive logged days ending at `from`; an unlogged `from` is still open, so it breaks nothing.
+export function streakLength(logged: ReadonlySet<string>, from: string): number {
+  let date = logged.has(from) ? from : addDays(from, -1);
+  let length = 0;
+  while (logged.has(date)) {
+    length++;
+    date = addDays(date, -1);
+  }
+  return length;
 }
 
 // A real date from the URL, never later than the category allows; otherwise its default.
