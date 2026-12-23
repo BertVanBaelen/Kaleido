@@ -1,5 +1,5 @@
 name: Kaleido
-version: 0.5.0
+version: 0.6.0
 slug: kaleido
 description: Personal daily journal PWA
 url: https://github.com/BertVanBaelen/Kaleido
@@ -8,10 +8,7 @@ arch:
 image: ghcr.io/bertvanbaelen/kaleido-{arch}
 startup: application
 boot: auto
-# Stops the add-on while it is copied, so the database in a backup is always whole.
 backup: cold
-# Kaleido's own daily copies go to its folder in app_configs, where the owner can reach them. The older
-# name of this mapping also works on Home Assistant versions from before the rename.
 map:
   - addon_config:rw
 ports:

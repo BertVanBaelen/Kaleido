@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/BertVanBaelen/Kaleido/compare/v0.5.0...v0.6.0) (2026-12-23)
+
+
+### Features
+
+* users ([#16](https://github.com/BertVanBaelen/Kaleido/issues/16)) ([072bdee](https://github.com/BertVanBaelen/Kaleido/commit/072bdeef798afc60f536f7c98a69438a618eb11a))
+
 ## [0.5.0](https://github.com/BertVanBaelen/Kaleido/compare/v0.4.0...v0.5.0) (2026-12-23)
 
 
