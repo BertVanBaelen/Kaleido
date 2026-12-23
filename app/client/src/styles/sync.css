@@ -22,7 +22,9 @@
 }
 
 .sync-notice ion-button {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  max-width: 100%;
+  white-space: normal;
   min-height: 44px;
   margin: 0;
 }

@@ -1,22 +1,33 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createApp } from './app.js';
+import { backUpDaily, restoreCopy } from './backup.js';
 import { loadOptions } from './config.js';
-import { openDatabase, provisionOwner } from './db.js';
+import { openDatabase, provisionUsers } from './db.js';
 import { codeMessage, type SendCode } from './mailer.js';
 import { createPush } from './push.js';
 import { sendDueReminders } from './reminders.js';
 
 const port = Number(process.env.PORT ?? 8099);
 const options = loadOptions(process.env.KALEIDO_OPTIONS_FILE ?? '/data/options.json');
-const db = openDatabase(join(process.env.KALEIDO_DATA_DIR ?? '/data', 'kaleido.db'));
-provisionOwner(db, options.ownerEmail);
+const dataDir = process.env.KALEIDO_DATA_DIR ?? '/data';
+const databasePath = join(dataDir, 'kaleido.db');
+const backupDir = process.env.KALEIDO_BACKUP_DIR ?? join(dataDir, 'backups');
+try {
+  if (restoreCopy(backupDir, databasePath, Date.now())) {
+    console.log('Went back to restore.db. The journal from before is next to it.');
+  }
+} catch (error) {
+  console.error('Could not go back to restore.db, so the current journal stays:', error);
+}
+const db = openDatabase(databasePath);
+provisionUsers(db, options.ownerEmail, options.otherEmails);
 // Local development only: log codes instead of mailing them, on http://localhost.
 let mailer: SendCode | undefined;
 if (process.env.KALEIDO_DEV_MAILER === 'log' && process.env.NODE_ENV !== 'production') {
   options.publicUrl ??= new URL(`http://localhost:${String(port)}`);
   options.smtp ??= { host: 'log', port: 25, security: 'none', from: 'kaleido@localhost' };
-  const preview = join(process.env.KALEIDO_DATA_DIR ?? '/data', 'last-email.html');
+  const preview = join(dataDir, 'last-email.html');
   mailer = (to, code, language) => {
     console.log(`Sign-in code for ${to}: ${code} (preview: ${preview})`);
     writeFileSync(
@@ -40,9 +51,20 @@ const reminders =
     });
   }, 30_000);
 
+const backUp = () => {
+  try {
+    backUpDaily(db, backupDir, Date.now());
+  } catch (error) {
+    console.error('Could not make the daily backup:', error);
+  }
+};
+backUp();
+const backups = setInterval(backUp, 60 * 60 * 1000);
+
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.on(signal, () => {
     clearInterval(reminders);
+    clearInterval(backups);
     void server
       .close()
       .then(() => {

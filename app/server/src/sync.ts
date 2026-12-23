@@ -48,7 +48,7 @@ export function syncRoutes(
   app.addHook('preHandler', requireSession);
 
   // What changed since the device's cursor, or everything when this database does not know it: on a new
-  // device, or after a backup was restored.
+  // device, or after a backup was restored. Also when the user erased the journal since.
   // shortcut: one page however much changed; split it when a journal grows past a few megabytes.
   app.get<{ Querystring: { cursor?: string } }>(
     '/sync',
@@ -63,8 +63,11 @@ export function syncRoutes(
     async (request, reply) => {
       const { userId } = request;
       const known = db
-        .prepare('SELECT rev FROM mutation WHERE id = ?')
-        .get(request.query.cursor ?? '') as { rev: number } | undefined;
+        .prepare(
+          `SELECT rev FROM mutation
+           WHERE id = ? AND rev >= (SELECT erased_rev FROM users WHERE id = ?)`,
+        )
+        .get(request.query.cursor ?? '', userId) as { rev: number } | undefined;
       const full = known === undefined;
       const since = known?.rev ?? 0;
       const { id: cursor } = db

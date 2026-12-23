@@ -138,4 +138,68 @@ describe('journal', () => {
     expect(journal.categories.map((c) => c.name)).toEqual(['Sleep']);
     expect(journal.timeZone).toBeNull();
   });
+
+  it('erases one journal after an email code, and signs its user out everywhere', async () => {
+    const { db, codes, request, otherUser } = signedInApp(now);
+    const ann = otherUser();
+    for (const [index, user] of [request, ann].entries()) {
+      const id = randomUUID();
+      const body = category();
+      await user('PUT', `/api/categories/${id}`, body);
+      await user('PUT', '/api/days/2026-12-12', {
+        id: randomUUID(),
+        log: {
+          categoryId: id,
+          base: null,
+          value: { id: randomUUID(), statusId: body.statuses[0]?.id, note: 'Private' },
+        },
+        dayNote: { base: null, value: 'Private' },
+      });
+      db.prepare("INSERT INTO reminder VALUES (?, '20:00', '1111111', 1, 0)").run(id);
+      db.prepare('INSERT INTO reminder_dispatch VALUES (?, ?, ?, 0)').run(id, 'today', 'phone');
+      db.prepare(
+        `INSERT INTO push_subscription
+         SELECT ?, user_id, token_hash, '', '', 0 FROM session WHERE user_id = ?`,
+      ).run(`phone ${String(index)}`, index + 1);
+    }
+    const count = () =>
+      [
+        'category',
+        'status',
+        'log',
+        'day_note',
+        'reminder',
+        'reminder_dispatch',
+        'push_subscription',
+      ]
+        .map((table) => db.prepare(`SELECT count(*) AS count FROM ${table}`).get()?.count)
+        .join(' ');
+    expect(count()).toBe('2 4 2 2 2 2 2');
+
+    // The latest change is Ann's, so that is also where the owner's devices are.
+    const { cursor } = (await request('GET', '/api/sync')).json<{ cursor: string }>();
+
+    const code = await request('POST', '/api/auth/code', { email: 'owner@example.com' });
+    const { challengeId } = code.json<{ challengeId: string }>();
+    const erase = (entered = '') =>
+      request('POST', '/api/auth/erase', { challengeId, code: entered });
+    const wrong = codes[0] === '000000' ? '000001' : '000000';
+    expect((await erase(wrong)).json()).toEqual({ error: 'invalid_code' });
+    expect(count()).toBe('2 4 2 2 2 2 2');
+
+    expect((await erase(codes[0])).statusCode).toBe(204);
+    expect(count()).toBe('1 2 1 1 1 1 1');
+    expect((await request('GET', '/api/sync')).json()).toEqual({ error: 'revoked' });
+    expect((await ann('GET', '/api/sync')).json<Journal>().categories).toHaveLength(1);
+
+    // A device that was not told, because its cookie had expired, starts over once it signs in again.
+    db.exec('UPDATE session SET revoked_at = NULL');
+    const again = await request('GET', `/api/sync?cursor=${cursor}`);
+    expect(again.json()).toMatchObject({ full: true, logs: [], categories: [] });
+    const { cursor: next } = again.json<{ cursor: string }>();
+    expect((await request('GET', `/api/sync?cursor=${next}`)).json()).toMatchObject({
+      full: false,
+    });
+    expect((await ann('GET', `/api/sync?cursor=${cursor}`)).json()).toMatchObject({ full: false });
+  });
 });

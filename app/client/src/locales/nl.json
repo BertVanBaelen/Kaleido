@@ -43,7 +43,12 @@
     "intro": "Vul je e-mailadres in en we sturen je een aanmeldcode.",
     "email": "E-mailadres",
     "emailPlaceholder": "naam@voorbeeld.be",
-    "submit": "Verder met e-mail"
+    "submit": "Verder met e-mail",
+    "otherUser_one": "Die is van {{email}} en staat alleen op dit toestel. Als iemand anders zich aanmeldt, wordt ze verwijderd.",
+    "otherUser_other": "Die zijn van {{email}} en staan alleen op dit toestel. Als iemand anders zich aanmeldt, worden ze verwijderd.",
+    "discard": "Toch aanmelden",
+    "or": "of",
+    "passkey": "Aanmelden met passkey"
   },
   "verify": {
     "title": "Check je mail",
@@ -156,6 +161,37 @@
     "nothingLogged": "Deze maand is er nog niets gelogd.",
     "loadFailed": "Deze maand kon niet geladen worden."
   },
+  "insights": {
+    "open": "Inzichten bekijken",
+    "title": "Inzichten",
+    "loadFailed": "Je inzichten konden niet worden geladen.",
+    "trend": "Verloop",
+    "week": "Week van {{date}}: {{good}} goed, {{fair}} matig, {{bad}} slecht",
+    "thisWeek": "deze week",
+    "compare": "Laatste 4 weken: {{good}} van {{total}} dagen goed. De 4 weken ervoor: {{goodBefore}} van {{totalBefore}}.",
+    "compareEarly": "Vergelijken kan zodra je in de laatste 4 weken en in de 4 weken ervoor telkens 14 dagen gelogd hebt.",
+    "weekdays": "Per weekdag",
+    "weekdaysDetail": "Aandeel slechte dagen in het laatste half jaar, volgens de datum in de kalender.",
+    "weekdaysEarly_one": "Nog te vroeg. Dit verschijnt na {{needed}} gelogde dagen. Je hebt er nu {{count}}.",
+    "weekdaysEarly_other": "Nog te vroeg. Dit verschijnt na {{needed}} gelogde dagen. Je hebt er nu {{count}}.",
+    "weekday": "{{day}}: {{bad}} van {{total}} slecht",
+    "weekdayWorst": "Op {{day}} ging het vaker slecht: {{bad}} van de {{total}} keer. Op andere dagen {{otherBad}} van de {{otherTotal}}.",
+    "weekdayNone": "Geen enkele dag springt er duidelijk uit.",
+    "links": "Vaak samen",
+    "linksAlone": "Hiervoor heb je minstens twee actieve categorieën nodig.",
+    "linksEarly": "Nog te vroeg. Een paar toevallige dagen zijn nog geen verband.",
+    "linksNone": "Geen duidelijk verband gevonden in het laatste half jaar. Een zwak verband zie je hier niet.",
+    "thatDay": "Ging {{other}} die dag slecht, dan ging {{name}} vaker slecht.",
+    "dayBefore": "Ging {{other}} de dag ervoor slecht, dan ging {{name}} vaker slecht.",
+    "nightBefore": "Ging {{other}} de nacht ervoor slecht, dan ging {{name}} vaker slecht.",
+    "shareTitle": "Hoe vaak {{name}} slecht ging:",
+    "afterBad": "Als {{other}} slecht ging",
+    "afterGood": "Als {{other}} goed ging",
+    "share": "{{bad}} van {{total}}",
+    "days_one": "Toon de dag",
+    "days_other": "Toon de {{count}} dagen",
+    "noProof": "Een verband, geen bewijs."
+  },
   "reminders": {
     "title": "Meldingen",
     "intro": "Kies per categorie wanneer je een herinnering krijgt.",
@@ -248,6 +284,46 @@
         "noMovement": "Niet bewogen"
       }
     }
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "add": "Passkey toevoegen",
+    "addDetail": "Aanmelden met je gezicht, vinger of pincode",
+    "on": "Passkey op {{name}}",
+    "added": "Toegevoegd op {{date}}",
+    "ready": "Je passkey is klaar. Je kunt je ermee aanmelden.",
+    "remove": "Verwijderen",
+    "removeLabel": "Passkey op {{name}} verwijderen",
+    "removeConfirm": "Passkey op {{name}} verwijderen?",
+    "removeDetail": "Je kunt je er dan niet meer mee aanmelden. Verwijder hem ook in de wachtwoordinstellingen van je toestel. Aanmelden met een e-mailcode blijft altijd werken.",
+    "removed": "De passkey is verwijderd.",
+    "notUsed": "Er is geen passkey gebruikt. Probeer het opnieuw of ga verder met je e-mailadres.",
+    "exists": "Dit toestel heeft al een passkey voor jouw account.",
+    "unknown": "Deze passkey werkt niet meer. Ga verder met je e-mailadres."
+  },
+  "export": {
+    "title": "Gegevens exporteren",
+    "subtitle": "Download je logboek",
+    "detail": "Kies een tabel voor Excel, of alles, met ook je categorieën en herinneringen. In beide staan je notities, dus bewaar het bestand op een veilige plek.",
+    "incomplete": "Dit toestel kon niet synchroniseren: wat je op andere toestellen logde, kan ontbreken.",
+    "csv": "Tabel (CSV)",
+    "json": "Alles (JSON)",
+    "dayNote": "Notitie bij de dag",
+    "columns": {
+      "date": "Datum",
+      "category": "Categorie",
+      "status": "Status",
+      "score": "Score (0 is best)",
+      "note": "Notitie"
+    }
+  },
+  "erase": {
+    "action": "Dagboek wissen",
+    "confirm": "Je hele dagboek wissen?",
+    "detail": "Al je categorieën, logs, notities en herinneringen verdwijnen, op al je toestellen. Dit kan niet ongedaan gemaakt worden. Wil je iets bewaren, exporteer het dan eerst. In back-ups kan je dagboek nog blijven staan: ongeveer twee weken in de dagelijkse kopieën van Kaleido, en langer in die van Home Assistant. Om zeker te zijn dat jij het bent, sturen we een code naar {{email}}.",
+    "sendCode": "Stuur code",
+    "enterCode": "Vul de code in die we naar {{email}} stuurden. Daarna is je dagboek weg.",
+    "final": "Definitief wissen"
   },
   "errors": {
     "tooMany": "Te veel pogingen, probeer het later opnieuw.",

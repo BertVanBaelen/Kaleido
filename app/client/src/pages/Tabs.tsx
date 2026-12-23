@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Route, useLocation } from 'react-router-dom';
 import Calendar from './Calendar';
 import Categories from './Categories';
+import Insights from './Insights';
 import Log from './Log';
 import Reminders from './Reminders';
 import Settings from './Settings';
@@ -29,6 +30,7 @@ export default function Tabs() {
         <Route path="categories" element={<Categories />} />
         <Route path="settings" element={<Settings />} />
         <Route path="reminders" element={<Reminders />} />
+        <Route path="insights/:id" element={<Insights />} />
       </IonRouterOutlet>
       <IonTabBar slot="bottom" data-tab={current}>
         {tabs.map(({ tab, icon }) => (

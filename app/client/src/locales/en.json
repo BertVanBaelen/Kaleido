@@ -43,7 +43,12 @@
     "intro": "Enter your email address and we'll send you a sign-in code.",
     "email": "Email address",
     "emailPlaceholder": "name@example.com",
-    "submit": "Continue with email"
+    "submit": "Continue with email",
+    "otherUser_one": "It belongs to {{email}} and only exists on this device. Signing in as someone else deletes it.",
+    "otherUser_other": "They belong to {{email}} and only exist on this device. Signing in as someone else deletes them.",
+    "discard": "Sign in anyway",
+    "or": "or",
+    "passkey": "Sign in with a passkey"
   },
   "verify": {
     "title": "Check your email",
@@ -156,6 +161,37 @@
     "nothingLogged": "Nothing logged this month yet.",
     "loadFailed": "This month could not be loaded."
   },
+  "insights": {
+    "open": "View insights",
+    "title": "Insights",
+    "loadFailed": "Your insights could not be loaded.",
+    "trend": "Trend",
+    "week": "Week of {{date}}: {{good}} good, {{fair}} fair, {{bad}} bad",
+    "thisWeek": "this week",
+    "compare": "Last 4 weeks: {{good}} of {{total}} days good. The 4 weeks before: {{goodBefore}} of {{totalBefore}}.",
+    "compareEarly": "Comparing starts once you logged 14 days in the last 4 weeks and 14 in the 4 weeks before.",
+    "weekdays": "By weekday",
+    "weekdaysDetail": "Share of bad days in the last half year, by the date in the calendar.",
+    "weekdaysEarly_one": "Too early. This appears after {{needed}} logged days. You have {{count}} now.",
+    "weekdaysEarly_other": "Too early. This appears after {{needed}} logged days. You have {{count}} now.",
+    "weekday": "{{day}}: {{bad}} of {{total}} bad",
+    "weekdayWorst": "On {{day}} it was bad more often: {{bad}} of {{total}} times. On other days {{otherBad}} of {{otherTotal}}.",
+    "weekdayNone": "No single day clearly stands out.",
+    "links": "Often together",
+    "linksAlone": "This needs at least two active categories.",
+    "linksEarly": "Too early. A few chance days are not a link yet.",
+    "linksNone": "No clear link found in the last half year. A weak link does not show here.",
+    "thatDay": "When {{other}} was bad that day, {{name}} was bad more often.",
+    "dayBefore": "When {{other}} was bad the day before, {{name}} was bad more often.",
+    "nightBefore": "When {{other}} was bad the night before, {{name}} was bad more often.",
+    "shareTitle": "How often {{name}} was bad:",
+    "afterBad": "When {{other}} was bad",
+    "afterGood": "When {{other}} was good",
+    "share": "{{bad}} of {{total}}",
+    "days_one": "Show the day",
+    "days_other": "Show the {{count}} days",
+    "noProof": "A link, not proof."
+  },
   "reminders": {
     "title": "Reminders",
     "intro": "Choose for each category when you get a reminder.",
@@ -248,6 +284,46 @@
         "noMovement": "Didn't move"
       }
     }
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "add": "Add a passkey",
+    "addDetail": "Sign in with your face, finger or PIN",
+    "on": "Passkey on {{name}}",
+    "added": "Added on {{date}}",
+    "ready": "Your passkey is ready. You can sign in with it.",
+    "remove": "Remove",
+    "removeLabel": "Remove the passkey on {{name}}",
+    "removeConfirm": "Remove the passkey on {{name}}?",
+    "removeDetail": "You can no longer sign in with it. Remove it from your device's password settings too. Signing in with an email code always keeps working.",
+    "removed": "The passkey is removed.",
+    "notUsed": "No passkey was used. Try again, or continue with your email address.",
+    "exists": "This device already has a passkey for your account.",
+    "unknown": "This passkey no longer works. Continue with your email address."
+  },
+  "export": {
+    "title": "Export data",
+    "subtitle": "Download your journal",
+    "detail": "Choose a table for Excel, or everything, with your categories and reminders too. Both contain your notes, so keep the file somewhere safe.",
+    "incomplete": "This device could not sync: what you logged on other devices may be missing.",
+    "csv": "Table (CSV)",
+    "json": "Everything (JSON)",
+    "dayNote": "Note for the day",
+    "columns": {
+      "date": "Date",
+      "category": "Category",
+      "status": "Status",
+      "score": "Score (0 is best)",
+      "note": "Note"
+    }
+  },
+  "erase": {
+    "action": "Erase journal",
+    "confirm": "Erase your whole journal?",
+    "detail": "All your categories, logs, notes and reminders disappear, on all your devices. This cannot be undone. Export first if you want to keep anything. Your journal can still be in backups: about two weeks in Kaleido's daily copies, and longer in those of Home Assistant. To be sure it is you, we send a code to {{email}}.",
+    "sendCode": "Send code",
+    "enterCode": "Enter the code we sent to {{email}}. After that your journal is gone.",
+    "final": "Erase for good"
   },
   "errors": {
     "tooMany": "Too many attempts, try again later.",

@@ -1,0 +1,157 @@
+/* The Insights page: marks per week, columns per weekday and meters per link. */
+.insights-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.insights-shell > .sync-notices {
+  margin-bottom: -12px;
+}
+
+.insight-card {
+  padding: 16px;
+}
+
+.insight-card h2 {
+  margin: 0 0 8px;
+  font-family: var(--w-serif);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.insight-card p {
+  margin: 10px 0 0;
+}
+
+.insight-weeks,
+.insight-weekdays {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Room for seven days, so the chart keeps its height. */
+.insight-weeks li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 82px;
+  border-bottom: 1px solid var(--w-edge-strong);
+}
+
+.insight-weeks i {
+  height: 9px;
+  border-radius: 3px;
+  background: var(--swatch);
+}
+
+.insight-range {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  margin-top: 4px;
+  color: var(--w-muted);
+  font-size: 0.75rem;
+}
+
+.insight-weekdays {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: 10px;
+}
+
+.insight-weekdays li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--w-muted);
+  font-size: 0.75rem;
+}
+
+/* The full height is every day bad. */
+.insight-column {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 24px;
+  height: 72px;
+  border-radius: 4px;
+  background: var(--w-track);
+}
+
+.insight-column i {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: var(--w-edge-strong);
+}
+
+.insight-weekdays .is-worst {
+  color: var(--w-ink);
+  font-weight: 700;
+}
+
+.is-worst .insight-column i,
+.insight-meter i {
+  background: var(--score-5);
+}
+
+.insight-link + .insight-link {
+  margin-top: 16px;
+  padding-top: 6px;
+  border-top: 1px solid var(--w-line);
+}
+
+.insight-link dl {
+  margin: 8px 0 0;
+}
+
+.insight-row {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+}
+
+.insight-row dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin: 2px 0 0;
+}
+
+.insight-meter {
+  flex: 1 1 6rem;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--w-track);
+}
+
+.insight-meter i {
+  display: block;
+  height: 100%;
+}
+
+.insight-link summary {
+  min-height: 44px;
+  padding: 12px 0 0;
+  color: var(--w-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.insight-link details ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.insight-link details ion-button {
+  margin-inline-start: -8px;
+  min-height: 44px;
+}

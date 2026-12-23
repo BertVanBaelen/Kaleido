@@ -8,6 +8,12 @@ arch:
 image: ghcr.io/bertvanbaelen/kaleido-{arch}
 startup: application
 boot: auto
+# Stops the add-on while it is copied, so the database in a backup is always whole.
+backup: cold
+# Kaleido's own daily copies go to its folder in app_configs, where the owner can reach them. The older
+# name of this mapping also works on Home Assistant versions from before the rename.
+map:
+  - addon_config:rw
 ports:
   8099/tcp: 8099
 ports_description:
@@ -17,6 +23,8 @@ options: {}
 schema:
   public_url: url?
   owner_email: email?
+  other_emails:
+    - email?
   smtp_host: str?
   smtp_port: port?
   smtp_security: list(tls|starttls|none)?

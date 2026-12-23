@@ -12,7 +12,16 @@ export interface SmtpOptions {
 export interface Options {
   publicUrl?: URL;
   ownerEmail?: string;
+  otherEmails?: string[];
   smtp?: SmtpOptions;
+}
+
+function parseEmail(value: unknown, key: string): string {
+  const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error(`${key} must be an email address.`);
+  }
+  return email;
 }
 
 export function loadOptions(path: string): Options {
@@ -63,11 +72,15 @@ export function loadOptions(path: string): Options {
 
   const ownerEmail = get('owner_email');
   if (ownerEmail !== undefined) {
-    const email = typeof ownerEmail === 'string' ? ownerEmail.trim().toLowerCase() : '';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      throw new Error('owner_email must be an email address.');
+    options.ownerEmail = parseEmail(ownerEmail, 'owner_email');
+  }
+
+  const otherEmails = get('other_emails');
+  if (otherEmails !== undefined) {
+    if (!Array.isArray(otherEmails)) {
+      throw new Error('other_emails must be a list.');
     }
-    options.ownerEmail = email;
+    options.otherEmails = otherEmails.map((email) => parseEmail(email, 'Each of other_emails'));
   }
 
   const host = getString('smtp_host');

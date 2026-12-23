@@ -1,4 +1,5 @@
 import { ApiError, api, loadSession, storedSession } from './api';
+import type { FullJournal } from './export';
 import {
   defaultDate,
   localDate,
@@ -11,6 +12,7 @@ import {
   type Reminder,
 } from './journal';
 import {
+  exclusive,
   transact,
   type Feed,
   type FeedCategory,
@@ -125,6 +127,41 @@ export async function loadJournal(): Promise<Journal> {
         const streak = streakLength(new Set(logged.map((log) => log.date)), from);
         return { ...category, defaultDate: from, streak };
       }),
+    };
+  });
+}
+
+// The whole journal as this device knows it, the unsent changes included.
+export async function loadEverything(): Promise<FullJournal> {
+  const { timeZone, smartReminders, categories } = await loadJournal();
+  return transact('readonly', async (tx) => {
+    const queue = await tx.outbox();
+    return {
+      timeZone,
+      smartReminders,
+      categories: categories.map(
+        ({ id, name, prompt, attribution, archived, reminder, statuses }) => ({
+          id,
+          name,
+          prompt,
+          attribution,
+          archived,
+          reminder,
+          statuses,
+        }),
+      ),
+      logs: overlayLogs(await tx.logs(), queue).map(
+        ({ id, categoryId, date, statusId, statusName, score, note }) => ({
+          id,
+          categoryId,
+          date,
+          statusId,
+          statusName,
+          score,
+          note,
+        }),
+      ),
+      dayNotes: overlayNotes(await tx.dayNotes(), queue).map(({ date, note }) => ({ date, note })),
     };
   });
 }
@@ -332,9 +369,13 @@ export function nextOperation(queue: Queued[]): Queued | undefined {
   });
 }
 
-const send = ({ id, date, log, dayNote }: Operation) =>
+// The server refuses when the session is someone else's, so nobody's changes end up in another journal.
+const as = (user: number) => ({ 'x-kaleido-user': String(user) });
+
+const send = (user: number, { id, date, log, dayNote }: Operation) =>
   api<undefined>(`/api/days/${date}`, {
     method: 'PUT',
+    headers: as(user),
     body: JSON.stringify({
       id,
       log: log && {
@@ -401,10 +442,12 @@ const block = (operation: Queued, { code, parts }: ApiError) =>
   });
 
 // Whether anything is different from before.
-async function pull(): Promise<boolean> {
+async function pull(user: number): Promise<boolean> {
   const before = await transact('readonly', (tx) => tx.meta('feed'));
   const query = before ? `?cursor=${encodeURIComponent(before.cursor)}` : '';
-  const { full, logs, dayNotes, ...feed } = await api<FeedAnswer>(`/api/sync${query}`);
+  const { full, logs, dayNotes, ...feed } = await api<FeedAnswer>(`/api/sync${query}`, {
+    headers: as(user),
+  });
   await transact('readwrite', async (tx) => {
     if (full) await tx.clearRecords();
     await Promise.all([
@@ -423,12 +466,12 @@ async function pull(): Promise<boolean> {
 
 async function round(touched: () => void) {
   // A device without a stored session may still have a valid cookie, or was signed out.
-  if (!(await storedSession())) await loadSession();
+  const { id: user } = (await storedSession()) ?? (await loadSession((work) => work()));
   for (;;) {
     const operation = nextOperation(await transact('readonly', (tx) => tx.outbox()));
     if (!operation) break;
     try {
-      await send(operation);
+      await send(user, operation);
       await confirm(operation);
     } catch (error) {
       if (!refused(error)) throw error;
@@ -436,12 +479,8 @@ async function round(touched: () => void) {
     }
     touched();
   }
-  if (await pull()) touched();
+  if (await pull(user)) touched();
 }
-
-// One tab at a time.
-const exclusive = <T>(work: () => Promise<T>) =>
-  navigator.locks.request('kaleido-sync', work) as Promise<T>;
 
 // The session was ended elsewhere on purpose. What the server never got stays for the next sign-in.
 const dropRecords = () =>
@@ -450,6 +489,14 @@ const dropRecords = () =>
     await tx.deleteMeta('feed');
     await tx.deleteMeta('session');
   });
+
+// What is lost when someone else signs in on this device, also after the session was ended elsewhere.
+export const unsentChanges = () =>
+  transact('readonly', async (tx) => ({
+    count: (await tx.outbox()).length,
+    user: await tx.meta('user'),
+    email: await tx.meta('email'),
+  }));
 
 // After signing out on this device.
 export async function forgetJournal() {
@@ -460,6 +507,7 @@ export async function forgetJournal() {
       await tx.deleteMeta('feed');
       await tx.deleteMeta('session');
       await tx.deleteMeta('user');
+      await tx.deleteMeta('email');
     }),
   );
   await report('idle');
@@ -477,11 +525,16 @@ async function attempt(): Promise<void> {
   let changes = 0;
   try {
     await report(status.state, true);
-    await exclusive(() =>
-      round(() => {
-        changes++;
-      }),
-    );
+    const touched = () => {
+      changes++;
+    };
+    await exclusive(() => round(touched)).catch(async (error: unknown) => {
+      if (!(error instanceof ApiError) || error.code !== 'other_user') throw error;
+      // Someone else signed in here, but the device did not get to store that: start over as them.
+      await loadSession();
+      touched();
+      await exclusive(() => round(touched));
+    });
     failure = undefined;
     failures = 0;
   } catch (error) {

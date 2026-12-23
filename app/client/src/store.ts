@@ -37,8 +37,9 @@ export type Queued = Operation & { seq: number };
 interface Meta {
   feed: Feed;
   session: Session;
-  // Whose unsent operations these are; outlives the session.
+  // Whose unsent operations these are; both outlive the session.
   user: number;
+  email: string;
 }
 
 const stores = ['logs', 'dayNotes', 'outbox', 'meta'];
@@ -106,8 +107,8 @@ export class Transaction {
     return result(this.tx.objectStore('logs').delete([categoryId, date]));
   }
 
-  dayNotes(from: string, to: string): Promise<StoredNote[]> {
-    const range = IDBKeyRange.bound(from, to);
+  dayNotes(from?: string, to?: string): Promise<StoredNote[]> {
+    const range = from === undefined ? undefined : IDBKeyRange.bound(from, to);
     return result(this.tx.objectStore('dayNotes').getAll(range) as IDBRequest<StoredNote[]>);
   }
   dayNote(date: string): Promise<StoredNote | undefined> {
@@ -151,18 +152,25 @@ async function begin(mode: IDBTransactionMode): Promise<IDBTransaction> {
   }
 }
 
-// The signed-in user, for opening without a connection. Another user's journal is wiped first.
-// shortcut: outside the sync lock, take that lock once more than one user can sign in.
+// One tab and one sync round at a time. Not reentrant.
+export const exclusive = <T>(work: () => Promise<T>) =>
+  navigator.locks.request('kaleido-sync', work) as Promise<T>;
+
+// The signed-in user, for opening without a connection. Another user's journal is wiped first; the
+// result tells whether that was needed. Only while holding the lock.
 export const rememberSession = (session: Session) =>
   transact('readwrite', async (tx) => {
     const user = await tx.meta('user');
-    if (user !== undefined && user !== session.id) {
+    const switched = user !== undefined && user !== session.id;
+    if (switched) {
       await tx.clearRecords();
       await tx.clearOutbox();
       await tx.deleteMeta('feed');
     }
     await tx.setMeta('session', session);
     await tx.setMeta('user', session.id);
+    await tx.setMeta('email', session.email);
+    return switched;
   });
 
 // Everything `work` does is stored together or not at all. It may only wait for the transaction itself.

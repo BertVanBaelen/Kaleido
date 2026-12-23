@@ -167,7 +167,7 @@ export default function Reminders() {
       <IonContent fullscreen className="app-content">
         <main className={`page-shell reminders-shell ${entrance}`}>
           <SyncNotice />
-          <IonButton className="reminders-back" fill="clear" onClick={leave}>
+          <IonButton className="page-back" fill="clear" onClick={leave}>
             <IonIcon slot="start" icon={chevronBackOutline} aria-hidden="true" />
             {t('settings.title')}
           </IonButton>

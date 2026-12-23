@@ -188,9 +188,9 @@ export function monthName(month: string, language: string): string {
   );
 }
 
-// Short weekday names, Monday first, matching monthGrid's columns.
-export function weekdayNames(language: string): string[] {
-  const format = new Intl.DateTimeFormat(language, { weekday: 'short', timeZone: 'UTC' });
+// Weekday names, Monday first, matching monthGrid's columns.
+export function weekdayNames(language: string, weekday: 'short' | 'long' = 'short'): string[] {
+  const format = new Intl.DateTimeFormat(language, { weekday, timeZone: 'UTC' });
   // 2024-01-01 was a Monday.
   return Array.from({ length: 7 }, (_, index) =>
     format.format(new Date(Date.UTC(2024, 0, 1 + index))).replace(/\.$/, ''),

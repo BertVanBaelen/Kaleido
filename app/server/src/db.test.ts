@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
-import { migrations, openDatabase, provisionOwner } from './db.js';
+import { migrations, openDatabase, provisionUsers } from './db.js';
 import { createSession, hashSecret } from './session.js';
 
 function addSession(db: ReturnType<typeof openDatabase>, tokenHash: string): void {
@@ -22,7 +22,7 @@ function revokedSessions(db: ReturnType<typeof openDatabase>): number {
 describe('database', () => {
   it('migrates an empty database to the latest version', () => {
     const db = openDatabase(':memory:');
-    expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 3 });
+    expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 5 });
     expect(db.prepare('PRAGMA foreign_keys').get()).toEqual({ foreign_keys: 1 });
     const tables = db
       .prepare("SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name")
@@ -34,6 +34,7 @@ describe('database', () => {
       'email_challenge',
       'log',
       'mutation',
+      'passkey',
       'push_subscription',
       'reminder',
       'reminder_dispatch',
@@ -52,12 +53,12 @@ describe('database', () => {
       const path = join(dir, 'kaleido.db');
       const first = openDatabase(path);
       expect(first.prepare('PRAGMA journal_mode').get()).toEqual({ journal_mode: 'wal' });
-      provisionOwner(first, 'owner@example.com');
+      provisionUsers(first, 'owner@example.com');
       const token = createSession(first, 1, 1);
       first.close();
 
       const second = openDatabase(path);
-      expect(second.prepare('PRAGMA user_version').get()).toEqual({ user_version: 3 });
+      expect(second.prepare('PRAGMA user_version').get()).toEqual({ user_version: 5 });
       expect(second.prepare('SELECT id, email, theme, palette FROM users').all()).toEqual([
         { id: 1, email: 'owner@example.com', theme: 'system', palette: 'lavender' },
       ]);
@@ -110,20 +111,64 @@ describe('database', () => {
 
   it('revokes sessions when the owner email changes', () => {
     const db = openDatabase(':memory:');
-    provisionOwner(db, 'owner@example.com');
+    provisionUsers(db, 'owner@example.com');
     addSession(db, 'a');
     addSession(db, 'b');
-    provisionOwner(db, 'new@example.com');
+    provisionUsers(db, 'new@example.com');
     expect(db.prepare('SELECT email FROM users').get()).toEqual({ email: 'new@example.com' });
     expect(revokedSessions(db)).toBe(2);
     db.close();
   });
 
+  it('follows the list of other addresses', () => {
+    const db = openDatabase(':memory:');
+    const users = () => db.prepare('SELECT id, email, allowed FROM users ORDER BY id').all();
+    const owner = { id: 1, email: 'owner@example.com', allowed: 1 };
+    // The owner in the list and a repeated address change nothing.
+    provisionUsers(db, owner.email, ['ann@example.com', owner.email, 'ann@example.com']);
+    expect(users()).toEqual([owner, { id: 2, email: 'ann@example.com', allowed: 1 }]);
+    const addFor = (id: number) => {
+      db.prepare(
+        'INSERT INTO session (token_hash, created_at, expires_at, user_id) VALUES (?, 0, 1, ?)',
+      ).run(`of ${String(id)}`, id);
+      db.prepare(
+        `INSERT INTO email_challenge (id, code_hash, created_at, expires_at, user_id)
+         VALUES (?, '', 0, 1, ?)`,
+      ).run(`of ${String(id)}`, id);
+    };
+    addFor(1);
+    addFor(2);
+
+    provisionUsers(db, owner.email);
+    expect(users()).toEqual([owner, { id: 2, email: 'ann@example.com', allowed: 0 }]);
+    expect(db.prepare('SELECT token_hash FROM session WHERE revoked_at IS NOT NULL').all()).toEqual(
+      [{ token_hash: 'of 2' }],
+    );
+    expect(db.prepare('SELECT id FROM email_challenge').all()).toEqual([{ id: 'of 1' }]);
+
+    // Listed again: the same user, so the same journal.
+    provisionUsers(db, owner.email, ['ann@example.com']);
+    expect(users()).toEqual([owner, { id: 2, email: 'ann@example.com', allowed: 1 }]);
+    db.close();
+  });
+
+  it('refuses an owner address that has a journal of its own', () => {
+    const db = openDatabase(':memory:');
+    provisionUsers(db, 'owner@example.com', ['ann@example.com']);
+    expect(() => {
+      provisionUsers(db, 'ann@example.com');
+    }).toThrow(/owner_email/);
+    expect(db.prepare('SELECT email FROM users WHERE id = 1').get()).toEqual({
+      email: 'owner@example.com',
+    });
+    db.close();
+  });
+
   it('keeps sessions when the owner email is unchanged', () => {
     const db = openDatabase(':memory:');
-    provisionOwner(db, 'owner@example.com');
+    provisionUsers(db, 'owner@example.com');
     addSession(db, 'a');
-    provisionOwner(db, 'owner@example.com');
+    provisionUsers(db, 'owner@example.com');
     expect(revokedSessions(db)).toBe(0);
     db.close();
   });
