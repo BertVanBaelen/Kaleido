@@ -16,7 +16,18 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data === 'apply-update') void self.skipWaiting();
+  event.waitUntil(
+    (async () => {
+      const sourceId = event.source?.id;
+      if (!sourceId) return;
+
+      const client = await clients.get(sourceId);
+      if (!client) return;
+
+      if (new URL(client.url).origin !== self.location.origin) return;
+      if (event.data === 'apply-update') await self.skipWaiting();
+    })(),
+  );
 });
 
 self.addEventListener('activate', (event) => {
