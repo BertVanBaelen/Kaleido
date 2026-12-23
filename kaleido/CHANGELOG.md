@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/BertVanBaelen/Kaleido/compare/v0.4.0...v0.5.0) (2026-12-23)
+
+
+### Features
+
+* add offline logging, multi-device sync and reminders (Phases 3 … ([#14](https://github.com/BertVanBaelen/Kaleido/issues/14)) ([f2ee7c5](https://github.com/BertVanBaelen/Kaleido/commit/f2ee7c5c691a317fda4b1afb1425de480ee9d143))
+
 ## [0.4.0](https://github.com/BertVanBaelen/Kaleido/compare/v0.3.0...v0.4.0) (2026-12-22)
 
 
