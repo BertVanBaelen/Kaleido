@@ -24,7 +24,8 @@ RUN apk upgrade --no-cache \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
               /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production \
-    PORT=8099
+    PORT=8099 \
+    KALEIDO_BACKUP_DIR=/config
 WORKDIR /app/server
 COPY --from=build /deploy ./
 COPY --from=build /src/app/client/dist /app/client/dist

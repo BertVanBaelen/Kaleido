@@ -58,6 +58,15 @@ describe('add-on options', () => {
     expect(() => loadOptions(path)).toThrow('owner_email must be an email address.');
   });
 
+  it('parses the other addresses', () => {
+    writeFileSync(path, JSON.stringify({ other_emails: [' Ann@Example.com '] }));
+    expect(loadOptions(path).otherEmails).toEqual(['ann@example.com']);
+    for (const other_emails of ['ann@example.com', ['nope'], [null]]) {
+      writeFileSync(path, JSON.stringify({ other_emails }));
+      expect(() => loadOptions(path)).toThrow(/other_emails must be/);
+    }
+  });
+
   it('rejects partial smtp', () => {
     writeFileSync(path, JSON.stringify({ smtp_host: 'smtp.example.com', smtp_port: 587 }));
     expect(() => loadOptions(path)).toThrow('Set smtp_host, smtp_port and smtp_from together.');

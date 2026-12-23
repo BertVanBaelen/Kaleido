@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from './app.js';
 import type { Options } from './config.js';
-import { openDatabase, provisionOwner } from './db.js';
+import { openDatabase, provisionUsers } from './db.js';
 import type { SendCode } from './mailer.js';
 
 const owner = 'owner@example.com';
+const other = 'ann@example.com';
 const options: Options = {
   publicUrl: new URL('https://journal.example.com'),
   ownerEmail: owner,
@@ -13,7 +14,7 @@ const options: Options = {
 
 function setup(appOptions: Options = options) {
   const db = openDatabase(':memory:');
-  provisionOwner(db, owner);
+  provisionUsers(db, owner, [other]);
   const sent: { to: string; code: string; language: 'nl' | 'en' }[] = [];
   let mailerError: Error | undefined;
   const mailer: SendCode = (to, code, language) => {
@@ -22,11 +23,14 @@ function setup(appOptions: Options = options) {
   };
   const clock = { now: 1_800_000_000_000 };
   const server = createApp({ db, options: appOptions, now: () => clock.now, mailer });
-  const requestCode = (email: string, language?: 'nl' | 'en') =>
+  const requestCode = (email: string, language?: 'nl' | 'en', visitor?: string) =>
     server.inject({
       method: 'POST',
       url: '/api/auth/code',
-      headers: { origin: 'https://journal.example.com' },
+      headers: {
+        origin: 'https://journal.example.com',
+        ...(visitor && { 'cf-connecting-ip': visitor }),
+      },
       payload: { email, language },
     });
   const verify = (challengeId: string, code: string) =>
@@ -58,7 +62,7 @@ afterEach(async () => {
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 describe('email-code sign-in', () => {
-  it('sends a code to the owner only', async () => {
+  it('sends a code to a listed address only', async () => {
     const { requestCode, sent } = start();
     const response = await requestCode(' Owner@Example.com ', 'nl');
     expect(response.statusCode).toBe(202);
@@ -69,6 +73,25 @@ describe('email-code sign-in', () => {
 
     await requestCode('stranger@example.com');
     expect(sent).toHaveLength(1);
+  });
+
+  it('signs in each user as themselves', async () => {
+    const { server, requestCode, verify, sent, db } = start();
+    for (const [index, email] of [owner, other].entries()) {
+      const { challengeId } = (await requestCode(email)).json<{ challengeId: string }>();
+      expect(sent[index]?.to).toBe(email);
+      const response = await verify(challengeId, sent[index]?.code ?? '');
+      const session = await server.inject({
+        url: '/api/session',
+        headers: { cookie: String(response.headers['set-cookie']).split(';')[0] },
+      });
+      expect(session.json()).toMatchObject({ id: index + 1, email });
+    }
+
+    // No longer listed: the address is as unknown as any other.
+    provisionUsers(db, owner);
+    await requestCode(other);
+    expect(sent).toHaveLength(2);
   });
 
   it('returns the same shape for unknown emails', async () => {
@@ -159,10 +182,13 @@ describe('email-code sign-in', () => {
       expect(response.json()).toEqual({ challengeId: expect.stringMatching(uuid) as string });
     }
     expect(sent).toHaveLength(3);
+    // Somebody else's codes are not used up.
+    await requestCode(other);
+    expect(sent).toHaveLength(4);
 
     clock.now += 15 * 60 * 1000 + 1;
     await requestCode(owner);
-    expect(sent).toHaveLength(4);
+    expect(sent).toHaveLength(5);
   });
 
   it('still answers 202 when sending fails, without logging the code', async () => {
@@ -183,6 +209,16 @@ describe('email-code sign-in', () => {
       expect((await requestCode('stranger@example.com')).statusCode).toBe(202);
     }
     expect((await requestCode('stranger@example.com')).statusCode).toBe(429);
+    expect((await requestCode(owner, 'nl', 'not an address')).statusCode).toBe(429);
+  });
+
+  it('does not let one visitor behind the tunnel block another', async () => {
+    const { requestCode } = start();
+    for (let request = 0; request < 11; request++) {
+      await requestCode('stranger@example.com', 'nl', '203.0.113.7');
+    }
+    expect((await requestCode(owner, 'nl', '203.0.113.7')).statusCode).toBe(429);
+    expect((await requestCode(owner, 'nl', '2001:db8::1')).statusCode).toBe(202);
   });
 
   it('rate-limits verification per peer', async () => {

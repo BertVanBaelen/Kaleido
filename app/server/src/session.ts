@@ -55,6 +55,11 @@ export function sessionGuard(
     if (!enabled || token === undefined || session === undefined || session.expires_at <= time) {
       return reply.code(401).send({ error: 'unauthenticated' });
     }
+    // Someone else signed in on this device while it still held this user's unsent changes.
+    const expected = request.headers['x-kaleido-user'];
+    if (expected !== undefined && expected !== String(session.user_id)) {
+      return reply.code(401).send({ error: 'other_user' });
+    }
     // Refreshing at most once a day keeps writes cheap.
     if (session.expires_at - time < sessionMaxAge * 1000 - day) {
       db.prepare('UPDATE session SET expires_at = ? WHERE token_hash = ?').run(

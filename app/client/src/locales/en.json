@@ -43,7 +43,12 @@
     "intro": "Enter your email address and we'll send you a sign-in code.",
     "email": "Email address",
     "emailPlaceholder": "name@example.com",
-    "submit": "Continue with email"
+    "submit": "Continue with email",
+    "otherUser_one": "It belongs to {{email}} and only exists on this device. Signing in as someone else deletes it.",
+    "otherUser_other": "They belong to {{email}} and only exist on this device. Signing in as someone else deletes them.",
+    "discard": "Sign in anyway",
+    "or": "or",
+    "passkey": "Sign in with a passkey"
   },
   "verify": {
     "title": "Check your email",
@@ -248,6 +253,46 @@
         "noMovement": "Didn't move"
       }
     }
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "add": "Add a passkey",
+    "addDetail": "Sign in with your face, finger or PIN",
+    "on": "Passkey on {{name}}",
+    "added": "Added on {{date}}",
+    "ready": "Your passkey is ready. You can sign in with it.",
+    "remove": "Remove",
+    "removeLabel": "Remove the passkey on {{name}}",
+    "removeConfirm": "Remove the passkey on {{name}}?",
+    "removeDetail": "You can no longer sign in with it. Remove it from your device's password settings too. Signing in with an email code always keeps working.",
+    "removed": "The passkey is removed.",
+    "notUsed": "No passkey was used. Try again, or continue with your email address.",
+    "exists": "This device already has a passkey for your account.",
+    "unknown": "This passkey no longer works. Continue with your email address."
+  },
+  "export": {
+    "title": "Export data",
+    "subtitle": "Download your journal",
+    "detail": "Choose a table for Excel, or everything, with your categories and reminders too. Both contain your notes, so keep the file somewhere safe.",
+    "incomplete": "This device could not sync: what you logged on other devices may be missing.",
+    "csv": "Table (CSV)",
+    "json": "Everything (JSON)",
+    "dayNote": "Note for the day",
+    "columns": {
+      "date": "Date",
+      "category": "Category",
+      "status": "Status",
+      "score": "Score (0 is best)",
+      "note": "Note"
+    }
+  },
+  "erase": {
+    "action": "Erase journal",
+    "confirm": "Erase your whole journal?",
+    "detail": "All your categories, logs, notes and reminders disappear, on all your devices. This cannot be undone. Export first if you want to keep anything. Your journal can still be in backups: about two weeks in Kaleido's daily copies, and longer in those of Home Assistant. To be sure it is you, we send a code to {{email}}.",
+    "sendCode": "Send code",
+    "enterCode": "Enter the code we sent to {{email}}. After that your journal is gone.",
+    "final": "Erase for good"
   },
   "errors": {
     "tooMany": "Too many attempts, try again later.",

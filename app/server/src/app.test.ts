@@ -22,6 +22,7 @@ describe('add-on server', () => {
     const response = await server.inject('/health');
     expect(response.statusCode).toBe(200);
     expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.headers['content-security-policy']).toContain("frame-ancestors 'none'");
     expect(response.json()).toEqual({ status: 'ok' });
   });
 

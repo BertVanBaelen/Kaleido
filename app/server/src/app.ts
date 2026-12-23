@@ -14,6 +14,21 @@ import { syncRoutes } from './sync.js';
 
 const isApi = (url: string) => /^\/api(?:[/?]|$)/.test(url);
 
+// Only Kaleido's own files run or load. Ionic adds its styles from the page, hence 'unsafe-inline' there.
+const securityHeaders = {
+  'content-security-policy': [
+    "default-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; '),
+  'referrer-policy': 'same-origin',
+  'x-content-type-options': 'nosniff',
+};
+
 export function createApp({
   db,
   options,
@@ -29,14 +44,14 @@ export function createApp({
 }): FastifyInstance {
   const app = Fastify({ bodyLimit: 32 * 1024 });
   const { publicUrl, ownerEmail, smtp } = options;
-  const signIn =
-    publicUrl && ownerEmail && smtp
-      ? { ownerEmail, mailer: mailer ?? createMailer(smtp, publicUrl) }
-      : { ownerEmail: undefined, mailer: undefined };
+  // Without all of these nobody can sign in.
+  const sendCode =
+    publicUrl && ownerEmail && smtp ? (mailer ?? createMailer(smtp, publicUrl)) : undefined;
 
-  const requireSession = sessionGuard(db, now, signIn.ownerEmail !== undefined);
+  const requireSession = sessionGuard(db, now, sendCode !== undefined);
 
   app.addHook('onSend', async (request, reply) => {
+    reply.headers(securityHeaders);
     if (request.routeOptions.url?.startsWith('/api') || isApi(request.url)) {
       reply.header('cache-control', 'no-store');
     }
@@ -55,7 +70,14 @@ export function createApp({
   app.decorateRequest('sessionHash', '');
   app.decorateRequest('userId', 0);
   app.register(fastifyCookie);
-  app.register(authRoutes, { prefix: '/api/auth', db, now, requireSession, ...signIn });
+  app.register(authRoutes, {
+    prefix: '/api/auth',
+    db,
+    publicUrl,
+    now,
+    requireSession,
+    mailer: sendCode,
+  });
   app.register(sessionRoutes, { prefix: '/api', db, requireSession });
   app.register(journalRoutes, { prefix: '/api', db, now, requireSession });
   app.register(dayRoutes, { prefix: '/api', db, now, requireSession });

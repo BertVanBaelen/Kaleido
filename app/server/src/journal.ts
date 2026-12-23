@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { FastifyInstance, FastifyReply, preHandlerAsyncHookHandler } from 'fastify';
 import { type Attribution, isTimeZone, localDate } from './dates.js';
@@ -26,6 +27,23 @@ export function userToday(db: DatabaseSync, userId: number, now: number): string
   const owner = db.prepare('SELECT time_zone FROM users WHERE id = ?').get(userId) as
     { time_zone: string | null } | undefined;
   return localDate(owner?.time_zone ?? 'UTC', now);
+}
+
+// The user stays, with an empty journal. Everything here refers to a category or to the user.
+export function eraseJournal(db: DatabaseSync, userId: number, now: number): void {
+  for (const table of ['reminder_dispatch', 'reminder']) {
+    db.prepare(
+      `DELETE FROM ${table} WHERE category_id IN (SELECT id FROM category WHERE user_id = ?)`,
+    ).run(userId);
+  }
+  for (const table of ['log', 'status', 'category', 'day_note', 'mutation', 'push_subscription']) {
+    db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).run(userId);
+  }
+  // A device that is still at an earlier change starts over; see the sync route.
+  const { lastInsertRowid } = db
+    .prepare('INSERT INTO mutation (id, user_id, created_at) VALUES (?, ?, ?)')
+    .run(randomUUID(), userId, now);
+  db.prepare('UPDATE users SET erased_rev = ? WHERE id = ?').run(lastInsertRowid, userId);
 }
 
 interface StatusBody {

@@ -18,6 +18,9 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cachedOwnerEmail, clearOwnerEmail } from '../api';
 import AppHeader from '../components/AppHeader';
+import EraseJournal from '../components/EraseJournal';
+import ExportItem from '../components/ExportItem';
+import PasskeyList from '../components/PasskeyList';
 import FlowerField from '../components/whimsy/FlowerField';
 import { emailInitials } from '../identity';
 import { forgetJournal, loadJournal, sync, syncStatus } from '../offline';
@@ -112,6 +115,11 @@ export default function Settings() {
       showError('settings.signOutFailed');
       return;
     }
+    await leave();
+  };
+
+  // This device keeps nothing of the user whose session just ended.
+  const leave = async () => {
     clearOwnerEmail();
     await forgetJournal();
     await disablePush();
@@ -163,7 +171,7 @@ export default function Settings() {
                 {reminders && <span>{t('reminders.summary', reminders)}</span>}
               </IonLabel>
             </IonItem>
-            <IonItem lines="none">
+            <IonItem className="reminder-row" lines="full">
               <span slot="start" className="row-icon" aria-hidden="true">
                 <IonIcon icon={languageOutline} />
               </span>
@@ -185,7 +193,9 @@ export default function Settings() {
                 ))}
               </IonSelect>
             </IonItem>
+            <ExportItem />
           </IonList>
+          <PasskeyList />
           <FlowerField className="settings-flowers" />
           <IonButton
             className="sign-out"
@@ -212,6 +222,7 @@ export default function Settings() {
           >
             {t('signOut.everywhere')}
           </IonButton>
+          <EraseJournal email={ownerEmail} onErased={() => void leave()} />
         </main>
       </IonContent>
     </IonPage>

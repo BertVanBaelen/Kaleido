@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { InjectOptions } from 'fastify';
 import { createApp } from './app.js';
 import type { Options } from './config.js';
-import { adminId, openDatabase, provisionOwner } from './db.js';
+import { adminId, openDatabase, provisionUsers } from './db.js';
 import { createSession } from './session.js';
 
 const origin = 'https://journal.example.com';
@@ -15,16 +15,26 @@ const options: Options = {
 // A signed-in app with a controllable clock, for journal route tests.
 export function signedInApp(now: number) {
   const db = openDatabase(':memory:');
-  provisionOwner(db, options.ownerEmail);
+  provisionUsers(db, options.ownerEmail);
   const clock = { now };
-  const server = createApp({ db, options, now: () => clock.now, mailer: () => Promise.resolve() });
+  const codes: string[] = [];
+  const mailer = (_to: string, code: string) => {
+    codes.push(code);
+    return Promise.resolve();
+  };
+  const server = createApp({ db, options, now: () => clock.now, mailer });
   const requestAs =
     (token: string) =>
-    (method: 'GET' | 'PUT' | 'POST' | 'DELETE', url: string, payload?: object) => {
+    (
+      method: 'GET' | 'PUT' | 'POST' | 'DELETE',
+      url: string,
+      payload?: object,
+      headers?: Record<string, string>,
+    ) => {
       const injection: InjectOptions = {
         method,
         url,
-        headers: { origin },
+        headers: { origin, ...headers },
         cookies: { kaleido_session: token },
         ...(payload === undefined ? {} : { payload }),
       };
@@ -37,5 +47,5 @@ export function signedInApp(now: number) {
       .run(`${randomUUID()}@example.com`);
     return requestAs(createSession(db, now, Number(lastInsertRowid)));
   };
-  return { db, clock, request: requestAs(createSession(db, now, adminId)), otherUser };
+  return { db, clock, codes, request: requestAs(createSession(db, now, adminId)), otherUser };
 }

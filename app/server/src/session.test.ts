@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp } from './app.js';
 import type { Options } from './config.js';
-import { openDatabase, provisionOwner } from './db.js';
+import { openDatabase, provisionUsers } from './db.js';
 import type { SendCode } from './mailer.js';
 
 const owner = 'owner@example.com';
@@ -15,7 +15,7 @@ const options: Options = {
 
 function setup(appOptions: Options = options) {
   const db = openDatabase(':memory:');
-  provisionOwner(db, owner);
+  provisionUsers(db, owner);
   const sent: string[] = [];
   const mailer: SendCode = (_to, code) => {
     sent.push(code);

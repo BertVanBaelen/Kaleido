@@ -125,6 +125,23 @@ export const migrations = [
     value TEXT NOT NULL
   );
   `,
+  // Codes from before belong to nobody.
+  `
+  ALTER TABLE users ADD COLUMN allowed INTEGER NOT NULL DEFAULT 0;
+  DELETE FROM email_challenge;
+  ALTER TABLE email_challenge ADD COLUMN user_id INTEGER REFERENCES users (id);
+  `,
+  `
+  CREATE TABLE passkey (
+    id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id),
+    public_key BLOB NOT NULL,
+    counter INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  ALTER TABLE users ADD COLUMN erased_rev INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 export function openDatabase(path: string): DatabaseSync {
@@ -153,28 +170,45 @@ export function openDatabase(path: string): DatabaseSync {
 // The admin is the user with id 1, whose email follows the configured owner_email.
 export const adminId = 1;
 
-// Without a configured email the stored admin (if any) is left as is.
-export function provisionOwner(db: DatabaseSync, email: string | undefined): void {
-  if (email === undefined) {
+// Who may sign in follows the add-on options. Without a configured owner nobody can, so nothing changes.
+export function provisionUsers(
+  db: DatabaseSync,
+  ownerEmail: string | undefined,
+  otherEmails: string[] = [],
+): void {
+  if (ownerEmail === undefined) {
     return;
   }
-  db.exec('BEGIN');
-  try {
-    const owner = db.prepare('SELECT email FROM users WHERE id = 1').get() as
-      { email: string } | undefined;
-    if (owner === undefined) {
-      db.prepare('INSERT INTO users (id, email) VALUES (1, ?)').run(email);
-    } else if (owner.email !== email) {
-      db.prepare('UPDATE users SET email = ? WHERE id = 1').run(email);
-      db.prepare('UPDATE session SET revoked_at = ? WHERE user_id = 1 AND revoked_at IS NULL').run(
-        Date.now(),
-      );
+  // Their devices drop their copy; a code that was already mailed and their passkeys no longer work.
+  const lockOut = (users: string) => {
+    db.prepare(
+      `UPDATE session SET revoked_at = ?
+       WHERE revoked_at IS NULL AND user_id IN (SELECT id FROM users WHERE ${users})`,
+    ).run(Date.now());
+    for (const table of ['email_challenge', 'passkey']) {
+      db.exec(`DELETE FROM ${table} WHERE user_id IN (SELECT id FROM users WHERE ${users})`);
     }
-    db.exec('COMMIT');
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
-  }
+  };
+  transaction(db, () => {
+    const userWith = db.prepare('SELECT id FROM users WHERE email = ?');
+    const known = userWith.get(ownerEmail)?.id;
+    if (known !== undefined && known !== adminId) {
+      throw new Error('owner_email already has a journal of its own. Use another address.');
+    }
+    if (known === undefined) {
+      db.prepare(
+        `INSERT INTO users (id, email) VALUES (?, ?)
+         ON CONFLICT (id) DO UPDATE SET email = excluded.email`,
+      ).run(adminId, ownerEmail);
+      lockOut(`id = ${String(adminId)}`);
+    }
+    const add = db.prepare('INSERT INTO users (email) VALUES (?) ON CONFLICT (email) DO NOTHING');
+    for (const email of otherEmails) add.run(email);
+    db.prepare('UPDATE users SET allowed = email IN (SELECT value FROM json_each(?))').run(
+      JSON.stringify([ownerEmail, ...otherEmails]),
+    );
+    lockOut('NOT allowed');
+  });
 }
 
 export function transaction<T>(db: DatabaseSync, work: () => T): T {

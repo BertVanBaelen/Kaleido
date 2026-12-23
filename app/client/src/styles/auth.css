@@ -105,6 +105,24 @@
   padding: 16px;
 }
 
+/* "or" between two lines. */
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--w-muted);
+  font-size: 0.8125rem;
+}
+
+.auth-or::before,
+.auth-or::after {
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  content: '';
+  opacity: 0.25;
+}
+
 .auth-feedback {
   margin: 0;
   font-size: 0.9rem;

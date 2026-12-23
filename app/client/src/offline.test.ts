@@ -10,7 +10,13 @@ interface Answer {
 }
 interface TestApp {
   db: { exec: (sql: string) => void };
-  request: (method: string, url: string, payload?: object) => Promise<Answer>;
+  request: (
+    method: string,
+    url: string,
+    payload?: object,
+    headers?: Record<string, string>,
+  ) => Promise<Answer>;
+  otherUser: () => TestApp['request'];
 }
 // Through a variable, because the server is a TypeScript project of its own.
 const serverModule = '../../server/src/testApp.ts';
@@ -37,7 +43,11 @@ const category: Category = {
 // Devices with a database of their own, against the real server.
 async function setup() {
   vi.useFakeTimers({ now: Date.parse(`${today}T12:00:00Z`), toFake: ['Date'] });
-  const network = { down: false, dropAnswers: false };
+  const network = {
+    down: false,
+    dropAnswers: false,
+    signedInAs: undefined as TestApp['request'] | undefined,
+  };
   const connect = () => signedInApp(Date.now());
   let server = connect();
   const requests: string[] = [];
@@ -47,7 +57,9 @@ async function setup() {
     const { method = 'GET', body } = init;
     requests.push(`${method} ${path}`);
     const payload = typeof body === 'string' ? (JSON.parse(body) as object) : undefined;
-    const answer = await server.request(method, path, payload);
+    const headers = Object.fromEntries(new Headers(init.headers));
+    const request = network.signedInAs ?? server.request;
+    const answer = await request(method, path, payload, headers);
     if (network.dropAnswers) throw new TypeError('Failed to fetch');
     return new Response(answer.statusCode === 204 ? null : answer.body, {
       status: answer.statusCode,
@@ -317,11 +329,47 @@ describe('a session that ends', () => {
     server().db.exec('UPDATE session SET revoked_at = 1');
     await first.dayNote('Unsent');
     expect(first.syncStatus()).toMatchObject({ state: 'signedOut', waiting: 1 });
+    expect(await first.unsentChanges()).toMatchObject({ count: 1, email: 'owner@example.com' });
     expect((await first.day('2026-12-13')).status).toBeUndefined();
     server().db.exec('UPDATE session SET revoked_at = NULL');
     await first.sync();
     expect(await first.day()).toEqual({ status: undefined, note: 'Unsent', unsent: 0 });
     expect((await first.day('2026-12-13')).status).toBe('Good');
+  });
+
+  it('exports what every device sent and what this one still has to send', async () => {
+    const { network, first, second } = await setup();
+    await second.log(good);
+    await first.sync();
+    network.down = true;
+    await first.dayNote('Unsent');
+    const { categories, logs, dayNotes } = await first.loadEverything();
+    expect(categories.map(({ name }) => name)).toEqual(['Sleep']);
+    expect(logs).toMatchObject([{ date: today, categoryId: sleep, statusName: 'Good' }]);
+    expect(dayNotes).toEqual([{ date: today, note: 'Unsent' }]);
+  });
+
+  it('never sends changes to the journal of someone else who signed in', async () => {
+    const { network, first, second, server } = await setup();
+    await first.log(good);
+    network.down = true;
+    await first.dayNote('Private');
+    network.down = false;
+    // Signed in as another user, but the app closed before it could store that.
+    const ann = server().otherUser();
+    network.signedInAs = ann;
+    await first.sync();
+    expect(first.syncStatus()).toMatchObject({ state: 'idle', waiting: 0 });
+    expect(await first.day()).toEqual({ status: undefined, note: undefined, unsent: 0 });
+    expect((await first.loadJournal()).categories).toEqual([]);
+    expect(JSON.parse((await ann('GET', '/api/sync')).body)).toMatchObject({
+      logs: [],
+      dayNotes: [],
+    });
+
+    network.signedInAs = undefined;
+    await second.sync();
+    expect((await second.day()).status).toBe('Good');
   });
 
   it('wipes everything for another user, and after signing out', async () => {

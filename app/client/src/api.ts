@@ -1,6 +1,7 @@
 import { phoneLanguage } from './i18n';
+import { takePath } from './landing';
 import { applyPreferences, type Preferences } from './preferences';
-import { rememberSession, transact, type Part } from './store';
+import { exclusive, rememberSession, transact, type Part } from './store';
 
 export class ApiError extends Error {
   constructor(
@@ -60,7 +61,8 @@ export async function storedSession(): Promise<Session | undefined> {
   return session;
 }
 
-export async function loadSession(): Promise<Session> {
+// A sync round already holds the lock and passes its own way of storing.
+export async function loadSession(hold = exclusive): Promise<Session> {
   // A new owner has no language yet (null): follow the phone.
   const { id, email, language, timeZone } = await api<
     Omit<Session, 'language'> & { language: Preferences['language'] | null }
@@ -76,7 +78,8 @@ export async function loadSession(): Promise<Session> {
       body: JSON.stringify({ timeZone: session.timeZone }),
     }).catch(() => undefined);
   }
-  await rememberSession(session);
+  // The page to return to was the previous user's.
+  if (await hold(() => rememberSession(session))) takePath();
   return session;
 }
 
