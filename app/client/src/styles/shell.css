@@ -352,3 +352,9 @@ ion-alert:is(.md, .ios) .alert-button-role-cancel {
 ion-alert:is(.md, .ios) .alert-button-role-destructive {
   color: var(--w-danger);
 }
+
+/* A text button whose text lines up with the page. */
+.page-back {
+  justify-self: start;
+  margin: 0 0 -8px -14px;
+}

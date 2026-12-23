@@ -24,6 +24,10 @@ Persist date-only values as calendar dates, not UTC timestamps. Persist event ti
 - `0` is the favorable (green) end; `100` is the unfavorable (rose) end. Interpolate colors consistently and keep them accessible with labels/patterns as needed. An unrecorded or future day is not zero and is visually distinct from any recorded status. Do not display an across-category aggregate in V1.
 - If a save touches a category log and a day note through one action, commit the local changes atomically and send them as a single logical mutation. Validate all parts before accepting either on the server. If a part conflicts, preserve the draft and let the user resolve it rather than leaving a partial save.
 
+## Insights
+
+Per active category, counted on the device from what it holds, unsent changes included ([rules and reasons](superpowers/specs/2026-12-23-insights-design.md)). Good is a score under 40, bad is 60 or higher. A day without a log counts for nothing. Show numbers, and claim a weekday or a link only when chance is an unlikely explanation. Say when there is too little data, instead of that nothing was found. Compare with what came before: a night stored on a date belongs before the next day. A link always shows its days and is never called a cause or turned into advice.
+
 ## Reminders
 
 Match the configured weekday and send time in the user's time zone. Determine the target date from the category's attribution at that scheduled occurrence. With smart reminders enabled, skip only if a matching active category log is already on the server; another category, a day note or a device-only unsynced log does not count. Do not send when the rule/category is disabled or archived. The scheduler should maintain a persistent occurrence/subscription key to prevent repeat dispatch on restart or repeated clock hours; exact-once delivery cannot be assumed after a transport failure.

@@ -258,6 +258,10 @@ button.month-day:focus-visible .month-circle {
   content: '';
 }
 
+.insights-open {
+  margin: 4px 0 -8px -14px;
+}
+
 .calendar-day {
   display: flex;
   align-items: center;

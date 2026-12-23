@@ -10,20 +10,21 @@ Offline editing covers journal entries and notes. Changes to categories, statuse
 
 ## Reference screens
 
-| Screen             | Required interaction                                                                                                                                                         |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Sign in         | Request a six-digit email code; show passkey sign-in when supported and enabled.                                                                                             |
-| 2. Verify code     | Accept pasted/autofilled codes, explain expiry, offer resend and a route back.                                                                                               |
-| 3. Calendar        | Select category and date, browse months, distinguish missing data, and open the selected day for entry or editing. Details belong in the day card, not in calendar bubbles.  |
-| 4. Log             | Select one status; optionally write a category note and a separate day note. Save without connectivity once the device has been initialized, and make unsynced status clear. |
-| 5. Categories      | List categories and their scales. Create or manage a category; retain access to archived history.                                                                            |
-| 6. Category editor | Edit name, prompt, ordered statuses, date attribution and reminder shortcut.                                                                                                 |
-| 7. Status editor   | Set label and position on a green-to-rose scale; show the resulting order with accessible alternatives to dragging.                                                          |
-| 8. Settings        | Manage account, language, reminders, passkeys, export, sign-out and erasing the journal.                                                                                     |
-| 9. Reminders       | Show enabled state, schedule and smart-reminder behavior for each category. If permission is denied, explain how to enable it without blocking logging.                      |
-| 10. Schedule       | Edit local time and weekdays; identify the time zone used.                                                                                                                   |
-| 11. Notification   | A tap opens a specific category and date, not an automatic edit or a notification action that writes data.                                                                   |
-| 12. Home Screen    | Install and launch Kaleido as a standalone app. Show platform-specific installation guidance when appropriate.                                                               |
+| Screen             | Required interaction                                                                                                                                                                           |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Sign in         | Request a six-digit email code; show passkey sign-in when supported and enabled.                                                                                                               |
+| 2. Verify code     | Accept pasted/autofilled codes, explain expiry, offer resend and a route back.                                                                                                                 |
+| 3. Calendar        | Select category and date, browse months, distinguish missing data, and open the selected day for entry or editing. Details belong in the day card, not in calendar bubbles.                    |
+| 4. Log             | Select one status; optionally write a category note and a separate day note. Save without connectivity once the device has been initialized, and make unsynced status clear.                   |
+| 5. Categories      | List categories and their scales. Create or manage a category; retain access to archived history.                                                                                              |
+| 6. Category editor | Edit name, prompt, ordered statuses, date attribution and reminder shortcut.                                                                                                                   |
+| 7. Status editor   | Set label and position on a green-to-rose scale; show the resulting order with accessible alternatives to dragging.                                                                            |
+| 8. Settings        | Manage account, language, reminders, passkeys, export, sign-out and erasing the journal.                                                                                                       |
+| 9. Reminders       | Show enabled state, schedule and smart-reminder behavior for each category. If permission is denied, explain how to enable it without blocking logging.                                        |
+| 10. Schedule       | Edit local time and weekdays; identify the time zone used.                                                                                                                                     |
+| 11. Notification   | A tap opens a specific category and date, not an automatic edit or a notification action that writes data.                                                                                     |
+| 12. Home Screen    | Install and launch Kaleido as a standalone app. Show platform-specific installation guidance when appropriate.                                                                                 |
+| 13. Insights       | Opened from the month card in the calendar, per category: the last 12 weeks, the share of bad days per weekday, and links with other categories including the days behind them. Works offline. |
 
 **Calendar layout:** consistent top header with account/settings access → month grid → bottom category and selected-day controls and month navigation → persistent Calendar / Log / Categories tabs. Preserve the Whimsy look and the one-handed layout. On small screens and with large text, allow scrolling; never clip the active control. Show the day note and category note distinctly when both exist. When the written analysis and HTML disagree, omit in-grid note bubbles and use the written behavior; mockup fixtures do not establish defaults or edge-case rules.
 

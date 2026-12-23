@@ -53,6 +53,10 @@ Under **Settings → Add a passkey** you can sign in with your face, finger or P
 
 Turn on notifications on each device under **Settings → Reminders**. On an iPhone or iPad this needs iOS 16.4 or later and Kaleido on the home screen. The add-on sends reminders itself, through the push service of the phone's browser, so Home Assistant must be running and have internet access at that time. A reminder that could not be sent within half an hour is dropped.
 
+## Insights
+
+**View insights** under a month in the calendar shows how a category went over the last weeks, whether one weekday stands out, and what it often goes together with. Each part appears once there are enough logs: comparing months takes about 6 to 8 weeks, weekdays about 8 weeks, and links often 3 months or more. Filling in earlier days counts too. Kaleido stays silent about differences that are probably chance.
+
 ## Data and backups
 
 All data lives in the add-on's `/data` folder and is included in Home Assistant backups. Home Assistant stops Kaleido for a few seconds while it makes one, so the copy is always whole. Logging on your phone keeps working meanwhile.

@@ -349,6 +349,16 @@ export default function Calendar() {
                             </ul>
                           </>
                         )}
+                        {!category.archived && (
+                          <IonButton
+                            className="insights-open"
+                            fill="clear"
+                            routerLink={`/insights/${category.id}`}
+                          >
+                            {t('insights.open')}
+                            <IonIcon slot="end" icon={chevronForwardOutline} aria-hidden="true" />
+                          </IonButton>
+                        )}
                       </section>
                     )}
                   </>

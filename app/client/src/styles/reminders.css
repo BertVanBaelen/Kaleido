@@ -34,12 +34,6 @@
   margin-bottom: -12px;
 }
 
-/* A text button whose text lines up with the page. */
-.reminders-back {
-  justify-self: start;
-  margin: 0 0 -8px -14px;
-}
-
 .reminder-card {
   padding: 16px;
 }
