@@ -14,15 +14,15 @@
     "vite": "^8.4.4"
   },
   "dependencies": {
-    "@ionic/core": "9.1.0",
-    "@ionic/react": "9.1.0",
-    "@ionic/react-router": "9.1.0",
-    "i18next": "^27.2.13",
+    "@ionic/core": "9.1.1",
+    "@ionic/react": "9.1.1",
+    "@ionic/react-router": "9.1.1",
+    "i18next": "^27.2.16",
     "ionicons": "^8.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-i18next": "^18.0.3",
+    "react-i18next": "^18.0.4",
     "react-router": "^7.18.7",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.8"
   }
 }
