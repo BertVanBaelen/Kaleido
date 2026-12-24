@@ -328,7 +328,7 @@
   },
   "ask": {
     "title": "Ask",
-    "privacy": "Your question and the data needed for the answer go to Home AI. If Home AI uses a cloud model, they leave your home. Whoever manages Home Assistant may be able to read your questions.",
+    "privacy": "Your question and the data needed for the answer go to Home AI. If Home AI uses a cloud model, they leave your home. Whoever manages Home Assistant may be able to read your questions and the answers.",
     "label": "Ask about your journal",
     "placeholder": "For example: why did I hardly work out last week?",
     "send": "Ask",
