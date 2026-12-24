@@ -50,6 +50,10 @@ docs/                    # this analysis
 
 Keep modules small: journal rules, storage/sync, authentication, reminders, mobile UI. Do not depend on Home Assistant APIs or a cloud backend for journaling. No message broker, Kubernetes, or custom frontend component system.
 
+## Questions about the journal
+
+Optional, with the options `ai_host` and `ai_secret` ([design](superpowers/specs/2026-12-23-ask-page-design.md)). Kaleido sends a question to the Home AI add-on with a token for that one question. Home AI lets a model look things up through Kaleido's MCP server, a second Fastify instance on port 8098 that is not published by the add-on. The person is taken from the token only, the tools are read-only, and Kaleido does the counting. The link rules are the same code as on the Insights page.
+
 ## Deployment and trust boundary
 
 Phone → HTTPS subdomain → Cloudflare edge → existing `cloudflared` connector → mapped HAOS host port → Kaleido → local SQLite under the add-on's persistent `/data`.

@@ -11,6 +11,7 @@ boot: auto
 backup: cold
 map:
   - addon_config:rw
+# Home AI reaches the MCP server of the Ask page on 8098, over the internal network. Never list it here.
 ports:
   8099/tcp: 8099
 ports_description:
@@ -28,3 +29,5 @@ schema:
   smtp_username: str?
   smtp_password: password?
   smtp_from: str?
+  ai_host: str?
+  ai_secret: password?

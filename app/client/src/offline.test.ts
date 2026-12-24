@@ -20,7 +20,9 @@ interface TestApp {
 }
 // Through a variable, because the server is a TypeScript project of its own.
 const serverModule = '../../server/src/testApp.ts';
-const { signedInApp } = (await import(serverModule)) as { signedInApp: (now: number) => TestApp };
+const { signedInApp } = (await import(serverModule)) as {
+  signedInApp: (now: number, extra?: object) => TestApp;
+};
 
 const today = '2026-12-14';
 const sleep = 'aaaaaaaa-0000-4000-8000-000000000001';
@@ -109,6 +111,24 @@ async function setup() {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+describe('the Ask page', () => {
+  it('appears and goes with a sync, and stays without a connection', async () => {
+    const { network, first } = await setup();
+    expect(first.canAsk()).toBe(false);
+    const ai = { url: new URL('http://home-ai:8099'), secret: 's' };
+    network.signedInAs = signedInApp(Date.now(), { ai }).request;
+    await first.sync();
+    expect(first.canAsk()).toBe(true);
+    network.down = true;
+    await first.sync();
+    expect(first.canAsk()).toBe(true);
+    network.down = false;
+    network.signedInAs = undefined;
+    await first.sync();
+    expect(first.canAsk()).toBe(false);
+  });
 });
 
 describe('logging without a connection', () => {
