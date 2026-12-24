@@ -1,10 +1,12 @@
 import { writeFileSync } from 'node:fs';
+import { hostname } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from './app.js';
 import { backUpDaily, restoreCopy } from './backup.js';
 import { loadOptions } from './config.js';
 import { openDatabase, provisionUsers } from './db.js';
 import { codeMessage, type SendCode } from './mailer.js';
+import { createMcpServer, type Questions } from './mcp.js';
 import { createPush } from './push.js';
 import { sendDueReminders } from './reminders.js';
 
@@ -37,10 +39,19 @@ if (process.env.KALEIDO_DEV_MAILER === 'log' && process.env.NODE_ENV !== 'produc
     return Promise.resolve();
   };
 }
-const server = createApp({ db, options, mailer });
+const questions: Questions = new Map();
+const server = createApp({ db, options, mailer, questions });
 
 await server.listen({ port, host: '0.0.0.0' });
 console.log(`Kaleido listening on port ${String(port)}`);
+
+// For Home AI only: the add-on does not publish this port.
+const mcp = options.ai && createMcpServer({ db, questions });
+if (mcp) {
+  const mcpPort = Number(process.env.MCP_PORT ?? 8098);
+  await mcp.listen({ port: mcpPort, host: '0.0.0.0' });
+  console.log(`MCP address for Home AI: http://${hostname()}:${String(mcpPort)}/mcp`);
+}
 
 const push = options.publicUrl && createPush(db, options.publicUrl);
 const reminders =
@@ -65,8 +76,7 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.on(signal, () => {
     clearInterval(reminders);
     clearInterval(backups);
-    void server
-      .close()
+    void Promise.all([server.close(), mcp?.close()])
       .then(() => {
         db.close();
       })

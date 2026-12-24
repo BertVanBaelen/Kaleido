@@ -213,17 +213,17 @@ importers:
   app/client:
     dependencies:
       '@ionic/core':
-        specifier: 9.1.0
-        version: 9.1.0
+        specifier: 9.1.1
+        version: 9.1.1
       '@ionic/react':
-        specifier: 9.1.0
-        version: 9.1.0(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 9.1.1
+        version: 9.1.1(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ionic/react-router':
-        specifier: 9.1.0
-        version: 9.1.0(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 9.1.1
+        version: 9.1.1(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       i18next:
-        specifier: ^27.2.13
-        version: 27.2.13(typescript@6.0.3)
+        specifier: ^27.2.16
+        version: 27.2.16(typescript@6.0.3)
       ionicons:
         specifier: ^8.1.1
         version: 8.1.1
@@ -234,14 +234,14 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
       react-i18next:
-        specifier: ^18.0.3
-        version: 18.0.3(@types/react@19.3.4)(i18next@27.2.13(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
+        specifier: ^18.0.4
+        version: 18.0.4(@types/react@19.3.4)(i18next@27.2.16(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
       react-router:
         specifier: ^7.18.7
         version: 7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-router-dom:
-        specifier: ^7.18.7
-        version: 7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^7.18.8
+        version: 7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@types/react':
         specifier: ^19.3.4
@@ -259,11 +259,11 @@ importers:
   app/server:
     dependencies:
       '@fastify/cookie':
-        specifier: ^11.1.5
-        version: 11.1.5
+        specifier: ^11.1.6
+        version: 11.1.6
       '@fastify/rate-limit':
-        specifier: ^11.3.0
-        version: 11.3.0
+        specifier: ^11.3.1
+        version: 11.3.1
       '@fastify/static':
         specifier: ^11.0.0
         version: 11.0.0
@@ -274,8 +274,8 @@ importers:
         specifier: ^5.12.10
         version: 5.12.10
       nodemailer:
-        specifier: ^10.6.7
-        version: 10.6.7
+        specifier: ^10.6.10
+        version: 10.6.10
       web-push:
         specifier: ^4.0.0
         version: 4.0.0
@@ -340,8 +340,8 @@ packages:
   '@fastify/ajv-compiler@4.0.9':
     resolution: {integrity: sha512-r7l+tGli5qCwRda9RUxpm97PweKFAQQtSNjqSPaArN6Jhz0iEm1K1Gd+e07WeccEqZtR3UpYS3sQ4kA4U0UBrQ==}
 
-  '@fastify/cookie@11.1.5':
-    resolution: {integrity: sha512-hs7e0otf7n/lJMpt63EFdQb5/u8kO6DeexEtLPVTybSdItC6SwJ1O0vtTyWvKNR70LZcHLlsUr/y3jFpqtyWRA==}
+  '@fastify/cookie@11.1.6':
+    resolution: {integrity: sha512-qrbeQYm1FFLKdyEz810EceVcm5SpAZIWKLFfJJlhYvsUZTlbPbBiSXSWyt5aF/tBo9yy63SojZ3dU/vJ14BSWw==}
 
   '@fastify/deepmerge@3.2.4':
     resolution: {integrity: sha512-kc8GQq5gX9RRhw0rov3DMrN8wS8yRlxJRdDzsYwwdBV/wazuVgc/1K7CKL90tlvu3RlHan6Y0R0aE3nJtBz2eQ==}
@@ -361,8 +361,8 @@ packages:
   '@fastify/proxy-addr@5.1.3':
     resolution: {integrity: sha512-ptgIgB+abBNTs5lsKNvFaKMCauPaTOE6ZIjxJr3FxCLehmYQQKYGg4srwwNICR9QQlFrYw59jWAo+i9GalVCaw==}
 
-  '@fastify/rate-limit@11.3.0':
-    resolution: {integrity: sha512-n+gmOdTRReRA+UGI/cPAvG4bW4FCDLofInXNkTX42/rkMPy/8ii8LsLWHUU1KC+jJRdBtOD9Zs+Js8168eS/4A==}
+  '@fastify/rate-limit@11.3.1':
+    resolution: {integrity: sha512-sn9/oDqwG910h3oHApKMCRSPEP7Md4AUpsR5oAUNR/RNjAUyLPMb6qwYu7CAEP8OxEPfz/3937M3glw0jwbY3g==}
 
   '@fastify/send@4.2.1':
     resolution: {integrity: sha512-zOB8L9z444PnGbd1Nd7gNXPz/7bnDR8Z4KNTNSwLVQuE3cTGsU9qUj1N4SjXKK0Tq4cauZYTwB+tqvlqosuKsw==}
@@ -393,12 +393,12 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@ionic/core@9.1.0':
-    resolution: {integrity: sha512-t7VoXRxq8hZuQIANISkusHI8i8XKsBs9eE79V50coX6IkiWUhHB5V8iUappTniBYFll0EZ3iM6ebGCANSrnYbA==}
+  '@ionic/core@9.1.1':
+    resolution: {integrity: sha512-Co9n9Vezs7zEtxJmSIKMaKpBkNtmB7H3hpo7vohAl69GQBwha3WdBUBq24OphgxZngJ3m9hFUggDfu5FowuoVw==}
     engines: {node: '>= 16'}
 
-  '@ionic/react-router@9.1.0':
-    resolution: {integrity: sha512-BIqtjAas6tE/JOWdvsQ1mWtXWBxylPeNegVIq95eq8apGFGfBQdAlnt087HRou5MpUjE5kPrBog+0z3mvE8CYQ==}
+  '@ionic/react-router@9.1.1':
+    resolution: {integrity: sha512-2+oopSySDmVejga7tACPiNqi9/kC+yvduLPz/DW1po7cfpJUMjCRbikRL5qahxkbp2SNwArfP+Dihby1FyQz4w==}
     peerDependencies:
       react: ^18 || ^19
       react-dom: ^18 || ^19
@@ -408,8 +408,8 @@ packages:
       react-router:
         optional: true
 
-  '@ionic/react@9.1.0':
-    resolution: {integrity: sha512-V1U9BAoL+8PXKTH1W5uGv86xS3J6XVXw4ea8l5ZqV27ITTjJq7BqziX2d19t4s/T9ix66WFDqib3w71pKK0t+g==}
+  '@ionic/react@9.1.1':
+    resolution: {integrity: sha512-YSLLRGa/5okiwhlI7u4NfTQJWASmy5EjLhROILM6Ibf8RvcfzTOmc0Ttn1pwF5hMXJFc1BE9XRyVPWU0Mx/G+g==}
     peerDependencies:
       react: ^18 || ^19
       react-dom: ^18 || ^19
@@ -1107,8 +1107,8 @@ packages:
     resolution: {integrity: sha512-ag87y7cJJ9/3+GxFr8Oy4O5faDsGRGnBGsJj/YjOSsSx/5eadKLYTMPlzuR6obgoCDDm0abAAZitXXQkMOPSpA==}
     engines: {node: '>= 20'}
 
-  i18next@27.2.13:
-    resolution: {integrity: sha512-0B1hvWlkZiKAv42gbpafbzV/q6UIUv4p4ZuQgUOjNa66DvZRVzizA47gXTzA+dgJaUDAnX0YF2oUpC1P0QwSgw==}
+  i18next@27.2.16:
+    resolution: {integrity: sha512-eSnnyDZknNWxoqasLCZxf6VsDFwIjLKgLExelNWn74t6rR/EgSE1IJB+KulmXCp2x9AGjGhCBEGUXVfg2HkJYw==}
     engines: {node: '>=22'}
     peerDependencies:
       typescript: ^5 || ^6 || ^7
@@ -1302,8 +1302,8 @@ packages:
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
 
-  nodemailer@10.6.7:
-    resolution: {integrity: sha512-oM3qCUHeOdWD7Y88IymeI/zl33dbg585hKl49e1inGhb5Z9fSOGSdrXXTCkbw6389t6Dhwf369nyF1z2tGnvLQ==}
+  nodemailer@10.6.10:
+    resolution: {integrity: sha512-/KBL4vgOhNpd+PHMs/OgZlRE/wcuMi1yQGqL4vewNNqmDxmnHF4QIx7fTdNEOsTpF/HWQPFVvuekno2YQNfA2Q==}
     engines: {node: '>=20.0.0'}
 
   obug@3.0.0:
@@ -1406,8 +1406,8 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-i18next@18.0.3:
-    resolution: {integrity: sha512-S84rtVuaKuiRtoCOspbGEaDlFjka+KvK/A5YCOr4LQ41XF3iJOrJ5rqQTD/jJHFVUf6X1i4ZMN5PGGgpz8NN6g==}
+  react-i18next@18.0.4:
+    resolution: {integrity: sha512-RxdUjIJJXFtPy1V431Nq3C8kyZ00X19QUDMrKio8BvsvzNS+D6AyIe2RdY3QVABf9r56yacqz5rTZq9uxW+dXw==}
     engines: {node: '>=22'}
     peerDependencies:
       '@types/react': '*'
@@ -1423,8 +1423,8 @@ packages:
   react-property@2.0.2:
     resolution: {integrity: sha512-+PbtI3VuDV0l6CleQMsx2gtK0JZbZKbpdu5ynr+lbsuvtmgbNcS3VM0tuY2QjFNOcWxvXeHjDpy42RO+4U2rug==}
 
-  react-router-dom@7.18.7:
-    resolution: {integrity: sha512-EBWBKV1TjvScebAIvidowN0Bfh9Bg7p54IDBRVJkFXz0wBKTBblDNLxUvCewx/GdzTiC7VWV/MOjWqsLWEMygA==}
+  react-router-dom@7.18.8:
+    resolution: {integrity: sha512-tBoMzcF25ShzymD2MtGwU7DZ08PXebgwGbHXS2VZS13Y0Ghm0K0cKxire4/WFaPxcZlpNFJNpa4byabt6l1sAQ==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       react: '>=18'
@@ -1432,6 +1432,19 @@ packages:
 
   react-router@7.18.7:
     resolution: {integrity: sha512-nXl672FFobymVY/Ywbo0DnlXV/+VXOB5pOslCeuVqoegwwL7sau2yASdyGoWHvPRxAoqUBrAiFZRdli4nT7Wow==}
+    engines: {node: '>=20.0.0'}
+    peerDependencies:
+      '@types/react': '>=18'
+      react: '>=18'
+      react-dom: '>=18'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react-dom:
+        optional: true
+
+  react-router@7.18.8:
+    resolution: {integrity: sha512-LnPnMZTy6gMR7HWjFAC30coppvwdLOfLgjG0qCkagWg5lc6mwlZngf1UxIW4iONj/DM91q+uttSr4w298Jytsw==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       '@types/react': '>=18'
@@ -1771,7 +1784,7 @@ snapshots:
       ajv-formats: 3.0.1
       fast-uri: 4.2.4
 
-  '@fastify/cookie@11.1.5':
+  '@fastify/cookie@11.1.6':
     dependencies:
       cookie: 2.0.2
       fastify-plugin: 6.0.1
@@ -1795,7 +1808,7 @@ snapshots:
       '@fastify/forwarded': 3.1.2
       ipaddr.js: 2.5.0
 
-  '@fastify/rate-limit@11.3.0':
+  '@fastify/rate-limit@11.3.1':
     dependencies:
       '@lukeed/ms': 2.0.2
       fastify-plugin: 6.0.1
@@ -1838,19 +1851,19 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@ionic/core@9.1.0':
+  '@ionic/core@9.1.1':
     dependencies:
       '@stencil/core': 4.45.6
       ionicons: 8.1.1
       tslib: 2.9.1
 
-  '@ionic/react-router@9.1.0(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@ionic/react-router@9.1.1(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router-dom@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@ionic/core': 9.1.0
-      '@ionic/react': 9.1.0(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@ionic/core': 9.1.1
+      '@ionic/react': 9.1.1(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-router-dom: 7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-router-dom: 7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tslib: 2.9.1
     optionalDependencies:
       react-router: 7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1858,9 +1871,9 @@ snapshots:
       - '@stencil/core'
       - '@types/react'
 
-  '@ionic/react@9.1.0(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@ionic/react@9.1.1(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@ionic/core': 9.1.0
+      '@ionic/core': 9.1.1
       '@stencil/react-output-target': 1.9.0(@stencil/core@4.45.6)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       ionicons: 8.1.1
       react: 19.3.1
@@ -2615,7 +2628,7 @@ snapshots:
       - kerberos
       - supports-color
 
-  i18next@27.2.13(typescript@6.0.3):
+  i18next@27.2.16(typescript@6.0.3):
     optionalDependencies:
       typescript: 6.0.3
 
@@ -2761,7 +2774,7 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  nodemailer@10.6.7: {}
+  nodemailer@10.6.10: {}
 
   obug@3.0.0: {}
 
@@ -2852,10 +2865,10 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-i18next@18.0.3(@types/react@19.3.4)(i18next@27.2.13(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3):
+  react-i18next@18.0.4(@types/react@19.3.4)(i18next@27.2.16(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3):
     dependencies:
       html-parse-stringify: 4.0.1
-      i18next: 27.2.13(typescript@6.0.3)
+      i18next: 27.2.16(typescript@6.0.3)
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
@@ -2863,15 +2876,24 @@ snapshots:
 
   react-property@2.0.2: {}
 
-  react-router-dom@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-router-dom@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-router: 7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-router: 7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
 
   react-router@7.18.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    dependencies:
+      cookie: 1.1.1
+      react: 19.3.1
+      set-cookie-parser: 2.7.3
+    optionalDependencies:
+      '@types/react': 19.3.4
+      react-dom: 19.3.1(react@19.3.1)
+
+  react-router@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       cookie: 1.1.1
       react: 19.3.1

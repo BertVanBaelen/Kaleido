@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:26.15.0-alpine3.25 AS build
+FROM node:26.15.1-alpine3.25 AS build
 WORKDIR /src
 RUN npm install --global pnpm@12.29.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
@@ -11,7 +11,7 @@ COPY app app
 RUN pnpm build \
     && pnpm --filter @kaleido/server --prod deploy --legacy /deploy
 
-FROM node:26.15.0-alpine3.25 AS runtime
+FROM node:26.15.1-alpine3.25 AS runtime
 ARG BUILD_VERSION=dev
 LABEL io.hass.type="addon" \
       io.hass.arch="amd64" \

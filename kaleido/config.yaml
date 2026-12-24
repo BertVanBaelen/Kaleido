@@ -1,5 +1,5 @@
 name: Kaleido
-version: 0.6.0
+version: 0.7.0
 slug: kaleido
 description: Personal daily journal PWA
 url: https://github.com/BertVanBaelen/Kaleido
@@ -28,3 +28,5 @@ schema:
   smtp_username: str?
   smtp_password: password?
   smtp_from: str?
+  ai_host: str?
+  ai_secret: password?

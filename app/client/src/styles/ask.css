@@ -1,0 +1,49 @@
+/* The Ask page: a question and the answer to it. */
+.ask-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.ask-shell > .sync-notices {
+  margin-bottom: -12px;
+}
+
+.ask-card,
+.ask-answer {
+  padding: 16px;
+}
+
+.ask-card ion-button {
+  margin-top: 12px;
+}
+
+.ask-wait {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ask-wait p {
+  flex: 1;
+  margin: 0;
+  color: var(--w-muted);
+}
+
+.ask-answer h2 {
+  margin: 0 0 8px;
+  color: var(--w-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.ask-answer p {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.ask-answer .form-hint {
+  margin-top: 12px;
+}

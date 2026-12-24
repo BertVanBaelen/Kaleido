@@ -17,6 +17,8 @@ Passkeys are in V1 scope but enabled per platform only after validation; the ema
 
 Phase 5 was built for 0.6.0 ([users](superpowers/specs/2026-12-23-users-design.md), [the rest](superpowers/specs/2026-12-23-v1-release-design.md)). What is left is trying it on real phones and restoring a backup once.
 
+Phase 7 was decided on 2026-12-23: questions are answered through the Home AI add-on, and the model may read statuses and notes, also a cloud model ([design](superpowers/specs/2026-12-23-ask-page-design.md)). A first version of the Ask page is built. Left: try it with real models on the server, check what the chosen provider keeps and uses, and the look of the mockup.
+
 Phase 6 was built right after it, all parts at once ([insights](superpowers/specs/2026-12-23-insights-design.md)). Each part appears by itself once there are enough logs. Links need more than the two months in the table: a strong one is found after 3 months in about half of the cases. What is left is judging it on real logs.
 
 Dropped from V1 by the owner on 2026-12-23: an in-app installation guide and reasons per day (notes suffice). Erasing one's journal replaces account deletion, since the add-on options decide who exists.
@@ -48,8 +50,8 @@ Dropped from V1 by the owner on 2026-12-23: an in-app installation guide and rea
 
 ## Decisions to close before the dependent phase
 
-| Timing  | Decision                                                     | Current proposal or constraint              |
-| ------- | ------------------------------------------------------------ | ------------------------------------------- |
-| Phase 7 | External AI provider or local model; when can notes be used? | No decision or external transmission in V1. |
+| Timing  | Decision                                                     | Current proposal or constraint                                                                          |
+| ------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Phase 7 | External AI provider or local model; when can notes be used? | Decided on 2026-12-23: through Home AI, the owner picks the model; notes may be sent. Off until set up. |
 
 The public HTTPS decision supersedes the original server-location question: journal storage runs on the owner's HAOS installation; any external transport or service is separately evaluated.

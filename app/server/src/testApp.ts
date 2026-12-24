@@ -3,6 +3,7 @@ import type { InjectOptions } from 'fastify';
 import { createApp } from './app.js';
 import type { Options } from './config.js';
 import { adminId, openDatabase, provisionUsers } from './db.js';
+import type { Questions } from './mcp.js';
 import { createSession } from './session.js';
 
 const origin = 'https://journal.example.com';
@@ -13,7 +14,7 @@ const options: Options = {
 };
 
 // A signed-in app with a controllable clock, for journal route tests.
-export function signedInApp(now: number) {
+export function signedInApp(now: number, extra: Partial<Options> = {}, questions?: Questions) {
   const db = openDatabase(':memory:');
   provisionUsers(db, options.ownerEmail);
   const clock = { now };
@@ -22,7 +23,13 @@ export function signedInApp(now: number) {
     codes.push(code);
     return Promise.resolve();
   };
-  const server = createApp({ db, options, now: () => clock.now, mailer });
+  const server = createApp({
+    db,
+    options: { ...options, ...extra },
+    now: () => clock.now,
+    mailer,
+    ...(questions && { questions }),
+  });
   const requestAs =
     (token: string) =>
     (
@@ -47,5 +54,52 @@ export function signedInApp(now: number) {
       .run(`${randomUUID()}@example.com`);
     return requestAs(createSession(db, now, Number(lastInsertRowid)));
   };
-  return { db, clock, codes, request: requestAs(createSession(db, now, adminId)), otherUser };
+  return {
+    db,
+    server,
+    clock,
+    codes,
+    request: requestAs(createSession(db, now, adminId)),
+    otherUser,
+  };
+}
+
+type Request = ReturnType<typeof signedInApp>['request'];
+
+// A category with a status per score, and a way to log it.
+export async function seedCategory(
+  request: Request,
+  name: string,
+  attribution: 'today' | 'yesterday',
+  statuses: Record<string, number>,
+) {
+  const id = randomUUID();
+  const list = Object.entries(statuses).map(([status, score]) => ({
+    id: randomUUID(),
+    name: status,
+    score,
+    retired: false,
+  }));
+  await request('PUT', `/api/categories/${id}`, {
+    name,
+    prompt: '',
+    attribution,
+    archived: false,
+    statuses: list,
+  });
+  return async (date: string, status: string, note: string | null = null) => {
+    const response = await request('PUT', `/api/days/${date}`, {
+      id: randomUUID(),
+      log: {
+        categoryId: id,
+        base: null,
+        value: {
+          id: randomUUID(),
+          statusId: list.find((one) => one.name === status)?.id,
+          note,
+        },
+      },
+    });
+    if (response.statusCode !== 204) throw new Error(response.body);
+  };
 }

@@ -11,6 +11,7 @@
   "tabs": {
     "calendar": "Kalender",
     "log": "Loggen",
+    "ask": "Vragen",
     "categories": "Categorieën"
   },
   "settings": {
@@ -324,6 +325,22 @@
     "sendCode": "Stuur code",
     "enterCode": "Vul de code in die we naar {{email}} stuurden. Daarna is je dagboek weg.",
     "final": "Definitief wissen"
+  },
+  "ask": {
+    "title": "Vragen",
+    "privacy": "Je vraag en de gegevens die nodig zijn voor het antwoord gaan naar Home AI. Gebruikt Home AI een cloudmodel, dan verlaten ze je huis. Wie Home Assistant beheert, kan je vragen en de antwoorden mogelijk lezen.",
+    "label": "Stel een vraag over je dagboek",
+    "placeholder": "Bijvoorbeeld: waarom sportte ik vorige week weinig?",
+    "send": "Vraag",
+    "thinking": "Ik blader even door je dagen…",
+    "stop": "Stoppen",
+    "unchecked": "Het model heeft niets in je dagboek opgezocht. Vertrouw dit antwoord niet zomaar.",
+    "noAnswer": "Er kwam geen antwoord. Controleer je verbinding en probeer opnieuw.",
+    "limit": "De daglimiet voor vragen is bereikt. Morgen kun je weer verder.",
+    "setup": "Home AI weigert de vraag. De beheerder moet de instellingen van het project nakijken.",
+    "unreachable": "Home AI is niet bereikbaar of antwoordt niet op tijd.",
+    "mcp": "Home AI kon je dagboek niet opvragen. De beheerder moet het MCP-adres nakijken.",
+    "provider": "Het model gaf geen antwoord. Probeer het nog eens."
   },
   "errors": {
     "tooMany": "Te veel pogingen, probeer het later opnieuw.",

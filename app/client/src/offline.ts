@@ -55,8 +55,17 @@ const announce = () => {
   });
 };
 
+// Whether the server has Home AI set up, so that there is an Ask page. It comes with the sync, so a
+// changed option also reaches an app that stays open.
+let askable = false;
+export const canAsk = () => askable;
+
 async function report(state: SyncStatus['state'], busy = false) {
-  const queue = await transact('readonly', (tx) => tx.outbox());
+  const { queue, feed } = await transact('readonly', async (tx) => ({
+    queue: await tx.outbox(),
+    feed: await tx.meta('feed'),
+  }));
+  askable = feed?.canAsk === true;
   const blocked = queue.filter((operation) => operation.blocked).length;
   status = { state, busy, waiting: queue.length - blocked, blocked };
   statusListeners.forEach((listener) => {

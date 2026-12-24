@@ -42,7 +42,11 @@ function listCategories(db: DatabaseSync, userId: number) {
 
 export function syncRoutes(
   app: FastifyInstance,
-  { db, requireSession }: { db: DatabaseSync; requireSession: preHandlerAsyncHookHandler },
+  {
+    db,
+    canAsk,
+    requireSession,
+  }: { db: DatabaseSync; canAsk: boolean; requireSession: preHandlerAsyncHookHandler },
   done: () => void,
 ): void {
   app.addHook('preHandler', requireSession);
@@ -98,6 +102,7 @@ export function syncRoutes(
         categories: listCategories(db, userId),
         logs: logs.map(({ deleted_at, ...log }) => ({ ...log, deleted: deleted_at !== null })),
         dayNotes,
+        ...(canAsk && { canAsk }),
       });
     },
   );
