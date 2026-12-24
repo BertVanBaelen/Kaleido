@@ -13,6 +13,7 @@ import './styles/categories.css';
 import './styles/settings.css';
 import './styles/reminders.css';
 import './styles/insights.css';
+import './styles/ask.css';
 import './styles/sync.css';
 import './styles/motion.css';
 import { setupIonicReact } from '@ionic/react';

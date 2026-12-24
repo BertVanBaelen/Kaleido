@@ -11,6 +11,7 @@
   "tabs": {
     "calendar": "Calendar",
     "log": "Log",
+    "ask": "Ask",
     "categories": "Categories"
   },
   "settings": {
@@ -324,6 +325,22 @@
     "sendCode": "Send code",
     "enterCode": "Enter the code we sent to {{email}}. After that your journal is gone.",
     "final": "Erase for good"
+  },
+  "ask": {
+    "title": "Ask",
+    "privacy": "Your question and the data needed for the answer go to Home AI. If Home AI uses a cloud model, they leave your home. Whoever manages Home Assistant may be able to read your questions.",
+    "label": "Ask about your journal",
+    "placeholder": "For example: why did I hardly work out last week?",
+    "send": "Ask",
+    "thinking": "Leafing through your days…",
+    "stop": "Stop",
+    "unchecked": "The model looked nothing up in your journal. Do not just trust this answer.",
+    "noAnswer": "No answer came. Check your connection and try again.",
+    "limit": "The daily limit for questions is used up. You can ask again tomorrow.",
+    "setup": "Home AI refuses the question. The administrator has to check the settings of the project.",
+    "unreachable": "Home AI cannot be reached or does not answer in time.",
+    "mcp": "Home AI could not look up your journal. The administrator has to check the MCP address.",
+    "provider": "The model gave no answer. Try again."
   },
   "errors": {
     "tooMany": "Too many attempts, try again later.",

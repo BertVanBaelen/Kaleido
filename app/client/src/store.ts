@@ -14,6 +14,8 @@ export interface Feed {
   timeZone: string | null;
   smartReminders: boolean;
   categories: FeedCategory[];
+  // The server has Home AI set up.
+  canAsk?: boolean;
 }
 
 // One save of one day, sent and accepted as a whole. `base` is the version it was made on: the server's,

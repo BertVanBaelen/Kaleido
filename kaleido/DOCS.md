@@ -32,6 +32,8 @@ Set these in the add-on **Configuration** tab, then save and restart the add-on.
 | `smtp_username` | SMTP login, if your provider requires one.                                                         |
 | `smtp_password` | SMTP password or app password, if your provider requires one.                                      |
 | `smtp_from`     | Sender address for sign-in emails, for example `Kaleido <kaleido@example.com>`.                    |
+| `ai_host`       | Optional: the host name of the Home AI add-on, for the Ask tab. No `http://` or port.              |
+| `ai_secret`     | Optional: the secret of Kaleido's project in Home AI. Set `ai_host` and `ai_secret` together.      |
 
 Set `smtp_host`, `smtp_port` and `smtp_from` together; the add-on refuses to start with only some of them. `smtp_security`, `smtp_username` and `smtp_password` are silently ignored unless all three are set. Sign-in codes are sent by email to the address that signs in.
 
@@ -56,6 +58,22 @@ Turn on notifications on each device under **Settings → Reminders**. On an iPh
 ## Insights
 
 **View insights** under a month in the calendar shows how a category went over the last weeks, whether one weekday stands out, and what it often goes together with. Each part appears once there are enough logs: comparing months takes about 6 to 8 weeks, weekdays about 8 weeks, and links often 3 months or more. Filling in earlier days counts too. Kaleido stays silent about differences that are probably chance.
+
+## Ask
+
+The **Ask** tab answers questions about your own journal, such as why it was hard to get a workout done. It needs the [Home AI](https://github.com/BertVanBaelen/home-ai) add-on on the same Home Assistant, version 0.2.4 or newer. Without the two `ai_` options there is no tab and nothing is sent anywhere.
+
+1. In **Home AI → Projecten → Nieuw project**, create a project with the fixed ID `kaleido`, pick a model, set the task to chat and allow the application to use it. Leave **Vragen en antwoorden tonen bij Aanvragen** off. Copy the secret; it is shown once.
+2. Fill in `ai_host` (the host name on the Home AI page) and `ai_secret` in Kaleido's **Configuration** tab and restart Kaleido.
+3. Copy the line `MCP address for Home AI: http://…:8098/mcp` from Kaleido's **Log** tab.
+4. In Home AI, edit the project and put that address in **MCP-adres van de toepassing**.
+5. Ask a question.
+
+**Where your data goes.** The question goes to Home AI, and the model looks up what it needs: category names, statuses, day and category notes and the links that the Insights page shows. With a cloud model that leaves your house; check what its provider keeps and uses. Each person only ever gets their own journal. Questions and answers are not stored by Kaleido.
+
+**Who can ask.** Everyone who can sign in. All questions share the project's daily limit, and one question can use up to 5 of it. The model must be able to call tools; small local models may not. When the answer says that nothing was looked up, do not trust it.
+
+Home AI reaches Kaleido on port `8098` over Home Assistant's internal network. Do not add that port to the add-on's **Network** settings or your tunnel.
 
 ## Data and backups
 

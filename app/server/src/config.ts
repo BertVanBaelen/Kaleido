@@ -14,6 +14,8 @@ export interface Options {
   ownerEmail?: string;
   otherEmails?: string[];
   smtp?: SmtpOptions;
+  // Home AI, for the Ask page. Without it there is no page and no MCP server.
+  ai?: { url: URL; secret: string };
 }
 
 function parseEmail(value: unknown, key: string): string {
@@ -81,6 +83,18 @@ export function loadOptions(path: string): Options {
       throw new Error('other_emails must be a list.');
     }
     options.otherEmails = otherEmails.map((email) => parseEmail(email, 'Each of other_emails'));
+  }
+
+  const aiHost = getString('ai_host');
+  const aiSecret = getString('ai_secret');
+  if (aiHost !== undefined || aiSecret !== undefined) {
+    if (aiHost === undefined || aiSecret === undefined) {
+      throw new Error('Set ai_host and ai_secret together.');
+    }
+    if (!/^[A-Za-z0-9._-]+$/.test(aiHost)) {
+      throw new Error('ai_host must be a host name, without http:// or a port.');
+    }
+    options.ai = { url: new URL(`http://${aiHost}:8099`), secret: aiSecret };
   }
 
   const host = getString('smtp_host');
