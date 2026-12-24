@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/BertVanBaelen/Kaleido/compare/v0.6.0...v0.7.0) (2026-12-24)
+
+
+### Features
+
+* ask questions about your own journal through Home AI ([#22](https://github.com/BertVanBaelen/Kaleido/issues/22)) ([c36e667](https://github.com/BertVanBaelen/Kaleido/commit/c36e66703cb7d073683465634a59304f99625f4b))
+
 ## [0.6.0](https://github.com/BertVanBaelen/Kaleido/compare/v0.5.0...v0.6.0) (2026-12-23)
 
 
