@@ -61,7 +61,7 @@ Turn on notifications on each device under **Settings → Reminders**. On an iPh
 
 ## Ask
 
-The **Ask** tab answers questions about your own journal, such as why it was hard to get a workout done. It needs the [Home AI](https://github.com/BertVanBaelen/home-ai) add-on on the same Home Assistant, version 0.2.4 or newer. Without the two `ai_` options there is no tab and nothing is sent anywhere.
+The **Ask** tab answers questions about your own journal, such as why it was hard to get a workout done. It needs the [Home AI](https://github.com/BertVanBaelen/home-ai) add-on on the same Home Assistant, a version newer than 0.2.4: update Home AI first, an older one refuses every question. Without the two `ai_` options there is no tab and nothing is sent anywhere.
 
 1. In **Home AI → Projecten → Nieuw project**, create a project with the fixed ID `kaleido`, pick a model, set the task to chat and allow the application to use it. Leave **Vragen en antwoorden tonen bij Aanvragen** off. Copy the secret; it is shown once.
 2. Fill in `ai_host` (the host name on the Home AI page) and `ai_secret` in Kaleido's **Configuration** tab and restart Kaleido.
@@ -69,7 +69,7 @@ The **Ask** tab answers questions about your own journal, such as why it was har
 4. In Home AI, edit the project and put that address in **MCP-adres van de toepassing**.
 5. Ask a question.
 
-**Where your data goes.** The question goes to Home AI, and the model looks up what it needs: category names, statuses, day and category notes and the links that the Insights page shows. With a cloud model that leaves your house; check what its provider keeps and uses. Each person only ever gets their own journal. Questions and answers are not stored by Kaleido.
+**Where your data goes.** The question goes to Home AI, and the model looks up what it needs: category names, statuses, day and category notes and the links that the Insights page shows. With a cloud model that leaves your house; check what its provider keeps and uses. Each person only ever gets their own journal. Questions and answers are not stored by Kaleido. With **Vragen en antwoorden tonen** on in Home AI, whoever manages Home Assistant can read the questions, the answers and what the model asked for (such as a period or a category), of everyone who asks.
 
 **Who can ask.** Everyone who can sign in. All questions share the project's daily limit, and one question can use up to 5 of it. The model must be able to call tools; small local models may not. When the answer says that nothing was looked up, do not trust it.
 

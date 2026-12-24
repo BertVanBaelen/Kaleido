@@ -328,7 +328,7 @@
   },
   "ask": {
     "title": "Vragen",
-    "privacy": "Je vraag en de gegevens die nodig zijn voor het antwoord gaan naar Home AI. Gebruikt Home AI een cloudmodel, dan verlaten ze je huis. Wie Home Assistant beheert, kan je vragen mogelijk lezen.",
+    "privacy": "Je vraag en de gegevens die nodig zijn voor het antwoord gaan naar Home AI. Gebruikt Home AI een cloudmodel, dan verlaten ze je huis. Wie Home Assistant beheert, kan je vragen en de antwoorden mogelijk lezen.",
     "label": "Stel een vraag over je dagboek",
     "placeholder": "Bijvoorbeeld: waarom sportte ik vorige week weinig?",
     "send": "Vraag",
