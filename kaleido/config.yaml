@@ -1,5 +1,5 @@
 name: Kaleido
-version: 0.6.0
+version: 0.7.0
 slug: kaleido
 description: Personal daily journal PWA
 url: https://github.com/BertVanBaelen/Kaleido
@@ -11,7 +11,6 @@ boot: auto
 backup: cold
 map:
   - addon_config:rw
-# Home AI reaches the MCP server of the Ask page on 8098, over the internal network. Never list it here.
 ports:
   8099/tcp: 8099
 ports_description:
