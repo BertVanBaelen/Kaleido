@@ -7,7 +7,7 @@
 ## One question
 
 1. The person asks on the Ask tab. The app first syncs, so that what was just logged counts.
-2. Kaleido makes a random token, keeps only its hash in memory with the person, and calls `POST http://<ai_host>:8099/v2/chat` with the project secret, the rules in `instructions`, the question in `message` (no journal data in either) and the token.
+2. Kaleido makes a random token, keeps only its hash in memory with the person, and calls `POST http://<ai_host>:8099/v2/chat` with the project secret, the function `chatbot`, the language and the date in `instructions`, the question in `message` (no journal data in either) and the token. The rules for the answer are the system prompt of that function in Home AI, so the administrator can change them; `kaleido/DOCS.md` has the text to start with.
 3. Home AI asks Kaleido's MCP server, with that token, for its tools, and lets the model use them.
 4. Home AI returns the answer. Kaleido withdraws the token, also after an error or when the person stops.
 
@@ -17,7 +17,7 @@ Home AI waits 50 seconds, Kaleido 55, the app 60. A question takes up to 5 model
 
 Two add-on options: `ai_host` (a host name, no scheme or port) and `ai_secret`. Both or neither; with one the add-on does not start. Without them there is no Ask tab, no MCP server and nothing is sent. The MCP server is a second server on port 8098, not listed under `ports`, so only the internal network reaches it. Its address is in the log at start and is entered in Home AI at the project.
 
-Needs a Home AI version after 0.2.4, the first that knows `instructions`.
+Needs a Home AI version after 0.2.4, the first that knows `instructions` and has a system prompt per function.
 
 **Who:** everyone who can sign in, each about their own journal only. They share the project's daily limit and the owner pays.
 

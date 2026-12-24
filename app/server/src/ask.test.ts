@@ -12,7 +12,7 @@ afterEach(async () => {
 });
 
 interface Asked {
-  body: { instructions: string; message: string; mcp_token: string };
+  body: { feature: string; instructions: string; message: string; mcp_token: string };
   response: ServerResponse;
 }
 
@@ -121,9 +121,10 @@ describe('asking', () => {
     for (const { body } of waiting) {
       // The question goes along, the journal does not.
       expect(body.message).toBe(question.question);
-      expect(body.instructions).toContain('Today is Wednesday 2026-12-23.');
-      expect(body.instructions).not.toContain('geheim');
-      expect(Buffer.byteLength(body.instructions)).toBeLessThanOrEqual(4096);
+      expect(body.feature).toBe('chatbot');
+      expect(body.instructions).toBe(
+        'Answer in Dutch, addressing the person as "je".\nToday is Wednesday 2026-12-23. Weeks start on Monday.',
+      );
       // Answered, so the token is worth nothing now.
       expect((await call(body.mcp_token, 'tools/list')).statusCode).toBe(401);
     }
