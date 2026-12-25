@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/BertVanBaelen/Kaleido/compare/v0.7.0...v0.7.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* ask for the function chatbot in Home AI ([15b58d6](https://github.com/BertVanBaelen/Kaleido/commit/15b58d60ebaa34a807e8b14f9c521245d2378f8a))
+
 ## [0.7.0](https://github.com/BertVanBaelen/Kaleido/compare/v0.6.0...v0.7.0) (2026-12-24)
 
 
